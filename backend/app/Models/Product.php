@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,37 @@ class Product extends Model
             'min_price' => 'decimal:2',
             'specifications' => 'array',
         ];
+    }
+
+    /**
+     * What a shopper may see: the product itself active AND at least one
+     * active variant. Price lives on variants, so a product whose variants
+     * are all deactivated (or deleted, or moved to another product) used to
+     * stay listed with price_from = null — the "Prix indisponible" card.
+     * Every public catalogue query goes through this instead of a bare
+     * where('is_active', true).
+     */
+    public function scopeVisibleToShoppers(Builder $query): Builder
+    {
+        return $query
+            ->where($query->qualifyColumn('is_active'), true)
+            ->whereHas('variants', fn (Builder $q) => $q->where('is_active', true));
+    }
+
+    /**
+     * In-memory counterpart of scopeVisibleToShoppers() for products loaded
+     * through a relation (homepage manual picks, homepage ads) — expects
+     * `variants` to have been eager-loaded already filtered on is_active.
+     */
+    public function isVisibleToShoppers(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return $this->relationLoaded('variants')
+            ? $this->variants->contains(fn (ProductVariant $v) => $v->is_active)
+            : $this->variants()->where('is_active', true)->exists();
     }
 
     public function brand(): BelongsTo

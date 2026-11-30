@@ -39,7 +39,7 @@ class ProductController extends Controller
         // products.base_price go through the variants relation instead.
         $query = Product::query()
             ->with(['brand', 'categories', 'images', 'variants' => fn ($q) => $q->where('is_active', true)])
-            ->where('is_active', true);
+            ->visibleToShoppers();
 
         if ($categoryId = $request->query('category_id')) {
             $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', (array) $categoryId));
@@ -322,7 +322,7 @@ class ProductController extends Controller
      */
     public function show(Product $product): ProductResource
     {
-        if (! $product->is_active) {
+        if (! $product->isVisibleToShoppers()) {
             throw new NotFoundHttpException;
         }
 
@@ -424,7 +424,7 @@ class ProductController extends Controller
     private function withCategoryFallback(Product $product, Collection $rankedIds, int $limit): Collection
     {
         $products = Product::whereIn('id', $rankedIds)
-            ->where('is_active', true)
+            ->visibleToShoppers()
             ->with(['brand', 'categories', 'images', 'variants' => fn ($q) => $q->where('is_active', true)])
             ->get()
             ->sortBy(fn ($p) => $rankedIds->search($p->id))
@@ -434,7 +434,7 @@ class ProductController extends Controller
             $excludeIds = $products->pluck('id')->push($product->id);
             $categoryIds = $product->categories()->pluck('categories.id');
 
-            $fallback = Product::where('is_active', true)
+            $fallback = Product::visibleToShoppers()
                 ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds))
                 ->whereNotIn('id', $excludeIds)
                 ->with(['brand', 'categories', 'images', 'variants' => fn ($q) => $q->where('is_active', true)])

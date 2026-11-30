@@ -35,7 +35,7 @@ class CategoryController extends Controller
                 // fine for a ranking.
                 fn () => Category::query()
                     ->where('is_active', true)
-                    ->withCount(['products' => fn ($q) => $q->where('is_active', true)])
+                    ->withCount(['products' => fn ($q) => $q->visibleToShoppers()])
                     ->get()
                     ->toArray()
             )

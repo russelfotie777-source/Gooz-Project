@@ -3,6 +3,8 @@
 namespace App\Observers;
 
 use App\Models\Favorite;
+use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Services\PushNotificationService;
 
@@ -18,8 +20,44 @@ class ProductVariantObserver
 
     public function saved(ProductVariant $variant): void
     {
+        // Not gated on wasRecentlyCreated: that flag stays true for the whole
+        // life of an instance that was just created, so a create-then-move
+        // on the same instance would skip this. wasChanged() is empty after
+        // an insert anyway.
+        if ($variant->wasChanged('product_id')) {
+            $this->followVariantToNewProduct($variant);
+        }
+
         $this->recalculate($variant);
         $this->notifyFavoritersOfPriceDrop($variant);
+    }
+
+    /**
+     * The admin variant form lets a variant be reassigned to another
+     * product. Its images carry their own product_id (product cards read
+     * product.images, the detail page reads variant.images), so leaving
+     * them behind made the new product's card show no photo at all while
+     * its detail page did — and the old product's card kept showing photos
+     * of a variant it no longer owns. Move them along, and refresh the old
+     * product's min_price, which recalculate() below only does for the new
+     * one.
+     */
+    private function followVariantToNewProduct(ProductVariant $variant): void
+    {
+        $oldProductId = $variant->getOriginal('product_id');
+        $newProductId = $variant->product_id;
+
+        // Don't hand the target product a second primary image.
+        $changes = ['product_id' => $newProductId];
+        if (ProductImage::where('product_id', $newProductId)->where('is_primary', true)->exists()) {
+            $changes['is_primary'] = false;
+        }
+
+        ProductImage::where('product_variant_id', $variant->id)->update($changes);
+
+        Product::whereKey($oldProductId)->update([
+            'min_price' => ProductVariant::where('product_id', $oldProductId)->min('base_price'),
+        ]);
     }
 
     public function deleted(ProductVariant $variant): void

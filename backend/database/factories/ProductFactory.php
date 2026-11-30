@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -41,6 +42,16 @@ class ProductFactory extends Factory
     public function inactive(): static
     {
         return $this->state(fn () => ['is_active' => false]);
+    }
+
+    /**
+     * A product shoppers can actually see: public catalogue endpoints only
+     * list products with at least one active variant (see
+     * Product::scopeVisibleToShoppers()).
+     */
+    public function withActiveVariant(): static
+    {
+        return $this->has(ProductVariant::factory(), 'variants');
     }
 
     public function configure(): static

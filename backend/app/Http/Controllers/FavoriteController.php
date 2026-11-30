@@ -18,7 +18,7 @@ class FavoriteController extends Controller
                 'product.images',
                 'product.variants' => fn ($q) => $q->where('is_active', true),
             ])
-            ->whereHas('product', fn ($q) => $q->where('is_active', true))
+            ->whereHas('product', fn ($q) => $q->visibleToShoppers())
             ->paginate(20);
 
         return FavoriteResource::collection($favorites);

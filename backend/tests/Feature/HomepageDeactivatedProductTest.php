@@ -7,14 +7,17 @@ use App\Models\HomepageAdSetting;
 use App\Models\HomepageSection;
 use App\Models\HomepageSectionItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Tests\TestCase;
 
 class HomepageDeactivatedProductTest extends TestCase
 {
     public function test_manual_homepage_section_hides_deactivated_product(): void
     {
-        $visible = Product::factory()->create();
-        $hidden = Product::factory()->inactive()->create();
+        $visible = Product::factory()->withActiveVariant()->create();
+        $hidden = Product::factory()->inactive()->withActiveVariant()->create();
+        $noActiveVariant = Product::factory()->create();
+        ProductVariant::factory()->for($noActiveVariant)->inactive()->create();
 
         $section = HomepageSection::create([
             'internal_name' => 'Test manuel',
@@ -28,12 +31,14 @@ class HomepageDeactivatedProductTest extends TestCase
 
         HomepageSectionItem::create(['homepage_section_id' => $section->id, 'product_id' => $visible->id, 'position' => 1]);
         HomepageSectionItem::create(['homepage_section_id' => $section->id, 'product_id' => $hidden->id, 'position' => 2]);
+        HomepageSectionItem::create(['homepage_section_id' => $section->id, 'product_id' => $noActiveVariant->id, 'position' => 3]);
 
         $response = $this->getJson('/api/v1/homepage-sections')->assertOk();
 
         $products = collect($response->json('data.0.products'))->pluck('id');
         $this->assertTrue($products->contains($visible->id));
         $this->assertFalse($products->contains($hidden->id));
+        $this->assertFalse($products->contains($noActiveVariant->id));
     }
 
     public function test_homepage_ads_hide_deactivated_flash_and_mystery_products(): void

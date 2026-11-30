@@ -15,7 +15,7 @@ class ProductCatalogTest extends TestCase
 {
     public function test_product_listing_only_returns_active_products(): void
     {
-        $active = Product::factory()->create(['name' => 'Visible']);
+        $active = Product::factory()->withActiveVariant()->create(['name' => 'Visible']);
         Product::factory()->inactive()->create(['name' => 'Hidden']);
 
         $response = $this->getJson('/api/v1/products');
@@ -35,7 +35,7 @@ class ProductCatalogTest extends TestCase
 
     public function test_active_product_detail_is_reachable(): void
     {
-        $product = Product::factory()->create();
+        $product = Product::factory()->withActiveVariant()->create();
 
         $this->getJson("/api/v1/products/{$product->id}")->assertOk()->assertJsonPath('data.id', $product->id);
     }
@@ -101,7 +101,7 @@ class ProductCatalogTest extends TestCase
         // ProductFactory attaches each product to an existing category —
         // with only this one in the table, all three land in it.
         Category::factory()->create();
-        Product::factory()->count(2)->create();
+        Product::factory()->withActiveVariant()->count(2)->create();
         Product::factory()->inactive()->create();
 
         $this->getJson('/api/v1/categories')
@@ -111,9 +111,9 @@ class ProductCatalogTest extends TestCase
 
     public function test_products_can_be_sorted_by_best_sellers(): void
     {
-        $rarelySold = Product::factory()->create();
-        $bestSeller = Product::factory()->create();
-        $neverSold = Product::factory()->create();
+        $rarelySold = Product::factory()->withActiveVariant()->create();
+        $bestSeller = Product::factory()->withActiveVariant()->create();
+        $neverSold = Product::factory()->withActiveVariant()->create();
 
         $order = Order::create([
             'user_id' => User::factory()->create()->id,
@@ -143,9 +143,9 @@ class ProductCatalogTest extends TestCase
 
     public function test_products_can_be_sorted_by_recent_views(): void
     {
-        $popular = Product::factory()->create();
-        $onlyOldViews = Product::factory()->create();
-        $quiet = Product::factory()->create();
+        $popular = Product::factory()->withActiveVariant()->create();
+        $onlyOldViews = Product::factory()->withActiveVariant()->create();
+        $quiet = Product::factory()->withActiveVariant()->create();
 
         foreach ([[$popular, 3, 1], [$onlyOldViews, 5, 60], [$quiet, 1, 2]] as [$product, $count, $daysAgo]) {
             for ($i = 0; $i < $count; $i++) {
@@ -179,5 +179,43 @@ class ProductCatalogTest extends TestCase
             ->all();
 
         $this->assertSame([$big->id, $small->id, $none->id], $ids);
+    }
+
+    public function test_product_without_any_active_variant_is_hidden_from_listing(): void
+    {
+        // The "Prix indisponible" bug: product active, but every variant
+        // deactivated — price_from came back null and the card still showed.
+        $sellable = Product::factory()->withActiveVariant()->create();
+        $noActiveVariant = Product::factory()->create();
+        ProductVariant::factory()->for($noActiveVariant)->inactive()->create();
+        $noVariantAtAll = Product::factory()->create();
+
+        $ids = collect($this->getJson('/api/v1/products')->assertOk()->json('data'))->pluck('id');
+
+        $this->assertTrue($ids->contains($sellable->id));
+        $this->assertFalse($ids->contains($noActiveVariant->id));
+        $this->assertFalse($ids->contains($noVariantAtAll->id));
+    }
+
+    public function test_product_without_any_active_variant_detail_404s(): void
+    {
+        $product = Product::factory()->create();
+        ProductVariant::factory()->for($product)->inactive()->create();
+
+        $this->getJson("/api/v1/products/{$product->id}")->assertNotFound();
+    }
+
+    public function test_related_products_skip_products_without_active_variant(): void
+    {
+        Category::factory()->create();
+        $current = Product::factory()->withActiveVariant()->create();
+        $sellable = Product::factory()->withActiveVariant()->create();
+        $unsellable = Product::factory()->create();
+        ProductVariant::factory()->for($unsellable)->inactive()->create();
+
+        $ids = collect($this->getJson("/api/v1/products/{$current->id}/related")->assertOk()->json('data'))->pluck('id');
+
+        $this->assertTrue($ids->contains($sellable->id));
+        $this->assertFalse($ids->contains($unsellable->id));
     }
 }

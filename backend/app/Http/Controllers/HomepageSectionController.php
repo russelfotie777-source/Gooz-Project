@@ -96,7 +96,7 @@ class HomepageSectionController extends Controller
 
             $pool = Product::query()
                 ->with(['brand', 'categories', 'images', 'variants' => fn (Builder $q) => $q->where('is_active', true)])
-                ->where('is_active', true)
+                ->visibleToShoppers()
                 ->when(
                     ! $needsAllCategories,
                     fn (Builder $q) => $q->whereHas('categories', fn (Builder $q2) => $q2->whereIn('categories.id', $categoryIds))
@@ -183,7 +183,7 @@ class HomepageSectionController extends Controller
     private function resolveProducts(HomepageSection $section, int $limit, ?Collection $batchedProducts = null): Collection
     {
         if ($section->section_type === 'manual') {
-            return $section->items->pluck('product')->filter(fn (?Product $p) => $p?->is_active)->values();
+            return $section->items->pluck('product')->filter(fn (?Product $p) => $p?->isVisibleToShoppers())->values();
         }
 
         if ($batchedProducts !== null) {
@@ -193,7 +193,7 @@ class HomepageSectionController extends Controller
         $automatic = $this->queryAutomaticProducts($section, $limit);
 
         if ($section->section_type === 'mixed') {
-            $manual = $section->items->pluck('product')->filter(fn (?Product $p) => $p?->is_active);
+            $manual = $section->items->pluck('product')->filter(fn (?Product $p) => $p?->isVisibleToShoppers());
             $manualIds = $manual->pluck('id');
 
             return $manual->concat($automatic->reject(fn (Product $p) => $manualIds->contains($p->id)))
@@ -208,7 +208,7 @@ class HomepageSectionController extends Controller
     {
         $query = Product::query()
             ->with(['brand', 'categories', 'images', 'variants' => fn (Builder $q) => $q->where('is_active', true)])
-            ->where('is_active', true);
+            ->visibleToShoppers();
 
         $this->applyAutomaticFilters($query, $section);
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductImage\StoreProductImageRequest;
 use App\Http\Requests\ProductImage\UpdateProductImageRequest;
 use App\Http\Resources\ProductImageResource;
+use App\Jobs\RevalidateFrontendCache;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\ImageResizer;
@@ -40,6 +41,11 @@ class ProductImageController extends Controller
             'alt_text' => $request->validated('alt_text'),
         ]);
 
+        // Product cards are served from the frontend's cached "products"
+        // fetches — without this, a new photo only showed up once that
+        // cache happened to refresh on its own.
+        RevalidateFrontendCache::dispatch(['products']);
+
         return new ProductImageResource($image);
     }
 
@@ -55,6 +61,8 @@ class ProductImageController extends Controller
 
         $image->update($data);
 
+        RevalidateFrontendCache::dispatch(['products']);
+
         return new ProductImageResource($image->fresh());
     }
 
@@ -67,6 +75,8 @@ class ProductImageController extends Controller
         }
 
         $image->delete();
+
+        RevalidateFrontendCache::dispatch(['products']);
 
         return response()->json(null, 204);
     }

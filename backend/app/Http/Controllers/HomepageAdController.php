@@ -16,12 +16,12 @@ class HomepageAdController extends Controller
             'mysteryBoxProduct.variants' => fn ($q) => $q->where('is_active', true),
         ]);
 
-        // A hand-picked product deactivated since stays attached to the
+        // A hand-picked product deactivated (or left with no active variant) since stays attached to the
         // setting — hide it instead of showing a disabled product to shoppers.
-        if ($setting->flashSacrificeProduct && ! $setting->flashSacrificeProduct->is_active) {
+        if ($setting->flashSacrificeProduct && ! $setting->flashSacrificeProduct->isVisibleToShoppers()) {
             $setting->setRelation('flashSacrificeProduct', null);
         }
-        if ($setting->mysteryBoxProduct && ! $setting->mysteryBoxProduct->is_active) {
+        if ($setting->mysteryBoxProduct && ! $setting->mysteryBoxProduct->isVisibleToShoppers()) {
             $setting->setRelation('mysteryBoxProduct', null);
         }
 
