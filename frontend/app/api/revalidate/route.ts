@@ -35,12 +35,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const paths = Array.isArray(body.paths) ? body.paths.filter((p): p is string => typeof p === "string") : [];
 
   for (const tag of tags) {
-    // Next 16's revalidateTag requires this second "profile" argument (its
-    // newer cache-life system) — "max" just means "treat this as the
-    // broadest possible cache lifetime for matching purposes", it doesn't
-    // need to match taggedCache()'s 60s revalidate value for on-demand
-    // invalidation of a plain fetch()-tagged entry to work.
-    revalidateTag(tag, "max");
+    // { expire: 0 }, NOT "max": in Next 16, revalidateTag(tag, "max") only
+    // marks the entry stale and keeps serving the old data (stale-while-
+    // revalidate) to the next visitor — and the revalidatePath() below then
+    // re-renders the homepage with those same stale fetches, so a product
+    // just deactivated in the admin kept showing. { expire: 0 } is the form
+    // Next documents for webhooks/external callers needing the data gone
+    // immediately: the next request is a blocking cache miss.
+    revalidateTag(tag, { expire: 0 });
   }
 
   for (const path of paths) {
