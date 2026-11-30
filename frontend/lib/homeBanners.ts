@@ -50,7 +50,8 @@ export const STRIP_BANNERS: HomeBanner[] = [
 
 /** Full-width banner after "Méga offres" — 1600×220 desktop, 800×300 mobile. */
 export const WIDE_BANNER: HomeBanner = {
-  src: "/images/home/wide-1.svg",
+  src: "/images/home/wide-1.png",
+  // No PNG yet for phones — the SVG template stays until it is produced.
   mobileSrc: "/images/home/wide-1-mobile.svg",
   alt: "Comment acheter sur Shopitech",
   href: "/comment-acheter",
