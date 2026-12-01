@@ -16,12 +16,14 @@ export const COLLECTION_PAGE_SIZE = 24;
 interface CollectionPageProps {
   collection: CollectionDefinition;
   lang: Locale;
-  page: number;
 }
 
-// A "Voir tout" page: one homepage row's full, paginated list, with the
-// usual sort + price filters on top (CategoryResults in "collection" mode).
-export default async function CollectionPage({ collection, lang, page }: CollectionPageProps) {
+// A "Voir tout" page: one homepage row's full list, with the usual sort +
+// price filters on top (CategoryResults in "collection" mode). No numbered
+// pages: one continuous list that keeps loading as the shopper scrolls,
+// like /boutique (CategoryResults' `infinite` mode) — so only page 1 is
+// rendered here, the rest is fetched client-side.
+export default async function CollectionPage({ collection, lang }: CollectionPageProps) {
   const dict = getDictionary(lang);
   const copy = dict.collections[collection.key];
 
@@ -31,7 +33,7 @@ export default async function CollectionPage({ collection, lang, page }: Collect
   const firstPage = await getProductsPage({
     ...baseParams,
     per_page: COLLECTION_PAGE_SIZE,
-    page: collection.personal ? 1 : page,
+    page: 1,
   }).catch(() => ({ products: [], currentPage: 1, lastPage: 1, total: 0 }));
 
   return (
@@ -66,9 +68,11 @@ export default async function CollectionPage({ collection, lang, page }: Collect
             initialProducts={firstPage.products}
             initialLastPage={firstPage.lastPage}
             initialTotal={firstPage.total}
-            initialPage={page}
+            initialPage={1}
             pageSize={COLLECTION_PAGE_SIZE}
             cardLayout="market"
+            infinite
+            restoreKey={`collection:${collection.slug}`}
           />
         )}
       </main>

@@ -266,3 +266,13 @@
     font-size: 14px;
   }
 }
+
+/* Infinite mode (collections): shown under the grid while the next page
+   is being appended. */
+.loadingMore {
+  margin: 24px 0 8px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}

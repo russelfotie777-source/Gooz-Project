@@ -23,7 +23,7 @@ const NEW_ARRIVALS: GetProductsParams = { sort_by: "created_at", sort_dir: "desc
 
 // "/collections/pour-vous": the full version of the homepage's
 // "Recommandé pour vous" — products from the categories this browser viewed
-// most (localStorage history), paginated. Until that's computed, or with no
+// most (localStorage history), as one continuous scrolling list. Until that's computed, or with no
 // history at all, it shows new arrivals with a short explanation.
 export default function PersonalCollection({
   title,
@@ -77,6 +77,7 @@ export default function PersonalCollection({
         initialPage={1}
         pageSize={pageSize}
         cardLayout="market"
+        infinite
       />
     );
   }
@@ -96,6 +97,7 @@ export default function PersonalCollection({
         initialPage={1}
         pageSize={pageSize}
         cardLayout="market"
+        infinite
       />
     </>
   );

@@ -213,6 +213,7 @@ const en: Dictionary = {
     applyFilter: "Filter",
     noResults: "No product matches these filters.",
     truncatedNotice: "Showing the first results. Narrow your search to see more products.",
+    loadingMore: "Loading more products...",
   },
   product: {
     features: [
