@@ -4,7 +4,6 @@ import CollectionPage from "@/components/CollectionPage/CollectionPage";
 import { COLLECTIONS, findCollection } from "@/lib/collections";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { parsePageParam } from "@/lib/pagination";
 import { canonicalAlternates } from "@/lib/seo";
 
 // The pages behind the homepage's "Voir tout" links — see lib/collections.ts.
@@ -33,17 +32,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ lang: string; slug: string }>;
-  searchParams: Promise<{ page?: string }>;
-}) {
+// No ?page= here: collections are one continuous, infinitely-loading list
+// (see CollectionPage), not numbered pages.
+export default async function Page({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { lang, slug } = await params;
-  const { page } = await searchParams;
   const collection = findCollection(slug);
   if (!collection) notFound();
 
-  return <CollectionPage collection={collection} lang={isLocale(lang) ? lang : "fr"} page={parsePageParam(page)} />;
+  return <CollectionPage collection={collection} lang={isLocale(lang) ? lang : "fr"} />;
 }
