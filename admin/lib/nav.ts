@@ -37,6 +37,7 @@ import {
   Banknote,
   ClipboardList,
   Sparkles,
+  Images,
 } from "lucide-react";
 
 export type NavItem = {
@@ -121,6 +122,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Bannière", href: "/dashboard/bannieres", icon: Image, ready: true, permission: "manage-products" },
       { label: "Annonces", href: "/dashboard/annonces", icon: Megaphone, ready: true, permission: "manage-announcements" },
       { label: "Bannières pub accueil", href: "/dashboard/homepage-ads", icon: Sparkles, ready: true, permission: "manage-homepage-ads" },
+      { label: "Galerie médias", href: "/dashboard/galerie-medias", icon: Images, ready: true, permission: "manage-products" },
     ],
   },
   {
