@@ -82,8 +82,10 @@ services:
       # back to local disk exactly as it does without Docker. Set
       # MEDIA_DISK=s3 + the AWS_* values (works with R2 or any other
       # S3-compatible host, not just AWS) once there's a real bucket to
-      # point production at.
-      MEDIA_DISK: ${MEDIA_DISK:-}
+      # point production at. Defaults to "public", not an empty string: an
+      # empty MEDIA_DISK is NOT "unset" for Laravel's env() — it returned ""
+      # and every upload silently went to the private "local" disk instead.
+      MEDIA_DISK: ${MEDIA_DISK:-public}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
