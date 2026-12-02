@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Order\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Services\Orders\OrderCancellation;
 use App\Services\PushNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -23,7 +26,10 @@ class OrderController extends Controller
         'annulée' => 'annulée',
     ];
 
-    public function __construct(private readonly PushNotificationService $pushNotifications) {}
+    public function __construct(
+        private readonly PushNotificationService $pushNotifications,
+        private readonly OrderCancellation $orderCancellation,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -52,7 +58,31 @@ class OrderController extends Controller
 
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order): OrderResource
     {
-        $order->update(['status' => $request->validated('status')]);
+        $status = $request->validated('status');
+
+        DB::transaction(function () use ($order, $status, $request) {
+            $current = Order::query()->lockForUpdate()->findOrFail($order->id)->status;
+
+            // Its stock and coupon were given back on cancellation and may be
+            // gone since: bringing it back would sell stock that isn't there.
+            if ($current === 'annulée' && $status !== 'annulée') {
+                throw ValidationException::withMessages([
+                    'status' => ['Une commande annulée ne peut pas être réactivée : son stock a été remis en vente. Créez une nouvelle commande.'],
+                ]);
+            }
+
+            if ($status === 'annulée') {
+                // Stock back, coupon released, unpaid payment failed — the
+                // same as every other cancellation (OrderCancellation).
+                $this->orderCancellation->cancel($order, $request->user()?->id, 'Commande annulée depuis l\'administration.', 'CANCELLED');
+
+                return;
+            }
+
+            $order->update(['status' => $status]);
+        });
+
+        $order->refresh();
 
         $title = 'Commande '.$order->order_reference;
         $body = 'Le statut de votre commande est désormais : '.(self::STATUS_LABELS[$order->status] ?? $order->status).'.';

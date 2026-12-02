@@ -139,7 +139,9 @@ export default function OrderDetailPage() {
     setStatusSaving(true);
     try {
       await apiFetch(`/admin/orders/${order.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
-      setOrder({ ...order, status });
+      // Reloaded, not patched locally: a cancellation also changes the
+      // payment (unpaid → failed) on the server side.
+      load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Échec de la mise à jour du statut.");
     } finally {
