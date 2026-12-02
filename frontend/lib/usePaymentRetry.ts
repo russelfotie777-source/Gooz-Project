@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { refreshOrderPayment } from "./api";
+import { checkoutOutcome } from "./checkoutOutcome";
 import { getSession } from "./auth";
 import { useLocaleRouter } from "./i18n/useLocaleRouter";
 import type { Order } from "./types";
@@ -10,12 +11,13 @@ import type { Order } from "./types";
 // actually succeeded (or been refunded/cancelled) — covers both "échoué" and
 // an order stuck "en_attente" because starting the payment itself failed
 // during checkout (see CheckoutController::store's comment on that).
+// Same rule as the checkout screens (checkoutOutcome), so a "Payer" button
+// and a success screen can never disagree about one order.
 export function canRetryPayment(order: Order): boolean {
+  const outcome = checkoutOutcome(order);
   return (
     (order.payment.payment_method === "mobile_money" || order.payment.payment_method === "carte") &&
-    order.payment.payment_status !== "payé" &&
-    order.payment.payment_status !== "remboursé" &&
-    order.status !== "annulée"
+    (outcome === "pending" || outcome === "failed")
   );
 }
 

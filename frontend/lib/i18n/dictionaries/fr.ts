@@ -479,6 +479,12 @@ const fr = {
       loadErrorTitle: "Impossible de vérifier cette commande",
       loadErrorSubtitle:
         "Une erreur technique nous empêche de confirmer cette commande pour le moment. Réessayez dans un instant.",
+      cancelledTitle: "Cette commande a été annulée",
+      cancelledSubtitle:
+        "Son paiement n'a jamais abouti, rien ne vous a été débité. Vos articles sont toujours dans votre panier : vous pouvez repasser commande.",
+      cancelledPaidSubtitle:
+        "Un paiement a été enregistré pour cette commande : il vous sera remboursé. Contactez-nous depuis votre profil si besoin.",
+      backToCart: "Retour au panier",
     },
   },
   auth: {

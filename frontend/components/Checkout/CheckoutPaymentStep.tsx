@@ -53,18 +53,17 @@ export default function CheckoutPaymentStep() {
     }
   }, [isAddressComplete, deliveryMethod, router]);
 
-  // Runs on every mount, not just right after a successful placeOrder() call
-  // in this same component instance: orderNumber is restored from
-  // sessionStorage even after a full reload (e.g. the browser's back button
-  // after being sent to Enkap), so this also closes off the "back + click
-  // Commander again" double-order risk — once orderNumber exists, the
-  // payment form itself never renders again (see the early returns below).
+  // Runs on every mount: once an order was placed in this checkout (in
+  // memory, kept across the mobile step routes), the payment form never
+  // renders again (see the early returns below). After a full reload — e.g.
+  // back from Enkap — "Commander" again is safe too: the backend hands back
+  // the same order while its payment is in progress, and only replaces it
+  // once the aggregator confirms it was never paid (CheckoutController).
   useEffect(() => {
     if (orderNumber && !checkoutUrl) {
-      // The reference lives in the URL itself, not just in sessionStorage —
-      // a refresh, a bookmarked/shared link, or sessionStorage being cleared
-      // all still land on the right confirmation instead of bouncing back
-      // to step 1.
+      // The reference lives in the URL itself — a refresh or a shared link
+      // still lands on the right confirmation instead of bouncing back to
+      // step 1.
       router.replace(`/checkout/confirmation/${encodeURIComponent(orderNumber)}`);
     }
   }, [orderNumber, checkoutUrl, router]);

@@ -6,6 +6,7 @@ import Footer from "@/components/Footer/Footer";
 import { isValidEmail, isValidPhone } from "@/lib/checkoutValidation";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
+import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
 import { useCheckout } from "./CheckoutContext";
 import CheckoutConfirmationVerified from "./CheckoutConfirmationVerified";
@@ -20,8 +21,14 @@ type Step = 1 | 2 | 3;
 // unlike the mobile flow's 4 separate routes. Reuses the same
 // CheckoutContext as mobile (form/delivery/payment/totals + the real
 // delivery-fee API call) so both platforms share one source of truth.
-export default function CheckoutDesktopPage() {
+interface CheckoutDesktopPageProps {
+  /** From /checkout?commande=…: the order whose confirmation to show. */
+  confirmedReference: string | null;
+}
+
+export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesktopPageProps) {
   const dict = useDictionary();
+  const router = useLocaleRouter();
   const {
     cartStatus,
     retryLoad,
@@ -76,7 +83,12 @@ export default function CheckoutDesktopPage() {
     if (!canPlaceOrder) return;
     setPlacing(true);
     try {
-      await placeOrder();
+      const order = await placeOrder();
+      // No payment page to go to (cash, Campay prompt on the phone): the
+      // confirmation gets its own URL, so a refresh keeps showing it.
+      if (!order.payment.checkout_url) {
+        router.replace(`/checkout?commande=${encodeURIComponent(order.order_reference)}`);
+      }
     } catch {
       setPlacing(false);
     }
@@ -111,17 +123,20 @@ export default function CheckoutDesktopPage() {
     );
   }
 
-  if (orderNumber && !checkoutUrl) {
-    // Same reasoning as the mobile /checkout/confirmation/[reference] route:
-    // orderNumber here comes from sessionStorage (see CheckoutContext), not
-    // a URL a stranger could edit, but re-verifying it against the backend
-    // before showing "your order is confirmed" keeps both platforms honest
-    // about the same thing rather than trusting local state on one of them.
+  // The order just placed here, or the one named in the URL (?commande=,
+  // after a refresh). Never an order remembered from an earlier visit: the
+  // checkout used to restore one from sessionStorage and show its
+  // confirmation to a shopper who had come back to buy again.
+  // CheckoutConfirmationVerified re-checks it against the backend either way
+  // (the URL is editable by anyone) before saying anything about it.
+  const confirmationReference = (orderNumber && !checkoutUrl ? orderNumber : null) ?? confirmedReference;
+
+  if (confirmationReference) {
     return (
       <div className={styles.page}>
         <Header cartCount={items.length} />
         <main className={styles.successMain}>
-          <CheckoutConfirmationVerified reference={orderNumber} />
+          <CheckoutConfirmationVerified reference={confirmationReference} />
         </main>
         <Footer />
       </div>

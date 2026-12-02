@@ -21,7 +21,16 @@ import { notifyCartUpdated } from "@/lib/cartEvents";
 import { persistCouponCode, readPersistedCouponCode } from "@/lib/coupon";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import { showToast } from "@/lib/toast";
-import type { Address, ApiPaymentMethod, CartItemLine, City, Neighborhood, PaymentOptions, Warehouse } from "@/lib/types";
+import type {
+  Address,
+  ApiPaymentMethod,
+  CartItemLine,
+  City,
+  Neighborhood,
+  Order,
+  PaymentOptions,
+  Warehouse,
+} from "@/lib/types";
 
 // Loose match on purpose: Address.ville/quartier are free text (the
 // Adresses page has its own form, unconnected to the City/Neighborhood
@@ -119,33 +128,28 @@ interface CheckoutContextValue {
   orderNumber: string | null;
   /** The aggregator's hosted payment page (Maviance, Campay card) — set once an online order is created, when its payment goes through a redirect. */
   checkoutUrl: string | null;
-  placeOrder: () => Promise<void>;
+  placeOrder: () => Promise<Order>;
+  /** Forgets the order just placed (e.g. it was cancelled) and goes back to an editable checkout. */
+  clearOrder: () => void;
 }
 
 const CheckoutContext = createContext<CheckoutContextValue | null>(null);
 
-// The confirmation screen (mobile route + desktop inline view) reads
-// orderNumber straight from this context. Without this, a refresh on the
-// confirmation screen — a completely ordinary thing to do right after
-// paying — wipes the in-memory state and bounces the customer back to the
-// address step, even though the order is already sitting in the database.
-const LAST_ORDER_STORAGE_KEY = "shopitech-last-order";
+// The order just placed lives in memory only (orderNumber below). Surviving
+// a refresh of its confirmation is the URL's job — /checkout?commande=… on
+// desktop, /checkout/confirmation/… on mobile — never a hidden store: the
+// reference used to be kept in sessionStorage and restored on every visit,
+// so coming back to /checkout to buy again (or to pay a cart whose payment
+// never went through) showed an earlier order's confirmation instead of the
+// checkout. A double submission is refused by the backend itself (it hands
+// back the same order while its payment is in progress).
+const LEGACY_LAST_ORDER_STORAGE_KEY = "shopitech-last-order";
 
-function readPersistedOrderNumber(): string | null {
-  if (typeof window === "undefined") return null;
+function forgetLegacyLastOrder(): void {
   try {
-    return window.sessionStorage.getItem(LAST_ORDER_STORAGE_KEY);
+    window.sessionStorage.removeItem(LEGACY_LAST_ORDER_STORAGE_KEY);
   } catch {
-    return null;
-  }
-}
-
-function persistOrderNumber(reference: string): void {
-  try {
-    window.sessionStorage.setItem(LAST_ORDER_STORAGE_KEY, reference);
-  } catch {
-    // Best-effort only — losing this doesn't break anything beyond
-    // reintroducing the refresh bug this exists to fix.
+    // Storage unavailable: nothing to forget either.
   }
 }
 
@@ -252,8 +256,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    const persistedOrder = readPersistedOrderNumber();
-    if (persistedOrder) setOrderNumber(persistedOrder);
+    forgetLegacyLastOrder();
     const persistedCoupon = readPersistedCouponCode();
     if (persistedCoupon) setCouponState(persistedCoupon);
   }, []);
@@ -346,9 +349,12 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function placeOrder(): Promise<void> {
+  async function placeOrder(): Promise<Order> {
     const session = getSession();
-    if (!session) return;
+    if (!session) {
+      showToast(dict.checkout.genericOrderError, "error");
+      throw new Error("placeOrder called without a session");
+    }
 
     // A missing delivery/payment method here means a step was skipped (see
     // the redirect guards in CheckoutDeliveryStep/CheckoutPaymentStep) —
@@ -405,12 +411,16 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
 
       const order = await apiPlaceOrder(session.token, payload);
       setOrderNumber(order.order_reference);
-      persistOrderNumber(order.order_reference);
       setCheckoutUrl(order.payment.checkout_url);
-      // The backend deactivates the cart on a successful checkout (API.md
-      // §6) — a fresh empty one is created lazily on the next add — so the
-      // header badge should reset to 0 rather than wait for its own refetch.
-      notifyCartUpdated(0);
+      // A cash order deactivates the cart right away (API.md §6) — a fresh
+      // empty one is created lazily on the next add — so the header badge
+      // resets to 0 rather than wait for its own refetch. An online order
+      // does NOT: the backend keeps the items in the cart until the payment
+      // actually clears (PaymentStatusApplier), so they're still there if it
+      // fails. Zeroing the badge then made the cart look emptied by an order
+      // that was never paid.
+      if (apiPaymentMethod === "espèces") notifyCartUpdated(0);
+      return order;
     } catch (err) {
       if (err instanceof ApiValidationError) {
         showToast(Object.values(err.errors)[0]?.[0] ?? err.message, "error");
@@ -423,6 +433,11 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       }
       throw err;
     }
+  }
+
+  function clearOrder() {
+    setOrderNumber(null);
+    setCheckoutUrl(null);
   }
 
   const paymentPhone = paymentPhoneInput ?? form.telephone;
@@ -482,6 +497,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       orderNumber,
       checkoutUrl,
       placeOrder,
+      clearOrder,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

@@ -468,6 +468,12 @@ const en: Dictionary = {
       notFoundSubtitle: "We couldn't find this order, or it doesn't belong to you.",
       loadErrorTitle: "We couldn't verify this order",
       loadErrorSubtitle: "A technical error is preventing us from confirming this order right now. Please try again shortly.",
+      cancelledTitle: "This order was cancelled",
+      cancelledSubtitle:
+        "Its payment never went through and you were not charged. Your items are still in your cart: you can place your order again.",
+      cancelledPaidSubtitle:
+        "A payment was recorded for this order: it will be refunded to you. Contact us from your profile if needed.",
+      backToCart: "Back to cart",
     },
   },
   auth: {
