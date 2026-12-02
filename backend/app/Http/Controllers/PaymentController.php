@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Services\Payments\PaymentGatewayManager;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
@@ -24,12 +25,14 @@ class PaymentController extends Controller
      * rather than a status re-check.
      *
      * `force` (from a "Payer maintenant"/retry click, not the automatic
-     * polling) always starts a fresh payment too, even while still
-     * "en_attente": Enkap's hosted payment UI session can expire or get
-     * abandoned well before the transaction itself is marked "échoué", and
-     * a Campay phone prompt the shopper missed has to be sent again. The
-     * automatic poll never passes force, so an actually in-progress payment
-     * isn't interrupted by a new transaction every few seconds.
+     * polling) asks for a fresh payment even while still "en_attente":
+     * Enkap's hosted payment UI session can expire or get abandoned well
+     * before the transaction itself is marked "échoué", and a Campay phone
+     * prompt the shopper missed has to be sent again. It is only honoured
+     * once the previous transaction can no longer be confirmed (failed, or
+     * pending for longer than services.payments.retry_lock_minutes) — see
+     * PaymentGatewayManager::startAttempt(), which keeps a shopper from
+     * confirming two prompts and paying twice.
      *
      * Status checks go back to the aggregator that handled the payment;
      * a fresh payment goes through the CURRENTLY active one — after the
@@ -62,21 +65,28 @@ class PaymentController extends Controller
         $force = $request->boolean('force') && $payment->payment_status !== 'payé';
 
         try {
-            if (! $payment->transaction_reference || $payment->payment_status === 'échoué' || $force) {
+            // A cancelled order is only ever re-checked (money may still
+            // arrive for it); an explicit retry on it is refused by startAttempt().
+            $wantsNewPayment = $force || ($order->status !== 'annulée'
+                && (! $payment->transaction_reference || $payment->payment_status === 'échoué'));
+
+            if ($wantsNewPayment) {
                 $gateway = $this->gateways->active();
 
                 if (! in_array($payment->payment_method, $gateway->supportedMethods(), true)) {
                     throw new RuntimeException('Ce moyen de paiement est momentanément indisponible. Veuillez réessayer plus tard ou contacter le service client.');
                 }
 
-                if (! empty($validated['payment_phone'])) {
-                    $payment->payment_phone = $validated['payment_phone'];
-                }
-
-                $gateway->initiate($order, $payment);
+                // Never beside a transaction that may still be confirmed —
+                // see PaymentGatewayManager::startAttempt().
+                $this->gateways->startAttempt($order, $payment, $gateway, $validated['payment_phone'] ?? null);
             } else {
-                $this->gateways->forPayment($payment)->refreshStatus($payment);
+                $this->gateways->refresh($payment);
             }
+        } catch (QueryException $e) {
+            // A QueryException is a RuntimeException too, but its message
+            // (SQL, table names) is not for the shopper: a plain server error.
+            throw $e;
         } catch (RuntimeException $e) {
             throw ValidationException::withMessages([
                 'payment' => [$e->getMessage()],

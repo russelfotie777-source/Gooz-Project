@@ -5,7 +5,6 @@ namespace App\Services\Campay;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Services\Payments\PaymentGateway;
-use App\Services\Payments\PaymentStatusApplier;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -43,7 +42,6 @@ class CampayGateway implements PaymentGateway
 
     public function __construct(
         private readonly CampayClient $client,
-        private readonly PaymentStatusApplier $statusApplier,
     ) {}
 
     public function key(): string
@@ -164,36 +162,37 @@ class CampayGateway implements PaymentGateway
         ]);
     }
 
-    public function refreshStatus(Payment $payment): string
+    public function fetchStatus(string $transactionReference): ?array
     {
-        if (! $payment->transaction_reference) {
-            return $payment->payment_status;
-        }
-
         try {
-            $response = $this->client->get('/transaction/'.rawurlencode($payment->transaction_reference).'/');
+            $response = $this->client->get('/transaction/'.rawurlencode($transactionReference).'/');
         } catch (RuntimeException $e) {
-            Log::warning('campay_status_check_failed', ['payment_id' => $payment->id, 'message' => $e->getMessage()]);
+            Log::warning('campay_status_check_failed', [
+                'transaction_reference' => $transactionReference,
+                'message' => $e->getMessage(),
+            ]);
 
-            return $payment->payment_status;
+            return null;
         }
 
         // A card payment link the shopper hasn't actually used yet has no
         // transaction behind it ("no result") — still pending, not failed.
         if (! $response->successful()) {
             Log::warning('campay_status_check_failed', [
-                'payment_id' => $payment->id,
+                'transaction_reference' => $transactionReference,
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
 
-            return $payment->payment_status;
+            return null;
         }
 
         $providerStatus = strtoupper((string) $response->json('status'));
-        $mapped = self::STATUS_MAP[$providerStatus] ?? $payment->payment_status;
 
-        return $this->statusApplier->apply($payment, $mapped, $providerStatus ?: 'UNKNOWN');
+        return [
+            'status' => self::STATUS_MAP[$providerStatus] ?? null,
+            'provider_status' => $providerStatus ?: 'UNKNOWN',
+        ];
     }
 
     /** @return array<string, mixed> */

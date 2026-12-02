@@ -21,11 +21,13 @@ type LedgerEntry = {
 const MOVEMENT_LABELS: Record<string, string> = {
   adjustment: "Ajustement",
   order: "Commande",
+  order_cancelled: "Commande annulée",
 };
 
 const MOVEMENT_COLORS: Record<string, string> = {
   adjustment: "bg-amber-500/10 text-amber-400",
   order: "bg-blue-500/10 text-blue-400",
+  order_cancelled: "bg-emerald-500/10 text-emerald-400",
 };
 
 export default function JournalInventairePage() {
@@ -94,6 +96,9 @@ export default function JournalInventairePage() {
             </option>
             <option value="order" className="bg-[#12141c]">
               Commande
+            </option>
+            <option value="order_cancelled" className="bg-[#12141c]">
+              Commande annulée
             </option>
           </select>
 

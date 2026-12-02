@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Payment;
+use App\Models\PaymentAttempt;
 use App\Services\Campay\CampayWebhookSignature;
 use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Http\Request;
@@ -41,10 +41,12 @@ class CampayWebhookController extends Controller
         }
 
         $reference = (string) $request->input('reference');
-        $payment = $reference === '' ? null : Payment::query()
+        // Any attempt, not only the payment's latest one: a shopper can
+        // still confirm the prompt of an attempt a retry has replaced.
+        $payment = $reference === '' ? null : PaymentAttempt::query()
             ->where('provider', 'campay')
             ->where('transaction_reference', $reference)
-            ->first();
+            ->first()?->payment;
 
         if (! $payment) {
             Log::warning('campay_webhook_unknown_payment', ['reference' => $reference]);
@@ -53,7 +55,7 @@ class CampayWebhookController extends Controller
         }
 
         try {
-            $this->gateways->get('campay')->refreshStatus($payment);
+            $this->gateways->refresh($payment);
         } catch (\Throwable $e) {
             Log::error('campay_webhook_refresh_failed', [
                 'reference' => $reference,

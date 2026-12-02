@@ -5,13 +5,18 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Order\CheckoutRequest;
 use App\Http\Resources\OrderResource;
 use App\Jobs\SendPushNotificationJob;
+use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\InventoryLedger;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Stock;
+use App\Models\User;
 use App\Services\DeliveryFeeCalculator;
+use App\Services\Orders\OrderCancellation;
 use App\Services\Payments\PaymentGatewayManager;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -23,6 +28,7 @@ class CheckoutController extends Controller
     public function __construct(
         private readonly DeliveryFeeCalculator $deliveryFeeCalculator,
         private readonly PaymentGatewayManager $gateways,
+        private readonly OrderCancellation $orderCancellation,
     ) {}
 
     public function store(CheckoutRequest $request): OrderResource
@@ -48,7 +54,14 @@ class CheckoutController extends Controller
         // deduped retry of one already handled by the first request.
         $isNewOrder = true;
 
-        $order = DB::transaction(function () use ($request, &$isNewOrder, $gateway, $isOnline) {
+        // An earlier online order of this same cart still waiting for its
+        // payment and no longer in progress may get replaced below. That's
+        // only safe once its aggregator has confirmed the money never
+        // arrived — asked here, before the transaction, since it's an HTTP
+        // call. An order whose status couldn't be confirmed is never replaced.
+        $verifiedStaleOrderIds = $this->recheckStalePendingOrders($request->user());
+
+        $order = DB::transaction(function () use ($request, &$isNewOrder, $gateway, $isOnline, $verifiedStaleOrderIds) {
             // Locked here (not just read) so a second request for the same
             // cart — a double-tap, a client retry after a timed-out
             // response, or genuine concurrency — serializes behind this
@@ -78,15 +91,35 @@ class CheckoutController extends Controller
             // whose payment hasn't resolved yet, this request can only be a
             // duplicate submission of the checkout itself: hand back that
             // same order instead of placing a second one.
-            $pendingOrder = $cart->orders()
-                ->whereHas('payment', fn ($q) => $q->where('payment_status', 'en_attente'))
-                ->latest('id')
-                ->first();
+            //
+            // Only while that order is still in progress, though
+            // (isHandedBack). An order whose payment was abandoned weeks ago
+            // would otherwise be handed back forever — with its dead payment
+            // page, through an aggregator the admin may have switched away
+            // from — and the shopper could never check out this cart again.
+            // Every other unpaid order of this cart (abandoned, or whose
+            // payment failed) is being re-ordered right now: once its
+            // aggregator has confirmed it was never paid, it is cancelled
+            // (stock and coupon given back) and a new one placed — never left
+            // holding stock beside the new one.
+            $unpaidOrders = $this->unpaidOnlineOrders($cart);
 
-            if ($pendingOrder) {
-                $isNewOrder = false;
+            foreach ($unpaidOrders as $unpaidOrder) {
+                if ($this->isHandedBack($unpaidOrder)) {
+                    $isNewOrder = false;
 
-                return $pendingOrder;
+                    return $unpaidOrder;
+                }
+            }
+
+            foreach ($unpaidOrders as $pendingOrder) {
+                if (! in_array($pendingOrder->id, $verifiedStaleOrderIds, true)) {
+                    throw ValidationException::withMessages([
+                        'payment' => ["Le paiement de votre commande {$pendingOrder->order_reference} est en cours de vérification. Réessayez dans quelques instants."],
+                    ]);
+                }
+
+                $this->cancelAbandonedOrder($pendingOrder, $request->user()->id);
             }
 
             $subtotal = 0;
@@ -197,23 +230,115 @@ class CheckoutController extends Controller
             // be started" and offers a retry (see PaymentController::refresh).
             if ($gateway) {
                 try {
-                    $gateway->initiate($order, $order->payment);
+                    $this->gateways->startAttempt($order, $order->payment, $gateway);
                 } catch (RuntimeException $e) {
                     Log::error($gateway->key().'_checkout_initiation_failed', [
                         'order_id' => $order->id,
                         'error' => $e->getMessage(),
                     ]);
                     // Kept so the frontend can tell the shopper why (e.g. a
-                    // non-MTN/Orange number) and let them retry.
+                    // non-MTN/Orange number) and let them retry — except a
+                    // database error, whose message is not for the shopper.
                     $order->payment->update([
                         'provider_status' => 'INIT_FAILED',
-                        'provider_response' => ['error' => $e->getMessage()],
+                        'provider_response' => ['error' => $e instanceof QueryException
+                            ? 'Impossible de lancer le paiement. Veuillez réessayer dans quelques instants.'
+                            : $e->getMessage()],
                     ]);
                 }
             }
         }
 
         return new OrderResource($order->load(['items.product.brand', 'items.variant', 'payment', 'coupon', 'warehouse']));
+    }
+
+    /**
+     * Asks the aggregator(s) for the real status of every unpaid online
+     * order of the shopper's active cart that store() would replace (i.e.
+     * not one it hands back as still in progress). One that turns out paid
+     * gets confirmed right here (PaymentStatusApplier) and so is no longer a
+     * candidate for replacement.
+     *
+     * @return list<int> ids of the orders confirmed still unpaid by their
+     *                   aggregator — the only ones store() may cancel
+     */
+    private function recheckStalePendingOrders(User $user): array
+    {
+        $cart = $user->carts()->where('is_active', true)->first();
+
+        if (! $cart) {
+            return [];
+        }
+
+        $verified = [];
+
+        $stale = $this->unpaidOnlineOrders($cart)
+            ->reject(fn (Order $order) => $this->isHandedBack($order));
+
+        foreach ($stale as $order) {
+            try {
+                if ($this->gateways->confirmUnpaid($order->payment)) {
+                    $verified[] = $order->id;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('stale_order_status_check_failed', [
+                    'order_id' => $order->id,
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $verified;
+    }
+
+    /**
+     * Online orders of this cart not paid (yet): payment pending or failed.
+     *
+     * @return Collection<int, Order> newest first
+     */
+    private function unpaidOnlineOrders(Cart $cart): Collection
+    {
+        return $cart->orders()
+            ->where('status', 'en_attente')
+            ->whereHas('payment', fn ($q) => $q
+                ->whereIn('payment_status', ['en_attente', 'échoué'])
+                ->whereIn('payment_method', Payment::ONLINE_METHODS))
+            ->with('payment')
+            ->latest('id')
+            ->get();
+    }
+
+    /** A pending order still in progress: a re-submitted checkout gets it back. */
+    private function isHandedBack(Order $order): bool
+    {
+        return $order->payment->payment_status === 'en_attente' && $this->gateways->isInProgress($order);
+    }
+
+    /**
+     * Cancels an online order whose payment was abandoned or failed, before
+     * a new order is placed for the same cart — through OrderCancellation,
+     * exactly like a cancellation from the admin (stock and coupon given
+     * back, payment marked failed).
+     *
+     * Re-checked under row locks first: if a webhook confirmed its payment
+     * in the meantime, it is left alone. If money still arrives for it after
+     * this, PaymentStatusApplier records it and flags it.
+     */
+    private function cancelAbandonedOrder(Order $order, int $actorId): void
+    {
+        $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+        $payment = Payment::query()->lockForUpdate()->where('order_id', $order->id)->firstOrFail();
+
+        if ($order->status !== 'en_attente' || ! in_array($payment->payment_status, ['en_attente', 'échoué'], true)) {
+            return;
+        }
+
+        $this->orderCancellation->cancel(
+            $order,
+            $actorId,
+            'Paiement jamais abouti : commande remplacée par une nouvelle commande du même panier.',
+            'ABANDONED'
+        );
     }
 
     /**

@@ -45,14 +45,37 @@ class PaymentStatusApplier
         $pendingPushNotifications = [];
 
         DB::transaction(function () use ($payment, $mapped, $providerStatus, &$pendingPushNotifications) {
+            $order = Order::query()->lockForUpdate()->findOrFail($payment->order_id);
             $previousStatus = $payment->payment_status;
+
+            // A cancelled order (e.g. replaced by a new one from the same
+            // cart, see CheckoutController) keeps its payment as it is — a
+            // late "still pending" must not bring it back. Money that still
+            // arrives for it is recorded, never silently dropped, and flagged
+            // so it gets refunded or the order reinstated by hand.
+            if ($order->status === 'annulée') {
+                if ($mapped === 'payé' && $previousStatus !== 'payé') {
+                    $payment->update([
+                        'payment_status' => 'payé',
+                        'provider_status' => $providerStatus,
+                    ]);
+
+                    Log::critical('payment_received_for_cancelled_order', [
+                        'order_id' => $order->id,
+                        'order_reference' => $order->order_reference,
+                        'payment_id' => $payment->id,
+                        'amount' => $payment->amount,
+                        'transaction_reference' => $payment->transaction_reference,
+                    ]);
+                }
+
+                return;
+            }
 
             $payment->update([
                 'payment_status' => $mapped,
                 'provider_status' => $providerStatus,
             ]);
-
-            $order = Order::query()->lockForUpdate()->findOrFail($payment->order_id);
 
             if ($mapped === 'payé' && $order->status === 'en_attente') {
                 $order->update(['status' => 'confirmée']);
@@ -101,7 +124,7 @@ class PaymentStatusApplier
             }
         }
 
-        return $mapped;
+        return $payment->payment_status;
     }
 
     // Online orders leave the cart untouched at checkout (see

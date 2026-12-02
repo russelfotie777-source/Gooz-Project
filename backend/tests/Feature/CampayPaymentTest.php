@@ -267,12 +267,15 @@ class CampayPaymentTest extends TestCase
         $this->activate('enkap');
         Http::fake([
             '*/token' => Http::response(['access_token' => 'enkap-token']),
+            '*/api/order/status*' => Http::response(['status' => 'FAILED']),
             '*/api/order' => Http::response(['orderTransactionId' => 'TXN-1', 'redirectUrl' => 'https://enkap.test/pay']),
             '*/api/token/' => Http::response(['token' => 'temp-token', 'expires_in' => 3600]),
             '*/api/collect/' => Http::response(['reference' => 'campay-ref-9', 'ussd_code' => '*126#']),
         ]);
         $user = User::factory()->create();
         $reference = $this->checkout($user)->json('data.order_reference');
+        // The Enkap attempt failed (Enkap itself says so — a retry first
+        // re-checks it, since a still-payable one must never get a second).
         Payment::firstOrFail()->update(['payment_status' => 'échoué']);
 
         $this->activate('campay');

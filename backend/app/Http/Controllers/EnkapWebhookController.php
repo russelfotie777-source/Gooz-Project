@@ -3,14 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Services\Enkap\EnkapPaymentService;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
 class EnkapWebhookController extends Controller
 {
-    public function __construct(private readonly EnkapPaymentService $enkapPayments) {}
+    public function __construct(private readonly PaymentGatewayManager $gateways) {}
 
     /**
      * Enkap PUTs {"status": "..."} to <notificationUrl>/{merchantReference}
@@ -44,7 +44,7 @@ class EnkapWebhookController extends Controller
         }
 
         try {
-            $this->enkapPayments->refreshStatus($order->payment);
+            $this->gateways->refresh($order->payment);
         } catch (\Throwable $e) {
             // Transient failure (Redis/DB hiccup, Enkap API error) — return
             // a 5xx so Enkap's own retry logic has a chance to redeliver,

@@ -88,6 +88,8 @@ class Order extends Model
     public static function findByAnyReference(string $reference): ?self
     {
         return static::where('order_reference', $reference)->first()
-            ?? Payment::where('merchant_reference', $reference)->first()?->order;
+            ?? Payment::where('merchant_reference', $reference)->first()?->order
+            // An earlier attempt's reference, overwritten on the payment by a retry.
+            ?? PaymentAttempt::where('merchant_reference', $reference)->first()?->payment?->order;
     }
 }

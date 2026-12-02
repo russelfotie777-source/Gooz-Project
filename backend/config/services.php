@@ -97,6 +97,16 @@ return [
         'return_url' => env('CAMPAY_RETURN_URL'),
     ],
 
+    'payments' => [
+        // For this many minutes after a transaction is started, it counts as
+        // still in progress: a retry won't start a second one beside it (the
+        // shopper could confirm both and be charged twice), and re-submitting
+        // the checkout hands back the same order. Past that, a transaction
+        // the aggregator still reports pending is treated as abandoned — it
+        // stays tracked, so money that still arrives for it is not lost.
+        'retry_lock_minutes' => (int) env('PAYMENT_RETRY_LOCK_MINUTES', 5),
+    ],
+
     'revalidate' => [
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
         'secret' => env('REVALIDATE_SECRET'),

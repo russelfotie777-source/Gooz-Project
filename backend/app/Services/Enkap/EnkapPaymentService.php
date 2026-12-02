@@ -4,7 +4,6 @@ namespace App\Services\Enkap;
 
 use App\Models\Order;
 use App\Models\Payment;
-use App\Services\Payments\PaymentStatusApplier;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -25,11 +24,13 @@ class EnkapPaymentService
         'SUCCESS' => 'payé',
         'FAILED' => 'échoué',
         'CANCELED' => 'échoué',
+        // Seen live: the hosted payment session ran out before the shopper
+        // paid — it can't be paid any more, so it's a failure, not "pending".
+        'EXPIRED' => 'échoué',
     ];
 
     public function __construct(
         private readonly EnkapClient $client,
-        private readonly PaymentStatusApplier $statusApplier,
     ) {}
 
     /**
@@ -111,42 +112,39 @@ class EnkapPaymentService
     }
 
     /**
-     * Queries Enkap for the current authoritative status and applies it to
-     * the payment (and, on a newly-confirmed payment, the order). Safe to
-     * call repeatedly — from the webhook, the customer return page, or a
-     * manual admin recheck. Deliberately re-verifies against this GET
+     * Queries Enkap for one transaction's current authoritative status.
+     * Safe to call repeatedly — from the webhook, the customer return page,
+     * or a manual admin recheck. Deliberately re-verifies against this GET
      * endpoint rather than trusting the webhook's own body, since Maviance's
      * own notification payload formats are inconsistently documented across
      * providers (MTN vs generic) — this endpoint is the single source of truth.
      */
-    public function refreshStatus(Payment $payment): string
+    public function fetchStatus(string $transactionReference): ?array
     {
-        if (! $payment->transaction_reference) {
-            return $payment->payment_status;
-        }
-
         $response = $this->client->get('/api/order/status', [
-            'txid' => $payment->transaction_reference,
+            'txid' => $transactionReference,
         ]);
 
         if (! $response->successful()) {
             Log::warning('enkap_status_check_failed', [
-                'payment_id' => $payment->id,
+                'transaction_reference' => $transactionReference,
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
 
-            return $payment->payment_status;
+            return null;
         }
 
         // {"status": "CREATED"} — confirmed live against the real API
         // (the WSO2 devportal's swagger wrongly described this as a bare
         // JSON string response).
         $providerStatus = (string) $response->json('status');
-        $mapped = self::STATUS_MAP[$providerStatus] ?? $payment->payment_status;
 
         // Order confirmation, cart cleanup and shopper notifications are
-        // shared by every aggregator — see PaymentStatusApplier.
-        return $this->statusApplier->apply($payment, $mapped, $providerStatus);
+        // shared by every aggregator — see PaymentGatewayManager::refresh().
+        return [
+            'status' => self::STATUS_MAP[$providerStatus] ?? null,
+            'provider_status' => $providerStatus,
+        ];
     }
 }

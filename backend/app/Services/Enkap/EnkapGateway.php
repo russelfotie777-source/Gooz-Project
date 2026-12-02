@@ -50,8 +50,8 @@ class EnkapGateway implements PaymentGateway
         $this->payments->createOrder($order, $payment);
     }
 
-    public function refreshStatus(Payment $payment): string
+    public function fetchStatus(string $transactionReference): ?array
     {
-        return $this->payments->refreshStatus($payment);
+        return $this->payments->fetchStatus($transactionReference);
     }
 }

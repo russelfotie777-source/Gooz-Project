@@ -361,7 +361,12 @@ class EnkapPaymentTest extends TestCase
     {
         Http::fake([
             '*/token' => Http::response(['access_token' => 'fake-token'], 200),
-            '*/api/order/status*' => Http::response(['status' => 'SUCCESS'], 200),
+            // First check (before the retry): the first attempt failed —
+            // a retry never starts beside one that could still be paid.
+            // Then the retried transaction succeeds.
+            '*/api/order/status*' => Http::sequence()
+                ->push(['status' => 'FAILED'], 200)
+                ->push(['status' => 'SUCCESS'], 200),
         ]);
         Http::fakeSequence('*/api/order')
             ->push(['orderTransactionId' => 'TXN-1', 'redirectUrl' => 'https://pay.enkap.example/first'], 200)

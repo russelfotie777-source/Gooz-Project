@@ -37,6 +37,18 @@ interface PaymentGateway
      */
     public function initiate(Order $order, Payment $payment): void;
 
-    /** Re-checks the payment's authoritative status and applies it. */
-    public function refreshStatus(Payment $payment): string;
+    /**
+     * Reads one transaction's authoritative status from the aggregator.
+     * Applying it (to the payment, the order, the cart) is not the
+     * aggregator's job: PaymentGatewayManager::refresh() does it the same
+     * way for all of them, across every attempt of the payment.
+     *
+     * Returns the app's own status ("status", null when the aggregator's
+     * one is unknown to us) and the raw one ("provider_status"); or null
+     * when the aggregator couldn't be reached or doesn't know the
+     * transaction (yet) — nothing is changed then.
+     *
+     * @return array{status: ?string, provider_status: string}|null
+     */
+    public function fetchStatus(string $transactionReference): ?array;
 }
