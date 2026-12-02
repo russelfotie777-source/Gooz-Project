@@ -73,6 +73,30 @@ return [
     // route.ts. frontend_url reuses FRONTEND_URL (already set for
     // ResetPasswordNotification's reset link) rather than a second env var
     // for the same host.
+    'campay' => [
+        // Campay (campay.net) — second payment aggregator next to Enkap, the
+        // active one being chosen in the admin (see PaymentGatewayManager).
+        // Docs: https://documenter.getpostman.com/view/2391374/T1LV8PVA
+        // Mobile money goes through POST /collect/ (the confirmation prompt
+        // is pushed straight to the shopper's phone, no redirect); cards can
+        // only go through Campay's hosted payment page (/get_payment_link/).
+        'sandbox' => (bool) env('CAMPAY_SANDBOX', true),
+        'live_url' => env('CAMPAY_LIVE_URL', 'https://www.campay.net/api'),
+        'sandbox_url' => env('CAMPAY_SANDBOX_URL', 'https://demo.campay.net/api'),
+        // "APP KEYS" of the application registered on Campay: the API
+        // username/password (exchanged for a temporary token, cached), or a
+        // permanent access token — either is enough.
+        'username' => env('CAMPAY_USERNAME'),
+        'password' => env('CAMPAY_PASSWORD'),
+        'permanent_token' => env('CAMPAY_PERMANENT_TOKEN'),
+        // "Webhook key" of the application: Campay signs every callback with
+        // it (JWT, HS256) — see CampayWebhookController.
+        'webhook_key' => env('CAMPAY_WEBHOOK_KEY'),
+        // Where Campay's card payment page sends the shopper back; the order
+        // reference is appended. Defaults to the frontend's own return page.
+        'return_url' => env('CAMPAY_RETURN_URL'),
+    ],
+
     'revalidate' => [
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
         'secret' => env('REVALIDATE_SECRET'),

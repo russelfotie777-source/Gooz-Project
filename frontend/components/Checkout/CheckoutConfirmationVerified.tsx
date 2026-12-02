@@ -9,6 +9,7 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import type { Order } from "@/lib/types";
 import { canRetryPayment, usePaymentRetry } from "@/lib/usePaymentRetry";
 import CheckoutSuccessContent from "./CheckoutSuccessContent";
+import MobileMoneyPushStatus from "./MobileMoneyPushStatus";
 import styles from "./CheckoutConfirmationStep.module.css";
 
 interface CheckoutConfirmationVerifiedProps {
@@ -99,6 +100,12 @@ export default function CheckoutConfirmationVerified({ reference }: CheckoutConf
   // shopper they paid when they didn't. Cash orders stay "en_attente" until
   // collected on delivery, which IS the normal confirmed state, so only
   // mobile money is special-cased.
+  // Campay mobile money: the payment request was pushed to the shopper's
+  // phone — wait here for them to confirm it (no redirect involved).
+  if (order && canRetryPayment(order) && order.payment.flow === "push") {
+    return <MobileMoneyPushStatus order={order} onOrderChange={setOrder} />;
+  }
+
   if (order && canRetryPayment(order)) {
     // Never redirect straight to order.payment.checkout_url here: it's
     // whatever Enkap returned when this transaction was first created,

@@ -146,6 +146,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Paramètres panier", href: "/dashboard/parametres-panier", icon: ShoppingCart, ready: true, permission: "manage-cart-settings" },
       { label: "Widget téléchargement app", href: "/dashboard/promo-app", icon: Smartphone, ready: true, permission: "manage-app-promo" },
+      { label: "Agrégateurs de paiement", href: "/dashboard/agregateurs-paiement", icon: CreditCard, ready: true, permission: "manage-payment-settings" },
     ],
   },
   {

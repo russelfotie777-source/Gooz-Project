@@ -38,6 +38,7 @@ const PERMISSION_LABELS: Record<string, string> = {
   "manage-announcements": "Gérer les annonces",
   "manage-app-promo": "Gérer le widget de téléchargement app",
   "manage-homepage-ads": "Gérer les bannières pub de la page d'accueil",
+  "manage-payment-settings": "Choisir l'agrégateur de paiement actif",
 };
 
 export default function RolesPermissionsPage() {

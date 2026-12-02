@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Services\Payments;
+
+use App\Jobs\SendPushNotificationJob;
+use App\Models\Order;
+use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * What happens once an aggregator reports a payment's status, whichever
+ * aggregator it is (Enkap, Campay, ...): the payment row is updated, a newly
+ * confirmed payment confirms its order and clears the purchased items from
+ * the cart, and the shopper is notified on success and on failure.
+ *
+ * Extracted unchanged from EnkapPaymentService::refreshStatus so every
+ * aggregator goes through the exact same, already battle-tested logic.
+ */
+class PaymentStatusApplier
+{
+    /**
+     * @param  string  $mapped  the app's own status (en_attente/payé/échoué/remboursé)
+     * @param  string  $providerStatus  the aggregator's raw status, kept for reference
+     */
+    public function apply(Payment $payment, string $mapped, string $providerStatus): string
+    {
+        // This gets called repeatedly and from several places (webhook
+        // redeliveries, the customer's return-page poll, a manual admin
+        // recheck) — plausibly at nearly the same instant for the same
+        // order. Locking the order row and re-reading its status AFTER
+        // acquiring the lock (not the possibly-stale $payment->order
+        // already in memory) is what makes the "only on transition" checks
+        // below actually hold under real concurrency, not just when called
+        // sequentially: a second call that was blocked on this lock sees
+        // the first call's already-committed status and correctly skips
+        // re-notifying/re-clearing the cart.
+        // Push notifications are dispatched to a Redis-backed queue, which
+        // must stay outside the transaction below: if dispatch() throws
+        // (queue connection hiccup, Redis blip) while still inside
+        // DB::transaction(), the whole transaction rolls back — silently
+        // undoing the payment_status write even though the aggregator already
+        // confirmed the payment. Collected here and sent only after the
+        // transaction has actually committed.
+        $pendingPushNotifications = [];
+
+        DB::transaction(function () use ($payment, $mapped, $providerStatus, &$pendingPushNotifications) {
+            $previousStatus = $payment->payment_status;
+
+            $payment->update([
+                'payment_status' => $mapped,
+                'provider_status' => $providerStatus,
+            ]);
+
+            $order = Order::query()->lockForUpdate()->findOrFail($payment->order_id);
+
+            if ($mapped === 'payé' && $order->status === 'en_attente') {
+                $order->update(['status' => 'confirmée']);
+                $this->clearPurchasedCartItems($order);
+
+                if ($order->user && ! $order->user->trashed()) {
+                    $title = 'Commande '.$order->order_reference;
+                    $body = 'Votre paiement a été confirmé — votre commande est en cours de préparation.';
+
+                    $order->user->userNotifications()->create([
+                        'title' => $title,
+                        'body' => $body,
+                        'type' => 'order_status',
+                    ]);
+                    $pendingPushNotifications[] = [$order->user->id, $title, $body, [
+                        'order_id' => $order->id,
+                        'status' => 'confirmée',
+                    ]];
+                }
+            }
+
+            // Only on the transition into "échoué", not every re-check —
+            // an already-failed payment re-checked later shouldn't notify
+            // the shopper a second time.
+            if ($mapped === 'échoué' && $previousStatus !== 'échoué' && $order->user && ! $order->user->trashed()) {
+                $title = 'Paiement échoué';
+                $body = "Le paiement de votre commande {$order->order_reference} n'a pas abouti. Vous pouvez réessayer depuis votre espace commandes.";
+
+                $order->user->userNotifications()->create([
+                    'title' => $title,
+                    'body' => $body,
+                    'type' => 'payment_failed',
+                ]);
+                $pendingPushNotifications[] = [$order->user->id, $title, $body, []];
+            }
+        });
+
+        foreach ($pendingPushNotifications as [$userId, $title, $body, $data]) {
+            try {
+                SendPushNotificationJob::dispatch($userId, $title, $body, $data);
+            } catch (\Throwable $e) {
+                Log::error(($payment->provider ?? 'payment').'_push_notification_dispatch_failed', [
+                    'user_id' => $userId,
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return $mapped;
+    }
+
+    // Online orders leave the cart untouched at checkout (see
+    // CheckoutController::store()) precisely so this can run once the
+    // payment actually clears, instead of at order-creation time. Matches
+    // by product/variant rather than clearing the whole cart, so anything
+    // the shopper added to it *while* the payment was pending is left alone.
+    private function clearPurchasedCartItems(Order $order): void
+    {
+        if (! $order->user) {
+            return;
+        }
+
+        $cart = $order->user->carts()->where('is_active', true)->first();
+
+        if (! $cart) {
+            return;
+        }
+
+        foreach ($order->items as $item) {
+            $cart->items()
+                ->where('product_id', $item->product_id)
+                ->where('product_variant_id', $item->product_variant_id)
+                ->delete();
+        }
+    }
+}

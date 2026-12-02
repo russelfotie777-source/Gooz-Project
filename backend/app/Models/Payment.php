@@ -7,10 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
+    /** Methods paid online through a payment aggregator (the others are settled offline). */
+    public const ONLINE_METHODS = ['mobile_money', 'carte'];
+
     protected $fillable = [
         'order_id',
         'amount',
         'payment_method',
+        'provider',
+        'payment_phone',
         'merchant_reference',
         'payment_status',
         'transaction_reference',
@@ -30,5 +35,25 @@ class Payment extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function isOnline(): bool
+    {
+        return in_array($this->payment_method, self::ONLINE_METHODS, true);
+    }
+
+    /**
+     * How the shopper completes this payment, for the frontend:
+     * "redirect" — on the aggregator's own page (Enkap, Campay card);
+     * "push" — by confirming the prompt sent straight to their phone, never
+     * leaving the site (Campay mobile money). Null for offline payments.
+     */
+    public function flow(): ?string
+    {
+        if (! $this->isOnline()) {
+            return null;
+        }
+
+        return $this->provider === 'campay' && $this->payment_method === 'mobile_money' ? 'push' : 'redirect';
     }
 }

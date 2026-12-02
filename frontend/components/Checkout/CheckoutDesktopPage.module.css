@@ -563,6 +563,49 @@
   color: var(--color-text);
 }
 
+.paymentCardSvg {
+  width: 48px;
+  height: 48px;
+  color: var(--color-text);
+}
+
+/* Mobile money number (Campay push flow). */
+.momoField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 420px;
+  margin: 16px 0 0;
+}
+
+.momoLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.momoInput {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-elevated);
+  color: var(--color-text);
+  font-size: 15px;
+}
+
+.momoInput:focus {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 1px;
+}
+
+.momoHint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
 .securePayment {
   display: flex;
   align-items: center;

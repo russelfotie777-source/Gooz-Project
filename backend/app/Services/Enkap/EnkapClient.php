@@ -53,6 +53,12 @@ class EnkapClient
         });
     }
 
+    /** Drops the cached token, so the next call really checks the credentials (admin "Tester la connexion"). */
+    public function forgetAccessToken(): void
+    {
+        Cache::forget($this->tokenCacheKey());
+    }
+
     public function get(string $path, array $query = []): Response
     {
         return $this->requestWithRetry(

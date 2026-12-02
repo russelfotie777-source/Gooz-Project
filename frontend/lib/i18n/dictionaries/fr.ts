@@ -397,6 +397,10 @@ const fr = {
     cashPaymentDesktop: "Paiement a la livraison",
     onlinePayment: "Paiement en ligne",
     or: "ou",
+    cardPayment: "Carte bancaire",
+    momoNumberLabel: "Numéro Mobile Money (MTN ou Orange)",
+    momoNumberHint: "La demande de paiement sera envoyée sur ce numéro.",
+    invalidMomoNumber: "Numéro Mobile Money invalide.",
     subtotal: "Sous-total",
     discount: "Réduction",
     deliveryExpedition: "Livraison (Expédition)",
@@ -426,8 +430,27 @@ const fr = {
     redirecting: {
       title: "Votre commande est enregistrée",
       subtitle:
-        "Vous allez être redirigé(e) vers Enkap, notre partenaire de paiement sécurisé, pour finaliser le règlement.",
+        "Vous allez être redirigé(e) vers la page sécurisée de notre partenaire de paiement pour finaliser le règlement.",
       continueButton: "Continuer vers le paiement",
+    },
+    push: {
+      title: "Confirmez le paiement sur votre téléphone",
+      subtitle: (amount: string, phone: string) =>
+        `Une demande de paiement de ${amount} a été envoyée au ${phone}. Validez-la avec votre code secret Mobile Money.`,
+      waiting: "En attente de votre confirmation…",
+      ussdHint: "Rien reçu ? Composez *126# (MTN) ou #150*50# (Orange) pour retrouver la demande.",
+      resend: "Renvoyer la demande",
+      changeNumber: "Changer de numéro",
+      numberLabel: "Numéro Mobile Money",
+      sending: "Envoi…",
+      failedTitle: "Le paiement n'a pas abouti",
+      failedSubtitle: "Votre commande est bien enregistrée. Vérifiez le numéro puis renvoyez la demande de paiement.",
+      notStartedTitle: "La demande de paiement n'a pas pu être envoyée",
+      timeoutTitle: "Toujours en attente de confirmation",
+      timeoutSubtitle:
+        "Nous n'avons pas encore reçu la confirmation de votre opérateur. Si vous avez validé, patientez un instant puis vérifiez à nouveau.",
+      checkAgain: "Vérifier à nouveau",
+      resendError: "Impossible d'envoyer la demande. Réessayez.",
     },
     paymentReturn: {
       checkingTitle: "Vérification du paiement…",

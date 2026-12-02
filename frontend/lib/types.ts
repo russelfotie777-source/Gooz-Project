@@ -297,6 +297,14 @@ export type ApiDeliveryMethod = "livraison" | "retrait";
 export type ApiPaymentMethod = "carte" | "mobile_money" | "paypal" | "espèces";
 export type OrderStatus = "en_attente" | "confirmée" | "en_préparation" | "expédiée" | "livrée" | "annulée";
 export type PaymentStatus = "en_attente" | "payé" | "échoué" | "remboursé";
+export type PaymentFlow = "redirect" | "push";
+
+/** GET /payment-options — what the checkout can offer with the aggregator
+ *  currently active in the admin. */
+export interface PaymentOptions {
+  online_methods: ApiPaymentMethod[];
+  mobile_money_flow: PaymentFlow;
+}
 
 export interface OrderItemLine {
   product: Product;
@@ -325,8 +333,21 @@ export interface Order {
     amount: number;
     payment_method: ApiPaymentMethod;
     payment_status: PaymentStatus;
-    /** Enkap's hosted checkout page — set only for "mobile_money" orders. */
+    transaction_reference?: string | null;
+    /** The aggregator's hosted payment page (Maviance, Campay card) — the
+     *  shopper is redirected there right after checkout when set. */
     checkout_url: string | null;
+    /** Payment aggregator that handled this payment ("enkap" | "campay"). */
+    provider?: string | null;
+    /** "redirect": paid on the aggregator's page; "push": confirmed on the
+     *  shopper's phone (Campay mobile money), never leaving the site. */
+    flow?: PaymentFlow | null;
+    /** Mobile money number the payment request was sent to (237XXXXXXXXX). */
+    payment_phone?: string | null;
+    /** e.g. "*126# for MTN or #150*50# for ORANGE" (Campay). */
+    ussd_code?: string | null;
+    /** Why the payment couldn't be started (e.g. a non-MTN/Orange number). */
+    initiation_error?: string | null;
   };
   delivery: { delivery_status: string; tracking_code: string } | null;
   created_at: string;

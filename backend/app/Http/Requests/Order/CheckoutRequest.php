@@ -18,6 +18,9 @@ class CheckoutRequest extends FormRequest
             'delivery_method' => ['required', Rule::in(['livraison', 'retrait'])],
             'shipping_phone' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
             'payment_method' => ['required', Rule::in(['carte', 'mobile_money', 'paypal', 'espèces'])],
+            // Mobile money number to send the payment request to (Campay
+            // pushes it straight to that phone) — defaults to shipping_phone.
+            'payment_phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
 
             // Not required_if: unlike quartier/ville (needed for the delivery

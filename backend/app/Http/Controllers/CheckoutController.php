@@ -8,9 +8,10 @@ use App\Jobs\SendPushNotificationJob;
 use App\Models\Coupon;
 use App\Models\InventoryLedger;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Stock;
 use App\Services\DeliveryFeeCalculator;
-use App\Services\Enkap\EnkapPaymentService;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -21,11 +22,25 @@ class CheckoutController extends Controller
 {
     public function __construct(
         private readonly DeliveryFeeCalculator $deliveryFeeCalculator,
-        private readonly EnkapPaymentService $enkapPayments,
+        private readonly PaymentGatewayManager $gateways,
     ) {}
 
     public function store(CheckoutRequest $request): OrderResource
     {
+        // Online methods go through whichever aggregator the admin made
+        // active (see PaymentGatewayManager) — checked up front, before any
+        // stock is touched, so a method that aggregator doesn't offer (card
+        // while Enkap is active) is refused cleanly.
+        $paymentMethod = $request->validated('payment_method');
+        $isOnline = in_array($paymentMethod, Payment::ONLINE_METHODS, true);
+        $gateway = $isOnline ? $this->gateways->active() : null;
+
+        if ($gateway && ! in_array($paymentMethod, $gateway->supportedMethods(), true)) {
+            throw ValidationException::withMessages([
+                'payment_method' => ['Ce moyen de paiement est momentanément indisponible. Veuillez en choisir un autre.'],
+            ]);
+        }
+
         // Set to false below when store() hands back an already-existing
         // order instead of creating a new one (see the pending-order check)
         // — the notification + Enkap order-creation that follow the
@@ -33,7 +48,7 @@ class CheckoutController extends Controller
         // deduped retry of one already handled by the first request.
         $isNewOrder = true;
 
-        $order = DB::transaction(function () use ($request, &$isNewOrder) {
+        $order = DB::transaction(function () use ($request, &$isNewOrder, $gateway, $isOnline) {
             // Locked here (not just read) so a second request for the same
             // cart — a double-tap, a client retry after a timed-out
             // response, or genuine concurrency — serializes behind this
@@ -141,17 +156,20 @@ class CheckoutController extends Controller
             $order->payment()->create([
                 'amount' => $total,
                 'payment_method' => $request->validated('payment_method'),
+                'provider' => $gateway?->key(),
+                'payment_phone' => $isOnline ? $request->validated('payment_phone') : null,
                 'payment_status' => 'en_attente',
             ]);
 
-            // Mobile money orders aren't final yet at this point — the
-            // customer still has to complete payment on Enkap's hosted page,
-            // and that can fail or be abandoned. Keeping the cart untouched
-            // means those items are still there if that happens (see
-            // EnkapPaymentService::clearPurchasedCartItems(), called once the
-            // payment actually clears). Cash orders have no such pending
+            // Online orders aren't final yet at this point — the customer
+            // still has to complete payment with the aggregator (its hosted
+            // page, or the prompt pushed to their phone), and that can fail
+            // or be abandoned. Keeping the cart untouched means those items
+            // are still there if that happens (see
+            // PaymentStatusApplier::clearPurchasedCartItems(), called once
+            // the payment actually clears). Cash orders have no such pending
             // step, so they're settled immediately as before.
-            if ($request->validated('payment_method') !== 'mobile_money') {
+            if (! $isOnline) {
                 $cart->update(['is_active' => false]);
             }
 
@@ -171,19 +189,25 @@ class CheckoutController extends Controller
                 ['order_id' => $order->id]
             );
 
-            // Card/mobile-money orders go through Enkap's hosted checkout page;
-            // the order itself is already committed above regardless of whether
-            // this succeeds, so a failure here doesn't lose the order — it just
-            // leaves payment.checkout_url null, which the frontend treats as
-            // "payment could not be started" and offers a retry (see
-            // PaymentController::retry).
-            if ($request->validated('payment_method') === 'mobile_money') {
+            // Card/mobile-money orders are started with the active
+            // aggregator; the order itself is already committed above
+            // regardless of whether this succeeds, so a failure here doesn't
+            // lose the order — it just leaves the payment without a
+            // transaction, which the frontend treats as "payment could not
+            // be started" and offers a retry (see PaymentController::refresh).
+            if ($gateway) {
                 try {
-                    $this->enkapPayments->createOrder($order, $order->payment);
+                    $gateway->initiate($order, $order->payment);
                 } catch (RuntimeException $e) {
-                    Log::error('enkap_checkout_initiation_failed', [
+                    Log::error($gateway->key().'_checkout_initiation_failed', [
                         'order_id' => $order->id,
                         'error' => $e->getMessage(),
+                    ]);
+                    // Kept so the frontend can tell the shopper why (e.g. a
+                    // non-MTN/Orange number) and let them retry.
+                    $order->payment->update([
+                        'provider_status' => 'INIT_FAILED',
+                        'provider_response' => ['error' => $e->getMessage()],
                     ]);
                 }
             }

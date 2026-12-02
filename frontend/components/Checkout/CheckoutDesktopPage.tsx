@@ -9,6 +9,7 @@ import LocaleLink from "@/lib/i18n/LocaleLink";
 import { formatPrice } from "@/lib/pricing";
 import { useCheckout } from "./CheckoutContext";
 import CheckoutConfirmationVerified from "./CheckoutConfirmationVerified";
+import CardIcon from "./CardIcon";
 import CheckoutRedirectingContent from "./CheckoutRedirectingContent";
 import styles from "./CheckoutDesktopPage.module.css";
 
@@ -39,6 +40,10 @@ export default function CheckoutDesktopPage() {
     deliveryStatus,
     paymentMethod,
     setPaymentMethod,
+    paymentOptions,
+    paymentPhone,
+    setPaymentPhone,
+    isPaymentReady,
     coupon,
     setCoupon,
     couponStatus,
@@ -65,7 +70,7 @@ export default function CheckoutDesktopPage() {
 
   const step1Done = maxStepReached >= 2;
   const step2Done = maxStepReached >= 3;
-  const canPlaceOrder = step1Done && step2Done && Boolean(paymentMethod) && !placing;
+  const canPlaceOrder = step1Done && step2Done && isPaymentReady && !placing;
 
   async function handlePlaceOrder() {
     if (!canPlaceOrder) return;
@@ -557,7 +562,35 @@ export default function CheckoutDesktopPage() {
                       </span>
                       <p className={styles.paymentCardLabel}>{dict.checkout.onlinePayment}</p>
                     </button>
+
+                    {paymentOptions.online_methods.includes("carte") && (
+                      <button
+                        type="button"
+                        className={`${styles.paymentCard} ${paymentMethod === "card" ? styles.paymentCardActive : ""}`}
+                        onClick={() => setPaymentMethod("card")}
+                      >
+                        <CardIcon className={styles.paymentCardSvg} />
+                        <p className={styles.paymentCardLabel}>{dict.checkout.cardPayment}</p>
+                      </button>
+                    )}
                   </div>
+
+                  {/* Mobile money prompt pushed straight to the phone (Campay). */}
+                  {paymentMethod === "online" && paymentOptions.mobile_money_flow === "push" && (
+                    <label className={styles.momoField}>
+                      <span className={styles.momoLabel}>{dict.checkout.momoNumberLabel}</span>
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={paymentPhone}
+                        onChange={(e) => setPaymentPhone(e.target.value)}
+                        placeholder="677 47 22 14"
+                        className={styles.momoInput}
+                      />
+                      <span className={styles.momoHint}>{dict.checkout.momoNumberHint}</span>
+                    </label>
+                  )}
 
                   <p className={styles.securePayment}>
                     <img src="/icon/checkout/lock.svg" alt="" className={styles.secureLockIcon} />

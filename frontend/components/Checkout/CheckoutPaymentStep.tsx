@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
+import CardIcon from "./CardIcon";
 import CheckoutMobileShell from "./CheckoutMobileShell";
 import CheckoutRedirectingContent from "./CheckoutRedirectingContent";
 import { useCheckout } from "./CheckoutContext";
@@ -19,6 +20,10 @@ export default function CheckoutPaymentStep() {
     deliveryFee,
     paymentMethod,
     setPaymentMethod,
+    paymentOptions,
+    paymentPhone,
+    setPaymentPhone,
+    isPaymentReady,
     coupon,
     setCoupon,
     couponStatus,
@@ -83,7 +88,7 @@ export default function CheckoutPaymentStep() {
     <CheckoutMobileShell
       step={3}
       continueLabel={placing ? dict.checkout.sendingButton : dict.checkout.orderButton}
-      continueDisabled={!paymentMethod || placing || Boolean(orderNumber)}
+      continueDisabled={!isPaymentReady || placing || Boolean(orderNumber)}
       onContinue={handleOrder}
     >
       <div className={styles.summaryCard}>
@@ -143,6 +148,40 @@ export default function CheckoutPaymentStep() {
             <img src="/icon/checkout/payment-mtn.png" alt="MTN Mobile Money" className={styles.onlineIcon} />
           </span>
         </button>
+
+        {/* Mobile money prompt pushed straight to the phone (Campay): the
+            number it goes to is asked here, the shopper never leaves the site. */}
+        {paymentMethod === "online" && paymentOptions.mobile_money_flow === "push" && (
+          <label className={styles.momoField}>
+            <span className={styles.momoLabel}>{dict.checkout.momoNumberLabel}</span>
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={paymentPhone}
+              onChange={(e) => setPaymentPhone(e.target.value)}
+              placeholder="677 47 22 14"
+              className={styles.momoInput}
+            />
+            <span className={styles.momoHint}>{dict.checkout.momoNumberHint}</span>
+          </label>
+        )}
+
+        {paymentOptions.online_methods.includes("carte") && (
+          <button
+            type="button"
+            className={`${styles.paymentCard} ${paymentMethod === "card" ? styles.paymentCardActive : ""}`}
+            onClick={() => setPaymentMethod("card")}
+          >
+            <img
+              src={paymentMethod === "card" ? "/icon/checkout/radio-checked.svg" : "/icon/checkout/radio-unchecked.svg"}
+              alt=""
+              className={styles.radioIcon}
+            />
+            <span className={styles.paymentLabel}>{dict.checkout.cardPayment}</span>
+            <CardIcon className={styles.cardIcon} />
+          </button>
+        )}
       </div>
 
       <div>

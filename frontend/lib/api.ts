@@ -18,6 +18,7 @@ import type {
   Neighborhood,
   Order,
   OrderItemLine,
+  PaymentOptions,
   Product,
   ProductImage,
   ProductVariant,
@@ -713,6 +714,7 @@ export type CheckoutPayload =
       shipping_latitude: number;
       shipping_longitude: number;
       payment_method: ApiPaymentMethod;
+      payment_phone?: string;
       delivery_note?: string;
       coupon_code?: string;
     }
@@ -721,9 +723,19 @@ export type CheckoutPayload =
       warehouse_id: number;
       shipping_phone: string;
       payment_method: ApiPaymentMethod;
+      payment_phone?: string;
       delivery_note?: string;
       coupon_code?: string;
     };
+
+// Which online payment methods the checkout can offer right now — depends
+// on the aggregator active in the admin (card only with Campay) — and how
+// mobile money is completed. Fetched by the checkout only, never cached: an
+// admin switching aggregators must take effect for the very next shopper.
+export async function getPaymentOptions(): Promise<PaymentOptions> {
+  const { data } = await apiFetch<ApiResource<PaymentOptions>>("/payment-options");
+  return data;
+}
 
 export async function placeOrder(token: string, payload: CheckoutPayload): Promise<Order> {
   const { data } = await authedFetch<ApiResource<Order>>("/checkout", token, {
@@ -752,23 +764,25 @@ export async function getOrderByReference(token: string, reference: string): Pro
   return normalizeOrder(data);
 }
 
-// Re-checks a mobile-money order's payment status with Enkap (or retries
-// creating the Enkap order if that step failed during checkout). Called
-// from the payment-return page the customer lands back on after Enkap.
+// Re-checks an online order's payment status with its aggregator (or
+// retries starting the payment if that step failed during checkout). Called
+// from the payment-return page, the "confirm on your phone" screen's polling
+// and every "pay now/retry" button.
 // force=true means "the shopper explicitly clicked pay now/retry" rather
-// than an automatic status re-check (PaymentReturnPage's polling): it tells
-// the backend to always mint a fresh Enkap checkout session instead of
-// trusting the stored one, which can go stale on Enkap's hosted payment UI
-// well before the transaction itself is marked "échoué" there.
+// than an automatic status re-check: the backend always starts a fresh
+// payment (a new hosted-page session, or a new prompt sent to the phone)
+// instead of trusting the stored one. paymentPhone sends that new mobile
+// money prompt to a different number.
 export async function refreshOrderPayment(
   token: string,
   orderReference: string,
-  force = false
+  force = false,
+  paymentPhone?: string
 ): Promise<Order> {
   const { data } = await authedFetch<ApiResource<Order>>(
     `/orders/${orderReference}/payment/refresh`,
     token,
-    { method: "POST", body: JSON.stringify({ force }) }
+    { method: "POST", body: JSON.stringify(paymentPhone ? { force, payment_phone: paymentPhone } : { force }) }
   );
   return normalizeOrder(data);
 }
