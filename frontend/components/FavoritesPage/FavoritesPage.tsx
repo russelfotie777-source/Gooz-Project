@@ -53,7 +53,7 @@ export default function FavoritesPage() {
         {status === "ready" && favorites.length > 0 && (
           <div className={styles.grid}>
             {favorites.map((favorite) => (
-              <ProductCard key={favorite.product.id} product={favorite.product} layout="column" />
+              <ProductCard key={favorite.product.id} product={favorite.product} layout="market" />
             ))}
           </div>
         )}

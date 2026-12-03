@@ -92,7 +92,7 @@ export default function CategoryResults({
   description,
   headerExtra,
   pageSize = PAGE_SIZE,
-  cardLayout = "column",
+  cardLayout = "market",
   infinite = false,
   restoreKey,
 }: CategoryResultsProps) {

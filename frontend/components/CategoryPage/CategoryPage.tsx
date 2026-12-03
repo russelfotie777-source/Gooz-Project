@@ -69,7 +69,7 @@ export default async function CategoryPage({ categorySlug, page }: CategoryPageP
         <ProductSection
           titleKey="recommendedTitle"
           products={recommendedProducts}
-          cardLayout="column"
+          cardLayout="market"
         />
       </main>
 

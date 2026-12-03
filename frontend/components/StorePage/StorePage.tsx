@@ -275,7 +275,7 @@ export default function StorePage({ products }: StorePageProps) {
                 <div className={styles.column} key={columnIndex}>
                   {column.map(({ product, key }) => (
                     <div className={styles.cardWrap} key={key}>
-                      <ProductCard product={product} layout="column" />
+                      <ProductCard product={product} layout="market" />
                     </div>
                   ))}
                 </div>

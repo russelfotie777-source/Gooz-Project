@@ -76,7 +76,7 @@ export default function DynamicHomepageSection({ section }: DynamicHomepageSecti
                 <div className={styles.item} key={product.id}>
                   <ProductCard
                     product={product}
-                    layout={isHorizontal ? "row" : "column"}
+                    layout={isHorizontal ? "row" : "market"}
                     swipeable={!isHorizontal}
                   />
                 </div>

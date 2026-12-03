@@ -48,6 +48,11 @@ function discountPercent(variant: ProductVariant | null): number | null {
 
 const NEW_PRODUCT_DAYS = 30;
 
+// How long "added to cart" stays on screen (button check + toast). Was 2s,
+// with the toast already fading at 1.5s — gone before it could be read.
+// Keep in step with the toastOut delay in ProductCard.module.css.
+const ADDED_FEEDBACK_MS = 3600;
+
 function isRecent(createdAt: string): boolean {
   const created = Date.parse(createdAt);
   return Number.isFinite(created) && Date.now() - created < NEW_PRODUCT_DAYS * 24 * 60 * 60 * 1000;
@@ -63,6 +68,10 @@ export default function ProductCard({
   const dict = useDictionary();
   const router = useLocaleRouter();
   const [cartStatus, setCartStatus] = useState<"idle" | "adding" | "added">("idle");
+  const addedTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (addedTimer.current !== null) window.clearTimeout(addedTimer.current);
+  }, []);
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteBusy, setFavoriteBusy] = useState(false);
 
@@ -276,8 +285,7 @@ export default function ProductCard({
     const session = getSession();
     if (!session) {
       addGuestCartItem(product.id, displayVariant?.id, 1);
-      setCartStatus("added");
-      window.setTimeout(() => setCartStatus("idle"), 2000);
+      showAddedFeedback();
       return;
     }
 
@@ -285,11 +293,22 @@ export default function ProductCard({
     try {
       const cart = await addCartItem(session.token, product.id, 1, displayVariant?.id);
       notifyCartUpdated(cart.items.length);
-      setCartStatus("added");
-      window.setTimeout(() => setCartStatus("idle"), 2000);
+      showAddedFeedback();
     } catch {
       setCartStatus("idle");
     }
+  }
+
+  // The "added" state drives both the green check on the button and the
+  // confirmation toast. A fresh add restarts the timer instead of letting
+  // the previous one cut the new toast short.
+  function showAddedFeedback() {
+    if (addedTimer.current !== null) window.clearTimeout(addedTimer.current);
+    setCartStatus("added");
+    addedTimer.current = window.setTimeout(() => {
+      addedTimer.current = null;
+      setCartStatus("idle");
+    }, ADDED_FEEDBACK_MS);
   }
 
   async function handleToggleWishlist() {
@@ -403,7 +422,12 @@ export default function ProductCard({
   const addedToast =
     cartStatus === "added" ? (
       <div className={styles.toast} role="status" aria-live="polite">
-        <img src="/icon/product-detail/check-circle.svg" alt="" className={styles.toastIcon} />
+        {/* Drawn inline: the old check-circle.svg was dark-on-dark here,
+            leaving an empty gap before the text. */}
+        <svg viewBox="0 0 20 20" width="20" height="20" className={styles.toastIcon} aria-hidden="true">
+          <circle cx="10" cy="10" r="10" fill="var(--color-success)" />
+          <path d="m6 10.3 2.6 2.6L14 7.5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         {dict.common.addedToCart}
       </div>
     ) : null;
@@ -416,15 +440,6 @@ export default function ProductCard({
           {gallery}
           {isNew && <span className={styles.marketTag}>{dict.common.newBadge}</span>}
           {wishlistButton}
-          <button
-            type="button"
-            className={`${styles.marketAdd} ${cartStatus === "added" ? styles.marketAddDone : ""}`}
-            aria-label={dict.common.addToCart}
-            disabled={cartStatus === "adding"}
-            onClick={handleAddToCart}
-          >
-            {cartStatus === "added" ? <CheckIcon /> : <PlusIcon />}
-          </button>
         </div>
 
         <LocaleLink href={productPath(product)} className={styles.marketBody}>
@@ -446,15 +461,19 @@ export default function ProductCard({
             <span className={styles.marketUnavailable}>{dict.common.priceUnavailable}</span>
           )}
           {product.brand?.name && <span className={styles.marketChip}>{product.brand.name}</span>}
-          <span className={styles.marketExpress}>
-            <BoltIcon />
-            {dict.common.expressLabel}
-            <small className={styles.marketExpressNote}>
-              <span className={styles.marketExpressPrefix}>{dict.common.expressDelayPrefix} </span>
-              {dict.common.expressDelay}
-            </small>
-          </span>
         </LocaleLink>
+
+        <div className={styles.marketActions}>
+          <button
+            type="button"
+            className={`${styles.marketAdd} ${cartStatus === "added" ? styles.marketAddDone : ""}`}
+            disabled={cartStatus === "adding"}
+            onClick={handleAddToCart}
+          >
+            {cartStatus === "added" ? <CheckIcon /> : <CartPlusIcon />}
+            <span>{dict.common.addToCart}</span>
+          </button>
+        </div>
 
         {addedToast}
       </article>
@@ -502,18 +521,25 @@ export default function ProductCard({
   );
 }
 
-function PlusIcon() {
+// Shopping cart (handle, basket lightly filled, two wheels) in currentColor
+// so it follows the button's states (orange → green once added).
+function CartPlusIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function BoltIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
-      <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+      <path
+        d="M6.2 7.2h13.75a1 1 0 0 1 .96 1.27l-1.8 6.5a1.6 1.6 0 0 1-1.54 1.18H9.1a1.6 1.6 0 0 1-1.56-1.26z"
+        fill="currentColor"
+        fillOpacity="0.28"
+      />
+      <path
+        d="M2.5 3.5h1.9c.48 0 .9.34.99.81L7.54 14.9a1.6 1.6 0 0 0 1.56 1.26h8.47a1.6 1.6 0 0 0 1.54-1.18l1.8-6.5a1 1 0 0 0-.96-1.27H5.8"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="9.6" cy="20" r="1.6" fill="currentColor" />
+      <circle cx="17.2" cy="20" r="1.6" fill="currentColor" />
     </svg>
   );
 }

@@ -57,15 +57,15 @@ export default function ProductPage({
             reviews section as the last thing inside it, so these two
             naturally land right below them. */}
         {relatedProducts.length > 0 && (
-          <ProductSection titleKey="frequentlyBoughtTitle" products={relatedProducts} cardLayout="column" />
+          <ProductSection titleKey="frequentlyBoughtTitle" products={relatedProducts} cardLayout="market" />
         )}
 
         {alsoViewedProducts.length > 0 && (
-          <ProductSection titleKey="alsoViewedTitle" products={alsoViewedProducts} cardLayout="column" />
+          <ProductSection titleKey="alsoViewedTitle" products={alsoViewedProducts} cardLayout="market" />
         )}
 
         {brandProducts.length > 0 && (
-          <ProductSection titleKey="moreFromBrandTitle" products={brandProducts} cardLayout="column" />
+          <ProductSection titleKey="moreFromBrandTitle" products={brandProducts} cardLayout="market" />
         )}
 
         <RecentlyViewedSection excludeProductId={product.id} />

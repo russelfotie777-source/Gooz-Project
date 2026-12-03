@@ -296,14 +296,17 @@
   white-space: nowrap;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   pointer-events: none;
+  /* Fully readable for ~3s, then a soft fade — ends before the component
+     unmounts it (ADDED_FEEDBACK_MS = 3600 in ProductCard.tsx). */
   animation:
     toastIn 0.25s ease both,
-    toastOut 0.3s ease 1.5s forwards;
+    toastOut 0.4s ease 3.1s forwards;
 }
 
 .toastIcon {
-  width: 18px;
-  height: 18px;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }
 
 @keyframes toastIn {
@@ -355,7 +358,7 @@
 
 /* ── "market" layout (homepage rows below "Populaires") ─────────────────
    Marketplace tile: thin border instead of a drop shadow, lifts on hover,
-   light photo backdrop, floating "+" cart button over the photo, and a
+   light photo backdrop, an orange add-to-cart button at the bottom, and a
    price line that prints the currency small with the discount in green. */
 .market {
   flex-direction: column;
@@ -422,34 +425,76 @@
   line-height: 1.2;
 }
 
+/* Add-to-cart: a full-width orange button pinned to the card's bottom, so it
+   lines up across a row; green with a small pop once the item is added. */
+.marketActions {
+  padding: 0 10px 12px;
+  background: #f2f4f8;
+}
+
+:root[data-theme="dark"] .marketActions {
+  background: transparent;
+}
+
 .marketAdd {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
   border-radius: 8px;
-  background: #fff;
-  color: #1d1d1f;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(255, 138, 0, 0.28);
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.marketAdd svg {
+  flex-shrink: 0;
 }
 
 .marketAdd:hover {
-  transform: scale(1.08);
+  background: #f07c00;
+  box-shadow: 0 4px 12px rgba(255, 138, 0, 0.38);
+}
+
+.marketAdd:active {
+  transform: scale(0.97);
 }
 
 .marketAdd:disabled {
   opacity: 0.6;
 }
 
-.marketAddDone {
+.marketAddDone,
+.marketAddDone:hover {
   background: var(--color-success);
-  color: var(--color-white);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.marketAddDone svg {
+  animation: marketAddPop 0.35s ease;
+}
+
+@keyframes marketAddPop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .marketAdd:focus-visible,
@@ -463,7 +508,7 @@
   flex: 1;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 10px 12px;
+  padding: 10px 10px 10px;
   border-top: 1px solid var(--color-border);
   background: #f2f4f8;
   color: var(--color-text);
@@ -545,39 +590,6 @@
   color: var(--color-accent-strong);
 }
 
-/* Pinned to the bottom so the line aligns across cards of a row whatever
-   the name/price/brand above it takes. */
-.marketExpress {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: #feee00;
-  color: #1d1d1f;
-  font-size: 11px;
-  font-style: italic;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-
-.marketExpressNote {
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 500;
-}
-
-/* Phone-width cards are too narrow for "Livré en 24h" on one line —
-   "EXPRESS 24h" says the same thing. */
-@media (max-width: 639px) {
-  .marketExpressPrefix {
-    display: none;
-  }
-}
-
 @media (min-width: 1024px) {
   .marketAmount {
     font-size: 16px;
@@ -589,6 +601,10 @@
   .market .imageLink,
   .marketAdd {
     transition: none;
+  }
+
+  .marketAddDone svg {
+    animation: none;
   }
 
   .market:hover,
