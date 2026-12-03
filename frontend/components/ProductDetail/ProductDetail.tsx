@@ -289,7 +289,7 @@ export default function ProductDetail({ product, reviews }: ProductDetailProps) 
               <div className={styles.descriptionBlock}>
                 <h2 className={styles.descriptionTitle}>{dict.product.aboutProduct}</h2>
                 <p
-                  className={`${styles.description} ${!descriptionExpanded ? styles.descriptionClamped : ""}`}
+                  className={`${styles.description} ${descriptionExpanded ? styles.descriptionExpanded : styles.descriptionClamped}`}
                 >
                   {product.description ?? dict.product.noDescription}
                 </p>

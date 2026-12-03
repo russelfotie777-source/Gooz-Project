@@ -277,6 +277,8 @@
   line-height: 1.5;
   color: var(--color-text-muted);
   margin: 0;
+  /* A long unbroken word (URL, reference) must wrap, not widen the column. */
+  overflow-wrap: anywhere;
 }
 
 .descriptionClamped {
@@ -1119,5 +1121,19 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+}
+
+/* Desktop: "Voir plus" opens the full text inside a scrollable box, so a
+   long description never stretches the info column far below the photo and
+   pushes the buy buttons off screen. Phones just let it grow (no nested
+   scroll on touch). */
+@media (min-width: 901px) {
+  .descriptionExpanded {
+    max-height: 280px;
+    padding-right: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 }

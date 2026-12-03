@@ -258,6 +258,7 @@ Route::prefix('v1')->group(function () {
 
     Route::middleware(['auth:sanctum', 'can:view-stats'])->group(function () {
         Route::get('/admin/stats/overview', [AdminStatsController::class, 'overview']);
+        Route::get('/admin/stats/low-stock', [AdminStatsController::class, 'lowStock']);
         Route::get('/admin/stats/revenue', [AdminStatsController::class, 'revenue']);
         Route::get('/admin/stats/top-products', [AdminStatsController::class, 'topProducts']);
         Route::get('/admin/reports/daily-summary', [AdminReportController::class, 'dailySummary']);

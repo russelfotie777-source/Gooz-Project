@@ -94,4 +94,29 @@ class AdminLowStockAlertTest extends TestCase
         $this->assertSame(12, $data['low_stock_total']);
         $this->assertCount(10, $data['low_stock']);
     }
+
+    public function test_the_full_alert_list_is_paginated_and_searchable(): void
+    {
+        foreach (range(1, 12) as $i) {
+            $this->variant("Câble {$i}");
+        }
+        $neverStocked = $this->variant('Routeur jamais stocké');
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $page2 = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/stats/low-stock?per_page=5&page=2')
+            ->assertOk();
+        $page2->assertJsonPath('meta.total', 13)
+            ->assertJsonPath('meta.last_page', 3)
+            ->assertJsonPath('out_of_stock_total', 13)
+            ->assertJsonCount(5, 'data');
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/stats/low-stock?q=routeur')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.variant_id', $neverStocked->id)
+            ->assertJsonPath('data.0.product_id', $neverStocked->product_id)
+            ->assertJsonPath('data.0.quantity_available', 0);
+    }
 }
