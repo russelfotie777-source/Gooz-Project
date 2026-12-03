@@ -392,7 +392,7 @@ const en: Dictionary = {
     cardPayment: "Bank card",
     momoNumberLabel: "Mobile Money number (MTN or Orange)",
     momoNumberHint: "The payment request will be sent to this number.",
-    invalidMomoNumber: "Invalid Mobile Money number.",
+    invalidMomoNumber: "Invalid Mobile Money number: 9 digits starting with 6 (MTN or Orange).",
     subtotal: "Subtotal",
     discount: "Discount",
     deliveryExpedition: "Delivery (Shipping)",
@@ -442,6 +442,24 @@ const en: Dictionary = {
         "We haven't received your operator's confirmation yet. If you approved it, wait a moment and check again.",
       checkAgain: "Check again",
       resendError: "Couldn't send the request. Please try again.",
+      resendIn: (time: string) => `Send the request again (available in ${time})`,
+      resendWaitHint:
+        "A new request to the same number will be possible when the countdown ends. You can also send it to another number.",
+    },
+    pendingConflict: {
+      title: "A payment request is still active",
+      body: (amount: string, phone: string, reference: string) =>
+        `A request of ${amount} was sent to ${phone} for your order ${reference}. If you approve it, that order is the one that will be paid.`,
+      bodyRedirect: (amount: string, reference: string) =>
+        `The payment of ${amount} for your order ${reference} is under way with our payment partner. If it goes through, that order is the one that will be paid.`,
+      keep: "Keep this request",
+      abandon: "Abandon it and continue",
+      abandonWarning: "If you continue, don't approve the earlier request on your phone.",
+      newNumberTitle: "Send a new request?",
+      newNumberBody: (phone: string, newPhone: string) =>
+        `The request sent to ${phone} is still valid. A new request will be sent to ${newPhone}: approve only one of them, or you would be charged twice.`,
+      sendNew: "Send the new request",
+      cancel: "Cancel",
     },
     paymentReturn: {
       checkingTitle: "Checking your payment…",

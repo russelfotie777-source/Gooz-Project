@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, ChevronRight, CircleAlert, KeyRound, Loader2, PlugZap, Radio } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { formatDate } from "@/lib/format";
 
 // Admin "Agrégateurs de paiement": which payment aggregator new online
 // payments go through (Maviance or Campay), switchable at any time — e.g.
@@ -12,20 +13,44 @@ import { apiFetch, ApiError } from "@/lib/api";
 type Provider = {
   key: string;
   label: string;
+  /** Ready to take payments end to end: API keys + webhook secret. */
   configured: boolean;
+  /** What is still missing on the server (empty once configured). */
+  missing: string[];
+  /** API keys present — enough to test the connection. */
+  api_ready: boolean;
   methods: string[];
   sandbox: boolean;
+  /** Where the aggregator must send its callbacks — declared on its side. */
+  webhook_url: string;
+  /** Payments still waiting on it (they stay with it after a switch). */
+  pending_payments: number;
+};
+
+type ProviderSwitch = {
+  from_provider: string | null;
+  to_provider: string;
+  by: string | null;
+  at: string;
 };
 
 type PaymentSettings = {
   active_provider: string;
   updated_at: string | null;
+  updated_by: string | null;
+  history: ProviderSwitch[];
   providers: Provider[];
 };
 
 const METHOD_LABELS: Record<string, string> = {
   mobile_money: "Mobile Money (MTN, Orange)",
   carte: "Carte bancaire",
+};
+
+// What to set in the aggregator's dashboard for its callbacks to reach us.
+const WEBHOOK_NOTES: Record<string, string> = {
+  enkap: "À déclarer dans le portail marchand Maviance, suivie de ?token=<ENKAP_WEBHOOK_TOKEN>. Maviance y ajoute la référence de la commande.",
+  campay: "À déclarer comme « Callback URL » de l'application dans le tableau de bord Campay.",
 };
 
 // How the shopper pays with each aggregator — shown so the choice is made
@@ -51,7 +76,11 @@ export default function PaymentProvidersPage() {
   }, []);
 
   async function activate(provider: Provider) {
-    if (!confirm(`Basculer tous les nouveaux paiements en ligne vers ${provider.label} ?`)) return;
+    const current = settings?.providers.find((p) => p.key === settings.active_provider);
+    const stillPending = current?.pending_payments
+      ? `\n\n${current.pending_payments} paiement(s) en cours resteront suivis par ${current.label}.`
+      : "";
+    if (!confirm(`Basculer tous les nouveaux paiements en ligne vers ${provider.label} ?${stillPending}`)) return;
     setSwitching(provider.key);
     setError(null);
     setSuccess(null);
@@ -145,12 +174,12 @@ export default function PaymentProvidersPage() {
                       {provider.configured ? (
                         <span className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
                           <KeyRound className="h-3 w-3" />
-                          Clés API configurées
+                          Configuration complète
                         </span>
                       ) : (
                         <span className="flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-300">
                           <CircleAlert className="h-3 w-3" />
-                          Clés API manquantes
+                          Configuration incomplète
                         </span>
                       )}
                       {provider.sandbox && (
@@ -171,6 +200,29 @@ export default function PaymentProvidersPage() {
                 </ul>
                 {FLOW_NOTES[provider.key] && <p className="mb-5 text-sm text-white/40">{FLOW_NOTES[provider.key]}</p>}
 
+                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-white/30">URL de notification (webhook)</p>
+                <code className="mb-1 block break-all rounded-lg bg-black/30 px-3 py-2 text-xs text-white/80">{provider.webhook_url}</code>
+                {WEBHOOK_NOTES[provider.key] && <p className="mb-4 text-xs text-white/40">{WEBHOOK_NOTES[provider.key]}</p>}
+
+                <p className="mb-4 text-sm text-white/60">
+                  {provider.pending_payments > 0
+                    ? `${provider.pending_payments} paiement(s) en cours suivi(s) par ${provider.label}.`
+                    : "Aucun paiement en cours."}
+                </p>
+
+                {/* Without the webhook secret every confirmation the aggregator sends is refused:
+                    activation is blocked server-side until everything listed here is set. */}
+                {provider.missing.length > 0 && (
+                  <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-xs text-amber-200/90">
+                    <p className="mb-1 font-medium">À renseigner sur le serveur :</p>
+                    <ul className="list-disc space-y-0.5 pl-4">
+                      {provider.missing.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {result && (
                   <p
                     className={`mb-4 rounded-lg px-3 py-2 text-xs ${
@@ -184,7 +236,7 @@ export default function PaymentProvidersPage() {
                 <div className="mt-auto flex flex-wrap gap-2">
                   <button
                     onClick={() => test(provider)}
-                    disabled={!provider.configured || testing === provider.key}
+                    disabled={!provider.api_ready || testing === provider.key}
                     className="flex items-center gap-2 rounded-lg border border-white/10 px-3.5 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {testing === provider.key ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />}
@@ -194,7 +246,7 @@ export default function PaymentProvidersPage() {
                     <button
                       onClick={() => activate(provider)}
                       disabled={!provider.configured || switching !== null}
-                      title={provider.configured ? undefined : "Ajoutez d'abord les clés API sur le serveur."}
+                      title={provider.configured ? undefined : "Complétez d'abord la configuration sur le serveur."}
                       className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-orange to-brand-orange-dark px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-orange/20 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {switching === provider.key && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -207,6 +259,37 @@ export default function PaymentProvidersPage() {
           })}
         </div>
       )}
+
+      {settings && (
+        <section className="mt-6 rounded-2xl border border-white/5 bg-white/[0.03] p-6">
+          <h2 className="mb-1 text-sm font-semibold text-white/70">Historique des bascules</h2>
+          {settings.updated_by && (
+            <p className="mb-4 text-xs text-white/40">
+              Dernière modification le {formatDate(settings.updated_at)} par {settings.updated_by}.
+            </p>
+          )}
+          {settings.history.length === 0 ? (
+            <p className="text-sm text-white/30">Aucune bascule enregistrée.</p>
+          ) : (
+            <ul className="space-y-2 text-sm">
+              {settings.history.map((change, index) => (
+                <li key={`${change.at}-${index}`} className="flex flex-wrap gap-x-2 text-white/70">
+                  <span className="text-white/40">{formatDate(change.at)}</span>
+                  <span>
+                    {labelFor(settings, change.from_provider)} → <strong className="text-white">{labelFor(settings, change.to_provider)}</strong>
+                  </span>
+                  {change.by && <span className="text-white/40">par {change.by}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
+}
+
+function labelFor(settings: PaymentSettings, key: string | null): string {
+  if (!key) return "—";
+  return settings.providers.find((p) => p.key === key)?.label ?? key;
 }

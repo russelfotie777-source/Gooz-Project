@@ -172,7 +172,7 @@ class PaymentDoubleChargeProtectionTest extends TestCase
 
         $this->retry($user, $reference)
             ->assertStatus(422)
-            ->assertJsonPath('errors.payment.0', fn (string $message) => str_contains($message, 'déjà en cours'));
+            ->assertJsonPath('errors.payment.0', fn (string $message) => str_contains($message, 'déjà active sur ce numéro'));
 
         $this->assertSame(1, $this->collectCount());
         $this->assertSame(1, PaymentAttempt::count());

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Payment;
 use App\Models\PaymentAttempt;
+use App\Services\Campay\CampayGateway;
 use App\Services\Campay\CampayWebhookSignature;
 use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Http\Request;
@@ -11,7 +13,10 @@ use Illuminate\Support\Facades\Log;
 
 class CampayWebhookController extends Controller
 {
-    public function __construct(private readonly PaymentGatewayManager $gateways) {}
+    public function __construct(
+        private readonly PaymentGatewayManager $gateways,
+        private readonly CampayGateway $campay,
+    ) {}
 
     /**
      * Campay calls the application's callback URL once a transaction is
@@ -48,6 +53,8 @@ class CampayWebhookController extends Controller
             ->where('transaction_reference', $reference)
             ->first()?->payment;
 
+        $payment ??= $this->unconfirmedAttemptPayment($reference, (string) $request->input('external_reference'));
+
         if (! $payment) {
             Log::warning('campay_webhook_unknown_payment', ['reference' => $reference]);
 
@@ -66,5 +73,38 @@ class CampayWebhookController extends Controller
         }
 
         return response()->noContent();
+    }
+
+    /**
+     * A transaction we never learnt the reference of: its start timed out
+     * (UNCONFIRMED attempt, see PaymentOutcomeUnknownException), yet Campay
+     * created it and the shopper validated the prompt. Found by the
+     * external_reference we sent — trusted only once Campay itself confirms
+     * that transaction carries it, never on the callback's word alone.
+     */
+    private function unconfirmedAttemptPayment(string $reference, string $externalReference): ?Payment
+    {
+        if ($reference === '' || $externalReference === '') {
+            return null;
+        }
+
+        $attempt = PaymentAttempt::query()
+            ->where('provider', 'campay')
+            ->where('merchant_reference', $externalReference)
+            ->whereNull('transaction_reference')
+            ->first();
+
+        if (! $attempt || ! $this->campay->transactionMatches($reference, $externalReference)) {
+            return null;
+        }
+
+        $this->gateways->attachTransaction($attempt, $reference);
+
+        Log::info('campay_unconfirmed_attempt_matched', [
+            'attempt_id' => $attempt->id,
+            'reference' => $reference,
+        ]);
+
+        return $attempt->payment;
     }
 }

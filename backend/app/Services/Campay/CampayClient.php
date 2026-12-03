@@ -53,10 +53,15 @@ class CampayClient
             return $cached;
         }
 
-        $response = $this->http()->post($this->baseUrl().'/token/', [
-            'username' => config('services.campay.username'),
-            'password' => config('services.campay.password'),
-        ]);
+        try {
+            $response = $this->http()->post($this->baseUrl().'/token/', [
+                'username' => config('services.campay.username'),
+                'password' => config('services.campay.password'),
+            ]);
+        } catch (ConnectionException $e) {
+            // Nothing but the token request was sent: a plain failure.
+            throw new RuntimeException('Campay is unreachable: '.$e->getMessage(), previous: $e);
+        }
 
         $token = $response->json('token');
 
@@ -103,21 +108,33 @@ class CampayClient
     /**
      * A cached temporary token can be revoked/expired on Campay's side
      * before our own TTL runs out: on a 401, drop it and retry once with a
-     * fresh one. Network failures (timeout, DNS) surface as a
-     * RuntimeException like every other Campay error, so callers only ever
-     * have one exception type to handle.
+     * fresh one.
+     *
+     * Failures are RuntimeExceptions, with one distinction callers starting
+     * a transaction need: a CampayConnectionException means the request
+     * itself went out but its answer never came back — Campay may have
+     * acted on it. A failure to get a token (nothing sent yet) is a plain
+     * RuntimeException.
      */
     private function requestWithRetry(Closure $send): Response
     {
-        try {
-            $response = $send($this->accessToken());
+        $token = $this->accessToken();
 
-            if ($response->status() === 401 && ! $this->usesPermanentToken()) {
-                $this->forgetAccessToken();
-                $response = $send($this->accessToken());
-            }
+        try {
+            $response = $send($token);
         } catch (ConnectionException $e) {
-            throw new RuntimeException('Campay is unreachable: '.$e->getMessage(), previous: $e);
+            throw new CampayConnectionException('Campay is unreachable: '.$e->getMessage(), previous: $e);
+        }
+
+        if ($response->status() === 401 && ! $this->usesPermanentToken()) {
+            $this->forgetAccessToken();
+            $token = $this->accessToken();
+
+            try {
+                $response = $send($token);
+            } catch (ConnectionException $e) {
+                throw new CampayConnectionException('Campay is unreachable: '.$e->getMessage(), previous: $e);
+            }
         }
 
         return $response;

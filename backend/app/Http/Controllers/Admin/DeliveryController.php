@@ -11,6 +11,7 @@ use App\Services\PushNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class DeliveryController extends Controller
 {
@@ -34,6 +35,13 @@ class DeliveryController extends Controller
 
     public function store(AssignDeliveryRequest $request, Order $order): DeliveryResource
     {
+        // A rider sent out with an order nobody has paid for yet.
+        if ($order->awaitsOnlinePayment()) {
+            throw ValidationException::withMessages([
+                'delivery_boy_id' => ['Le paiement en ligne de cette commande n\'est pas confirmé : elle ne peut pas encore être confiée à un livreur.'],
+            ]);
+        }
+
         $delivery = $order->delivery()->updateOrCreate([], [
             'delivery_boy_id' => $request->validated('delivery_boy_id'),
             'delivery_status' => 'en_attente',

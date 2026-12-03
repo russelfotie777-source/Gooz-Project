@@ -4,6 +4,7 @@ namespace App\Services\Enkap;
 
 use App\Models\Order;
 use App\Models\Payment;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -48,32 +49,36 @@ class EnkapPaymentService
         // one. Stored on the payment — not the order, which never changes —
         // so the webhook (called back by Enkap with whichever value we sent)
         // can still resolve to the right order (see Order::findByAnyReference()).
-        $merchantReference = $payment->merchant_reference
-            ? $order->order_reference.'-R'.strtoupper(Str::random(4))
+        $merchantReference = $this->mayHaveBeenSentBefore($payment)
+            ? $this->retryReference($order)
             : $order->order_reference;
 
-        $response = $this->client->post('/api/order', [
-            'merchantReference' => $merchantReference,
-            'description' => "Commande {$order->order_reference}",
-            'totalAmount' => (float) $payment->amount,
-            'currency' => 'XAF',
-            'phoneNumber' => $this->localPhoneNumber($order->shipping_phone),
-            'langKey' => 'fr',
-        ], [
-            'x-dev-smobilpal-merchant' => config('services.enkap.merchant_username'),
-        ]);
+        $response = $this->sendOrder($order, $payment, $merchantReference);
 
-        if (! $response->successful()) {
+        // The order's own reference can still have reached Enkap without us
+        // knowing it (a call that timed out after Enkap stored it, a process
+        // killed mid-request): every retry would then be refused forever.
+        // Refused once → retried right away with a fresh reference.
+        if (! $response->successful()
+            && $merchantReference === $order->order_reference
+            && str_contains($response->body(), 'OBJECT_ALREADY_EXISTS')) {
+            $merchantReference = $this->retryReference($order);
+            $response = $this->sendOrder($order, $payment, $merchantReference);
+        }
+
+        $data = $response->json();
+
+        if (! $response->successful() || ! is_array($data)
+            || empty($data['orderTransactionId']) || empty($data['redirectUrl'])) {
             Log::error('enkap_order_creation_failed', [
                 'order_id' => $order->id,
+                'merchant_reference' => $merchantReference,
                 'status' => $response->status(),
-                'body' => $response->json() ?? $response->body(),
+                'body' => $data ?? $response->body(),
             ]);
 
             throw new RuntimeException('Unable to create the Enkap payment order.');
         }
-
-        $data = $response->json();
 
         $payment->update([
             'provider' => 'enkap',
@@ -91,6 +96,36 @@ class EnkapPaymentService
         ]);
 
         return $data['redirectUrl'];
+    }
+
+    /**
+     * Whether the order's own reference may already have been sent to Enkap
+     * for this payment: an earlier transaction exists, or an earlier start
+     * failed (CheckoutController marks it INIT_FAILED) — possibly after
+     * Enkap had stored it.
+     */
+    private function mayHaveBeenSentBefore(Payment $payment): bool
+    {
+        return filled($payment->merchant_reference) || $payment->provider_status === 'INIT_FAILED';
+    }
+
+    private function retryReference(Order $order): string
+    {
+        return $order->order_reference.'-R'.strtoupper(Str::random(4));
+    }
+
+    private function sendOrder(Order $order, Payment $payment, string $merchantReference): Response
+    {
+        return $this->client->post('/api/order', [
+            'merchantReference' => $merchantReference,
+            'description' => "Commande {$order->order_reference}",
+            'totalAmount' => (float) $payment->amount,
+            'currency' => 'XAF',
+            'phoneNumber' => $this->localPhoneNumber($order->shipping_phone),
+            'langKey' => $order->shopperLocale(),
+        ], [
+            'x-dev-smobilpal-merchant' => config('services.enkap.merchant_username'),
+        ]);
     }
 
     /**
@@ -121,9 +156,21 @@ class EnkapPaymentService
      */
     public function fetchStatus(string $transactionReference): ?array
     {
-        $response = $this->client->get('/api/order/status', [
-            'txid' => $transactionReference,
-        ]);
+        // An outage is a null, never an exception (PaymentGateway's
+        // contract): a throw here used to abort the re-check of every other
+        // attempt of the payment, and the shopper's polling with it.
+        try {
+            $response = $this->client->get('/api/order/status', [
+                'txid' => $transactionReference,
+            ]);
+        } catch (RuntimeException $e) {
+            Log::warning('enkap_status_check_failed', [
+                'transaction_reference' => $transactionReference,
+                'message' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
 
         if (! $response->successful()) {
             Log::warning('enkap_status_check_failed', [

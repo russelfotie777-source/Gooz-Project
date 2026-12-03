@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementContro
 use App\Http\Controllers\Admin\AppPromoImageController as AdminAppPromoImageController;
 use App\Http\Controllers\Admin\AppPromoSettingController as AdminAppPromoSettingController;
 use App\Http\Controllers\Admin\PaymentSettingController as AdminPaymentSettingController;
+use App\Http\Controllers\Admin\PaymentIncidentController as AdminPaymentIncidentController;
 use App\Http\Controllers\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
@@ -277,6 +278,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/admin/orders', [AdminOrderController::class, 'index']);
         Route::get('/admin/orders/{order}', [AdminOrderController::class, 'show']);
         Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
+        // Re-reads the status from the aggregator — never starts a payment.
+        Route::post('/admin/orders/{order}/payment/refresh', [AdminOrderController::class, 'refreshPayment']);
+
+        // Money that needs a refund — see PaymentIncident.
+        Route::get('/admin/payment-incidents', [AdminPaymentIncidentController::class, 'index']);
+        Route::patch('/admin/payment-incidents/{paymentIncident}/resolve', [AdminPaymentIncidentController::class, 'resolve']);
     });
 
     Route::middleware(['auth:sanctum', 'can:manage-deliveries'])->group(function () {

@@ -12,14 +12,15 @@ import {
   getPaymentOptions,
   getWarehouses,
   isUnauthorized,
+  PendingPaymentConflictError,
   placeOrder as apiPlaceOrder,
   validateCoupon as apiValidateCoupon,
 } from "@/lib/api";
 import { getSession } from "@/lib/auth";
-import { normalizePhone, isValidEmail, isValidPhone } from "@/lib/checkoutValidation";
+import { normalizePhone, isValidEmail, isValidMomoPhone, isValidPhone } from "@/lib/checkoutValidation";
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { persistCouponCode, readPersistedCouponCode } from "@/lib/coupon";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
 import { showToast } from "@/lib/toast";
 import type {
   Address,
@@ -118,6 +119,8 @@ interface CheckoutContextValue {
   setPaymentPhone: (value: string) => void;
   /** A payment method is chosen and, if it needs one, a valid mobile money number. */
   isPaymentReady: boolean;
+  /** The mobile money number is needed and what's typed isn't a Cameroonian MTN/Orange one. */
+  paymentPhoneInvalid: boolean;
   coupon: string;
   setCoupon: (value: string) => void;
   couponStatus: "idle" | "checking" | "applied" | "invalid";
@@ -128,7 +131,10 @@ interface CheckoutContextValue {
   orderNumber: string | null;
   /** The aggregator's hosted payment page (Maviance, Campay card) — set once an online order is created, when its payment goes through a redirect. */
   checkoutUrl: string | null;
-  placeOrder: () => Promise<Order>;
+  /** Throws PendingPaymentConflictError (no toast) when an earlier payment
+   *  request of this cart can still be validated: the page asks the shopper,
+   *  then calls again with replacePending if they chose to abandon it. */
+  placeOrder: (options?: { replacePending?: boolean }) => Promise<Order>;
   /** Forgets the order just placed (e.g. it was cancelled) and goes back to an editable checkout. */
   clearOrder: () => void;
 }
@@ -162,6 +168,10 @@ function forgetLegacyLastOrder(): void {
 // no map-pin/geolocation picker in this UI.
 export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const dict = useDictionary();
+  // Sent with the order: the card payment page sends the shopper back to
+  // the return page in their own language, and the aggregator's own page
+  // uses it too.
+  const lang = useLang();
   const [cartStatus, setCartStatus] = useState<CartStatus>("loading");
   const [items, setItems] = useState<CartItemLine[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -349,7 +359,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function placeOrder(): Promise<Order> {
+  async function placeOrder(options: { replacePending?: boolean } = {}): Promise<Order> {
     const session = getSession();
     if (!session) {
       showToast(dict.checkout.genericOrderError, "error");
@@ -394,6 +404,8 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
           ...paymentPhonePayload,
           ...(deliveryNote ? { delivery_note: deliveryNote } : {}),
           ...(coupon.trim() ? { coupon_code: coupon.trim() } : {}),
+          ...(options.replacePending ? { replace_pending: true } : {}),
+          locale: lang,
         };
       } else {
         if (!warehouse) throw new Error(dict.checkout.noPickupPoint);
@@ -406,6 +418,8 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
           ...paymentPhonePayload,
           ...(deliveryNote ? { delivery_note: deliveryNote } : {}),
           ...(coupon.trim() ? { coupon_code: coupon.trim() } : {}),
+          ...(options.replacePending ? { replace_pending: true } : {}),
+          locale: lang,
         };
       }
 
@@ -422,6 +436,10 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       if (apiPaymentMethod === "espèces") notifyCartUpdated(0);
       return order;
     } catch (err) {
+      if (err instanceof PendingPaymentConflictError) {
+        // Not an error for the shopper: a choice — see PendingPaymentDialog.
+        throw err;
+      }
       if (err instanceof ApiValidationError) {
         showToast(Object.values(err.errors)[0]?.[0] ?? err.message, "error");
       } else {
@@ -442,7 +460,10 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
 
   const paymentPhone = paymentPhoneInput ?? form.telephone;
   const needsPaymentPhone = paymentMethod === "online" && paymentOptions.mobile_money_flow === "push";
-  const isPaymentReady = Boolean(paymentMethod) && (!needsPaymentPhone || isValidPhone(paymentPhone));
+  // A Cameroonian MTN/Orange number, like the backend requires — checked
+  // here so a wrong one is fixed before the order takes any stock.
+  const paymentPhoneInvalid = needsPaymentPhone && !isValidMomoPhone(paymentPhone);
+  const isPaymentReady = Boolean(paymentMethod) && !paymentPhoneInvalid;
 
   const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
   const total = Math.max(0, subtotal - discountAmount) + (deliveryMethod === "domicile" ? deliveryFee : 0);
@@ -487,6 +508,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       paymentPhone,
       setPaymentPhone: setPaymentPhoneInput,
       isPaymentReady,
+      paymentPhoneInvalid,
       coupon,
       setCoupon,
       couponStatus,
@@ -517,6 +539,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       paymentOptions,
       paymentPhone,
       isPaymentReady,
+      paymentPhoneInvalid,
       coupon,
       couponStatus,
       couponError,

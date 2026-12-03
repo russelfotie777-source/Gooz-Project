@@ -174,11 +174,19 @@ export type PaymentReportRow = {
   order_reference: string;
   client_name: string;
   payment_method: string;
+  /** Aggregator that took it ("enkap" | "campay"), null for cash. */
+  provider: string | null;
+  transaction_reference: string | null;
   payment_status: string;
   amount: number;
 };
 
-const PAYMENTS_HEADERS = ["Date", "Commande #", "Client", "Méthode", "Statut", "Montant"];
+export const PROVIDER_LABELS: Record<string, string> = {
+  enkap: "Maviance (Enkap)",
+  campay: "Campay",
+};
+
+const PAYMENTS_HEADERS = ["Date", "Commande #", "Client", "Méthode", "Agrégateur", "Réf. transaction", "Statut", "Montant"];
 
 function paymentsToAoa(rows: PaymentReportRow[]): (string | number)[][] {
   return rows.map((r) => [
@@ -186,6 +194,8 @@ function paymentsToAoa(rows: PaymentReportRow[]): (string | number)[][] {
     r.order_reference,
     r.client_name,
     r.payment_method,
+    r.provider ? (PROVIDER_LABELS[r.provider] ?? r.provider) : "—",
+    r.transaction_reference ?? "—",
     r.payment_status,
     Number(r.amount),
   ]);

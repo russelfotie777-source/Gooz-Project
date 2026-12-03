@@ -149,13 +149,25 @@ export default function CheckoutConfirmationVerified({ reference }: CheckoutConf
   // brand new session before redirecting, whether this one is "échoué" or
   // just abandoned mid-"en_attente".
   const failed = outcome === "failed";
+  // Starting the payment itself failed at checkout: say why (the backend
+  // only ever sends a message written for the shopper), rather than
+  // "you're being redirected" when nothing was started.
+  const notStarted = !failed && !order.payment.transaction_reference && Boolean(order.payment.initiation_error);
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>
-        {failed ? dict.checkout.paymentReturn.failedTitle : dict.checkout.redirecting.title}
+        {failed
+          ? dict.checkout.paymentReturn.failedTitle
+          : notStarted
+            ? dict.checkout.push.notStartedTitle
+            : dict.checkout.redirecting.title}
       </h1>
       <p className={styles.subtitle}>
-        {failed ? dict.checkout.paymentReturn.failedSubtitle : dict.checkout.redirecting.subtitle}
+        {failed
+          ? dict.checkout.paymentReturn.failedSubtitle
+          : notStarted
+            ? order.payment.initiation_error
+            : dict.checkout.redirecting.subtitle}
       </p>
       <button
         type="button"
@@ -165,7 +177,7 @@ export default function CheckoutConfirmationVerified({ reference }: CheckoutConf
       >
         {retryingId === order.id
           ? dict.orders.payNowLoading
-          : failed
+          : failed || notStarted
             ? dict.checkout.paymentReturn.retryPayment
             : dict.checkout.redirecting.continueButton}
       </button>

@@ -221,6 +221,9 @@ class ReportController extends Controller
 
         $status = $request->query('status');
         $paymentMethod = $request->query('payment_method');
+        // Which aggregator took it — to reconcile with Campay's or
+        // Maviance's own statements.
+        $provider = $request->query('provider');
         $search = $request->query('q');
         $perPage = min((int) $request->query('per_page', 10), 1000) ?: 10;
 
@@ -229,6 +232,7 @@ class ReportController extends Controller
             ->whereBetween('payments.created_at', [$from, $to])
             ->when($status, fn ($q) => $q->where('payment_status', $status))
             ->when($paymentMethod, fn ($q) => $q->where('payment_method', $paymentMethod))
+            ->when($provider, fn ($q) => $q->where('provider', $provider))
             ->when($search, fn ($q) => $q->whereHas('order', fn ($o) => $o
                 ->where('order_reference', 'like', "%{$search}%")
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")
@@ -243,6 +247,8 @@ class ReportController extends Controller
                 'order_reference' => $payment->order?->order_reference,
                 'client_name' => $payment->order?->user?->name ?? '—',
                 'payment_method' => $payment->payment_method,
+                'provider' => $payment->provider,
+                'transaction_reference' => $payment->transaction_reference,
                 'payment_status' => $payment->payment_status,
                 'amount' => $payment->amount,
             ]),

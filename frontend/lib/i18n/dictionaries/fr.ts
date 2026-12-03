@@ -400,7 +400,7 @@ const fr = {
     cardPayment: "Carte bancaire",
     momoNumberLabel: "Numéro Mobile Money (MTN ou Orange)",
     momoNumberHint: "La demande de paiement sera envoyée sur ce numéro.",
-    invalidMomoNumber: "Numéro Mobile Money invalide.",
+    invalidMomoNumber: "Numéro Mobile Money invalide : 9 chiffres commençant par 6 (MTN ou Orange).",
     subtotal: "Sous-total",
     discount: "Réduction",
     deliveryExpedition: "Livraison (Expédition)",
@@ -451,6 +451,24 @@ const fr = {
         "Nous n'avons pas encore reçu la confirmation de votre opérateur. Si vous avez validé, patientez un instant puis vérifiez à nouveau.",
       checkAgain: "Vérifier à nouveau",
       resendError: "Impossible d'envoyer la demande. Réessayez.",
+      resendIn: (time: string) => `Renvoyer la demande (possible dans ${time})`,
+      resendWaitHint:
+        "Une nouvelle demande au même numéro sera possible à la fin du décompte. Vous pouvez aussi l'envoyer à un autre numéro.",
+    },
+    pendingConflict: {
+      title: "Une demande de paiement est encore active",
+      body: (amount: string, phone: string, reference: string) =>
+        `Une demande de ${amount} a été envoyée au ${phone} pour votre commande ${reference}. Si vous la validez, c'est cette commande qui sera payée.`,
+      bodyRedirect: (amount: string, reference: string) =>
+        `Le paiement de ${amount} pour votre commande ${reference} est en cours chez notre partenaire de paiement. S'il aboutit, c'est cette commande qui sera payée.`,
+      keep: "Garder cette demande",
+      abandon: "L'abandonner et continuer",
+      abandonWarning: "Si vous continuez, ne validez pas l'ancienne demande sur votre téléphone.",
+      newNumberTitle: "Envoyer une nouvelle demande ?",
+      newNumberBody: (phone: string, newPhone: string) =>
+        `La demande envoyée au ${phone} est encore valable. Une nouvelle demande va être envoyée au ${newPhone} : validez-en une seule, sinon vous seriez débité(e) deux fois.`,
+      sendNew: "Envoyer la nouvelle demande",
+      cancel: "Annuler",
     },
     paymentReturn: {
       checkingTitle: "Vérification du paiement…",

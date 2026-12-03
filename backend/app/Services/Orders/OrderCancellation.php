@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\InventoryLedger;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentIncident;
 use App\Models\Stock;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -65,11 +66,11 @@ class OrderCancellation
             if ($payment && $payment->payment_status === 'en_attente') {
                 $payment->update(['payment_status' => 'échoué', 'provider_status' => $paymentProviderStatus]);
             } elseif ($payment && $payment->payment_status === 'payé') {
-                Log::warning('cancelled_order_was_paid_refund_needed', [
-                    'order_id' => $locked->id,
+                // Listed in the admin until refunded — see PaymentIncident.
+                PaymentIncident::record($payment, PaymentIncident::CANCELLED_PAID_ORDER, [
                     'order_reference' => $locked->order_reference,
-                    'payment_id' => $payment->id,
-                    'amount' => $payment->amount,
+                    'previous_status' => $previousStatus,
+                    'reason' => $reason,
                 ]);
             }
 
@@ -82,6 +83,31 @@ class OrderCancellation
             ]);
 
             return true;
+        });
+    }
+
+    /**
+     * Cancels an online order only if it is still waiting for its payment —
+     * re-checked under row locks, since a webhook may have confirmed it
+     * since the caller last looked. Callers (the checkout replacing an
+     * order, the expiry of unpaid orders) must first have had the
+     * aggregator confirm no money arrived (PaymentGatewayManager::confirmUnpaid()).
+     *
+     * @return bool true when the order was cancelled
+     */
+    public function cancelIfUnpaid(Order $order, ?int $actorId, string $reason, string $paymentProviderStatus): bool
+    {
+        return DB::transaction(function () use ($order, $actorId, $reason, $paymentProviderStatus) {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $payment = Payment::query()->lockForUpdate()->where('order_id', $locked->id)->first();
+
+            if ($locked->status !== 'en_attente'
+                || ! $payment
+                || ! in_array($payment->payment_status, ['en_attente', 'échoué'], true)) {
+                return false;
+            }
+
+            return $this->cancel($order, $actorId, $reason, $paymentProviderStatus);
         });
     }
 

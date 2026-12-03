@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -61,6 +62,6 @@ class Payment extends Model
             return null;
         }
 
-        return $this->provider === 'campay' && $this->payment_method === 'mobile_money' ? 'push' : 'redirect';
+        return app(PaymentGatewayManager::class)->forPayment($this)->flow($this->payment_method);
     }
 }

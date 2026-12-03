@@ -105,6 +105,22 @@ return [
         // the aggregator still reports pending is treated as abandoned — it
         // stays tracked, so money that still arrives for it is not lost.
         'retry_lock_minutes' => (int) env('PAYMENT_RETRY_LOCK_MINUTES', 5),
+        // An online order not paid this many minutes after its last payment
+        // activity is cancelled once its aggregator confirms no money
+        // arrived, and its stock put back on sale (orders:expire-unpaid,
+        // every 5 minutes) — the shopper's items stay in their cart. Longer
+        // while the payment is still pending with its aggregator (a payment
+        // page left open, a card check, a wallet being topped up), shorter
+        // once it failed or never started. Never shorter than
+        // retry_lock_minutes; 0 = never.
+        'unpaid_order_ttl_minutes' => (int) env('PAYMENT_UNPAID_ORDER_TTL_MINUTES', 45),
+        'failed_order_ttl_minutes' => (int) env('PAYMENT_FAILED_ORDER_TTL_MINUTES', 20),
+        // The shopper is reminded this many minutes before their order
+        // expires, with a link to pay (0 = no reminder).
+        'expiry_reminder_minutes' => (int) env('PAYMENT_EXPIRY_REMINDER_MINUTES', 10),
+        // How far back payments:reconcile (every 5 minutes) re-checks
+        // pending payments with their aggregator — webhooks can be lost.
+        'reconcile_window_hours' => (int) env('PAYMENT_RECONCILE_WINDOW_HOURS', 48),
     ],
 
     'revalidate' => [

@@ -40,6 +40,15 @@ export function usePaymentRetry() {
       return;
     }
 
+    // A prompt still on the shopper's phone: a new one to the same number
+    // would be refused until it can no longer be validated. Their screen
+    // shows it and counts down instead.
+    const retryAt = order.payment.retry_available_at ? new Date(order.payment.retry_available_at).getTime() : null;
+    if (order.payment.flow === "push" && retryAt !== null && Date.now() < retryAt) {
+      router.push(`/checkout/confirmation/${encodeURIComponent(order.order_reference)}`);
+      return;
+    }
+
     setRetryErrorId(null);
     setRetryingId(order.id);
     try {

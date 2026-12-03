@@ -4,7 +4,11 @@ namespace App\Services\Campay;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentAttempt;
 use App\Services\Payments\PaymentGateway;
+use App\Services\Payments\PaymentOutcomeUnknownException;
+use App\Services\Payments\PaymentUserException;
+use App\Support\MobileMoneyNumber;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -59,10 +63,38 @@ class CampayGateway implements PaymentGateway
         return ['mobile_money', 'carte'];
     }
 
-    public function isConfigured(): bool
+    public function flow(string $paymentMethod): string
+    {
+        return $paymentMethod === 'mobile_money' ? 'push' : 'redirect';
+    }
+
+    public function canStillBePaid(PaymentAttempt $attempt): bool
+    {
+        // A mobile money prompt (no payment page) may sit on the phone until
+        // it expires. A card payment link can still be used — unless Campay
+        // reported it unopened, nothing behind it (see fetchStatus()).
+        return $attempt->checkout_url === null || $attempt->provider_status !== 'NOT_FOUND';
+    }
+
+    public function hasApiCredentials(): bool
     {
         return filled(config('services.campay.permanent_token'))
             || (filled(config('services.campay.username')) && filled(config('services.campay.password')));
+    }
+
+    public function webhookUrl(): string
+    {
+        return url('/api/v1/webhooks/campay');
+    }
+
+    public function missingSettings(): array
+    {
+        return array_keys(array_filter([
+            'identifiants API (CAMPAY_USERNAME + CAMPAY_PASSWORD, ou CAMPAY_PERMANENT_TOKEN)' => ! $this->hasApiCredentials(),
+            // Campay sends each callback once, never again: without the key
+            // to verify it, every one is refused (CampayWebhookController).
+            'clé webhook (CAMPAY_WEBHOOK_KEY)' => blank(config('services.campay.webhook_key')),
+        ]));
     }
 
     public function checkConnection(): void
@@ -95,13 +127,37 @@ class CampayGateway implements PaymentGateway
     {
         $phone = self::internationalPhone($payment->payment_phone ?: $order->shipping_phone);
 
-        $response = $this->client->post('/collect/', [
-            'amount' => (string) (int) round((float) $payment->amount),
-            'currency' => 'XAF',
-            'from' => $phone,
-            'description' => "Commande {$order->order_reference}",
-            'external_reference' => $externalReference,
-        ]);
+        try {
+            $response = $this->client->post('/collect/', [
+                'amount' => (string) (int) round((float) $payment->amount),
+                'currency' => 'XAF',
+                'from' => $phone,
+                'description' => "Commande {$order->order_reference}",
+                'external_reference' => $externalReference,
+            ]);
+        } catch (CampayConnectionException $e) {
+            // Sent, but no answer: the prompt may be on the phone already.
+            Log::error('campay_collect_outcome_unknown', [
+                'order_id' => $order->id,
+                'external_reference' => $externalReference,
+                'message' => $e->getMessage(),
+            ]);
+
+            throw new PaymentOutcomeUnknownException($this->key(), $externalReference, ['payment_phone' => $phone], $e);
+        }
+
+        // A server error doesn't say whether Campay created the transaction
+        // before failing either.
+        if ($response->serverError()) {
+            Log::error('campay_collect_outcome_unknown', [
+                'order_id' => $order->id,
+                'external_reference' => $externalReference,
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            throw new PaymentOutcomeUnknownException($this->key(), $externalReference, ['payment_phone' => $phone]);
+        }
 
         $data = $this->successfulJson($response, $order, 'collect');
 
@@ -123,8 +179,10 @@ class CampayGateway implements PaymentGateway
 
     private function startCardPayment(Order $order, Payment $payment, string $externalReference): void
     {
+        // Back to the return page in the shopper's own language.
         $returnUrl = rtrim(
-            config('services.campay.return_url') ?: rtrim(config('app.frontend_url'), '/').'/fr/checkout/retour-paiement',
+            config('services.campay.return_url')
+                ?: rtrim(config('app.frontend_url'), '/').'/'.$order->shopperLocale().'/checkout/retour-paiement',
             '/'
         ).'/'.rawurlencode($order->order_reference);
 
@@ -148,7 +206,7 @@ class CampayGateway implements PaymentGateway
         $data = $this->successfulJson($response, $order, 'payment_link');
 
         if (empty($data['link'])) {
-            throw new RuntimeException('Impossible de lancer le paiement par carte. Veuillez réessayer.');
+            throw new PaymentUserException('Impossible de lancer le paiement par carte. Veuillez réessayer.');
         }
 
         $payment->update([
@@ -175,8 +233,16 @@ class CampayGateway implements PaymentGateway
             return null;
         }
 
-        // A card payment link the shopper hasn't actually used yet has no
-        // transaction behind it ("no result") — still pending, not failed.
+        // Campay doesn't know this transaction: a card payment link nobody
+        // has opened yet has nothing behind it ("no result" in Campay's
+        // docs). That IS an answer — nobody can have paid on it — unlike an
+        // outage: the attempt stays pending (the link may still be used),
+        // but the payment can now be ruled unpaid, so its order can be
+        // replaced or expire instead of blocking the cart for good.
+        if (in_array($response->status(), [400, 404], true)) {
+            return ['status' => null, 'provider_status' => 'NOT_FOUND'];
+        }
+
         if (! $response->successful()) {
             Log::warning('campay_status_check_failed', [
                 'transaction_reference' => $transactionReference,
@@ -192,6 +258,11 @@ class CampayGateway implements PaymentGateway
         return [
             'status' => self::STATUS_MAP[$providerStatus] ?? null,
             'provider_status' => $providerStatus ?: 'UNKNOWN',
+            // Checked against what the order is owed before a SUCCESSFUL
+            // transaction confirms it (PaymentGatewayManager::mismatch()).
+            'amount' => $response->json('amount'),
+            'currency' => $response->json('currency'),
+            'external_reference' => $response->json('external_reference'),
         ];
     }
 
@@ -212,21 +283,43 @@ class CampayGateway implements PaymentGateway
 
         preg_match('/ER\d{3}/', $response->body(), $match);
 
-        throw new RuntimeException(
+        throw new PaymentUserException(
             self::ERROR_MESSAGES[$match[0] ?? ''] ?? 'Impossible de lancer le paiement. Veuillez réessayer dans quelques instants.'
         );
     }
 
     /**
+     * Whether Campay's transaction $reference is the one we started under
+     * $externalReference — read from Campay itself, never from a callback's
+     * own claim. Used to attach a callback to an attempt whose start timed
+     * out (we never learnt its reference).
+     */
+    public function transactionMatches(string $reference, string $externalReference): bool
+    {
+        try {
+            $response = $this->client->get('/transaction/'.rawurlencode($reference).'/');
+        } catch (RuntimeException $e) {
+            Log::warning('campay_transaction_lookup_failed', ['reference' => $reference, 'message' => $e->getMessage()]);
+
+            return false;
+        }
+
+        return $response->successful()
+            && hash_equals($externalReference, (string) $response->json('external_reference'));
+    }
+
+    /**
      * Campay wants the full international number (237 + 9 digits). Shoppers
      * type it every possible way ("6 70 00 00 00", "+237670000000",
-     * "00237670000000"); Cameroon mobile numbers are always 9 digits in
-     * local form, so the last 9 digits are that number whatever came before.
+     * "00237670000000") — see MobileMoneyNumber. Anything that isn't a
+     * Cameroonian mobile number is refused rather than guessed at: the
+     * prompt would go to a stranger.
+     *
+     * @throws PaymentUserException
      */
     public static function internationalPhone(string $phone): string
     {
-        $digits = preg_replace('/\D+/', '', $phone);
-
-        return '237'.(strlen($digits) > 9 ? substr($digits, -9) : $digits);
+        return MobileMoneyNumber::international($phone)
+            ?? throw new PaymentUserException(MobileMoneyNumber::INVALID_MESSAGE);
     }
 }

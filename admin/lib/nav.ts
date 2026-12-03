@@ -37,6 +37,7 @@ import {
   Banknote,
   ClipboardList,
   Sparkles,
+  CircleAlert,
 } from "lucide-react";
 
 export type NavItem = {
@@ -85,6 +86,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Commandes", href: "/dashboard/commandes", icon: ShoppingBag, ready: true, permission: "manage-orders" },
       { label: "Paiements", href: "/dashboard/paiements", icon: CreditCard, permission: "manage-orders" },
+      { label: "Incidents de paiement", href: "/dashboard/incidents-paiement", icon: CircleAlert, ready: true, permission: "manage-orders" },
       { label: "File expédition", href: "/dashboard/file-expedition", icon: Truck, ready: true, permission: "manage-deliveries" },
     ],
   },

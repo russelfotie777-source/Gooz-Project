@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Order;
 
+use App\Support\MobileMoneyNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +21,15 @@ class CheckoutRequest extends FormRequest
             'payment_method' => ['required', Rule::in(['carte', 'mobile_money', 'paypal', 'espèces'])],
             // Mobile money number to send the payment request to (Campay
             // pushes it straight to that phone) — defaults to shipping_phone.
-            'payment_phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
+            // A Cameroonian mobile number only: see MobileMoneyNumber.
+            'payment_phone' => ['nullable', 'string', 'max:20', MobileMoneyNumber::rule()],
+            // The shopper was told an earlier payment request of this cart
+            // can still be validated, and chose to abandon it for this new
+            // checkout (see PendingPaymentConflictException).
+            'replace_pending' => ['sometimes', 'boolean'],
+            // The shopper's language: where the card payment page sends them
+            // back, the language of the aggregator's page.
+            'locale' => ['nullable', Rule::in(['fr', 'en'])],
             'coupon_code' => ['nullable', 'string', 'max:50'],
 
             // Not required_if: unlike quartier/ville (needed for the delivery

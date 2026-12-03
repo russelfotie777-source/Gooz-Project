@@ -22,7 +22,7 @@ class PaymentOptionsController extends Controller
 
         return response()->json(['data' => [
             'online_methods' => $gateway->supportedMethods(),
-            'mobile_money_flow' => $gateway->key() === 'campay' ? 'push' : 'redirect',
+            'mobile_money_flow' => $gateway->flow('mobile_money'),
         ]]);
     }
 }

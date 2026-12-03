@@ -306,6 +306,20 @@ export interface PaymentOptions {
   mobile_money_flow: PaymentFlow;
 }
 
+/** A payment request the shopper can still validate, standing in the way of
+ *  a new checkout or a prompt to another number (HTTP 409 from the backend,
+ *  see PendingPaymentConflictException). */
+export interface PendingPaymentInfo {
+  order_reference: string;
+  amount: number;
+  payment_method: ApiPaymentMethod;
+  provider: string | null;
+  flow: PaymentFlow | null;
+  /** Number the earlier prompt went to (237XXXXXXXXX). */
+  payment_phone: string | null;
+  retry_available_at: string | null;
+}
+
 export interface OrderItemLine {
   product: Product;
   variant: ProductVariant | null;
@@ -348,6 +362,9 @@ export interface Order {
     ussd_code?: string | null;
     /** Why the payment couldn't be started (e.g. a non-MTN/Orange number). */
     initiation_error?: string | null;
+    /** When a new prompt to the same number becomes possible (ISO date) —
+     *  null when nothing holds a retry back. Drives the "Renvoyer" countdown. */
+    retry_available_at?: string | null;
   };
   delivery: { delivery_status: string; tracking_code: string } | null;
   created_at: string;

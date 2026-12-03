@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Services\Payments\PaymentGatewayManager;
+use App\Services\Payments\PaymentUserException;
+use App\Support\MobileMoneyNumber;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -40,12 +43,15 @@ class PaymentController extends Controller
      * working one.
      *
      * `payment_phone` (optional) lets a Campay mobile money retry go to a
-     * different number than the first attempt.
+     * different number than the first attempt — even while the first prompt
+     * can still be validated, once the shopper was warned about it and
+     * confirmed (`replace_pending`, see PendingPaymentConflictException).
      */
     public function refresh(Request $request, string $reference): OrderResource
     {
         $validated = $request->validate([
-            'payment_phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
+            'payment_phone' => ['nullable', 'string', 'max:20', MobileMoneyNumber::rule()],
+            'replace_pending' => ['sometimes', 'boolean'],
         ]);
 
         $order = Order::findByAnyReference($reference);
@@ -74,12 +80,20 @@ class PaymentController extends Controller
                 $gateway = $this->gateways->active();
 
                 if (! in_array($payment->payment_method, $gateway->supportedMethods(), true)) {
-                    throw new RuntimeException('Ce moyen de paiement est momentanément indisponible. Veuillez réessayer plus tard ou contacter le service client.');
+                    throw new PaymentUserException('Ce moyen de paiement est momentanément indisponible. Veuillez réessayer plus tard ou contacter le service client.');
                 }
 
                 // Never beside a transaction that may still be confirmed —
-                // see PaymentGatewayManager::startAttempt().
-                $this->gateways->startAttempt($order, $payment, $gateway, $validated['payment_phone'] ?? null);
+                // see PaymentGatewayManager::startAttempt(). A
+                // PendingPaymentConflictException goes back to the shopper
+                // as is (409): they choose.
+                $this->gateways->startAttempt(
+                    $order,
+                    $payment,
+                    $gateway,
+                    $validated['payment_phone'] ?? null,
+                    $request->boolean('replace_pending'),
+                );
             } else {
                 $this->gateways->refresh($payment);
             }
@@ -87,9 +101,21 @@ class PaymentController extends Controller
             // A QueryException is a RuntimeException too, but its message
             // (SQL, table names) is not for the shopper: a plain server error.
             throw $e;
-        } catch (RuntimeException $e) {
+        } catch (PaymentUserException $e) {
             throw ValidationException::withMessages([
                 'payment' => [$e->getMessage()],
+            ]);
+        } catch (RuntimeException $e) {
+            // Technical (an aggregator unreachable, its raw error): logged,
+            // never shown as is.
+            Log::warning('payment_refresh_failed', [
+                'order_id' => $order->id,
+                'exception' => $e::class,
+                'message' => $e->getMessage(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'payment' => [PaymentUserException::GENERIC],
             ]);
         }
 

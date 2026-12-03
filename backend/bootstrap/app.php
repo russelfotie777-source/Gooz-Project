@@ -29,6 +29,13 @@ return Application::configure(basePath: dirname(__DIR__))
         // its own, so personal_access_tokens would otherwise grow forever.
         $schedule->command('sanctum:prune-expired --hours=24')->daily();
 
+        // Payments: the safety net under webhooks (a lost callback must not
+        // leave a charged shopper's order unconfirmed), then the expiry of
+        // online orders never paid (their stock goes back on sale). See
+        // ReconcilePendingPayments / ExpireUnpaidOrders.
+        $schedule->command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();
+        $schedule->command('orders:expire-unpaid')->everyFiveMinutes()->withoutOverlapping();
+
         // See config/backup.php for what's actually backed up (the
         // database + storage/app/public, not the codebase — that's
         // already in git) and where it's stored. clean → run → monitor,

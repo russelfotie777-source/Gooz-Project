@@ -103,6 +103,17 @@ services:
     ports: []
     command: ["php", "artisan", "queue:work", "--tries=3"]
 
+  # Runs Laravel's scheduler (bootstrap/app.php withSchedule): among others
+  # payments:reconcile (re-checks pending payments, a lost webhook must not
+  # leave a charged shopper unconfirmed) and orders:expire-unpaid (puts the
+  # stock of never-paid online orders back on sale), every 5 minutes.
+  # Outside Docker, the server's cron must run `php artisan schedule:run`
+  # every minute instead.
+  scheduler:
+    <<: *backend-base
+    ports: []
+    command: ["php", "artisan", "schedule:work"]
+
   frontend:
     build:
       context: ./frontend

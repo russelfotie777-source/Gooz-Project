@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -18,7 +19,14 @@ class PaymentSetting extends Model
 
     protected $fillable = [
         'active_provider',
+        'updated_by',
     ];
+
+    /** Who last switched the active aggregator. */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by')->withTrashed();
+    }
 
     protected static function booted(): void
     {

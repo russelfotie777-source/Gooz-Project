@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PendingPaymentConflictError } from "@/lib/api";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
@@ -8,6 +9,8 @@ import CardIcon from "./CardIcon";
 import CheckoutMobileShell from "./CheckoutMobileShell";
 import CheckoutRedirectingContent from "./CheckoutRedirectingContent";
 import { useCheckout } from "./CheckoutContext";
+import PendingPaymentDialog from "./PendingPaymentDialog";
+import type { PendingPaymentInfo } from "@/lib/types";
 import styles from "./CheckoutPaymentStep.module.css";
 
 export default function CheckoutPaymentStep() {
@@ -24,6 +27,7 @@ export default function CheckoutPaymentStep() {
     paymentPhone,
     setPaymentPhone,
     isPaymentReady,
+    paymentPhoneInvalid,
     coupon,
     setCoupon,
     couponStatus,
@@ -36,6 +40,9 @@ export default function CheckoutPaymentStep() {
     placeOrder,
   } = useCheckout();
   const [placing, setPlacing] = useState(false);
+  // An earlier payment request of this cart the shopper can still validate:
+  // they choose between keeping it and abandoning it for this new order.
+  const [pendingConflict, setPendingConflict] = useState<PendingPaymentInfo | null>(null);
 
   const livraison = deliveryMethod === "domicile" ? deliveryFee : 0;
 
@@ -68,13 +75,23 @@ export default function CheckoutPaymentStep() {
     }
   }, [orderNumber, checkoutUrl, router]);
 
-  async function handleOrder() {
+  async function handleOrder(replacePending = false) {
     setPlacing(true);
     try {
-      await placeOrder();
-    } catch {
+      await placeOrder({ replacePending });
+      setPendingConflict(null);
+    } catch (err) {
+      if (err instanceof PendingPaymentConflictError) setPendingConflict(err.pending);
+      else setPendingConflict(null);
       setPlacing(false);
     }
+  }
+
+  // Keep it: back to that order's own screen (waiting for the prompt, or
+  // continuing on the payment page).
+  function keepPendingPayment() {
+    if (!pendingConflict) return;
+    router.push(`/checkout/confirmation/${encodeURIComponent(pendingConflict.order_reference)}`);
   }
 
   if (orderNumber && checkoutUrl) {
@@ -88,8 +105,15 @@ export default function CheckoutPaymentStep() {
       step={3}
       continueLabel={placing ? dict.checkout.sendingButton : dict.checkout.orderButton}
       continueDisabled={!isPaymentReady || placing || Boolean(orderNumber)}
-      onContinue={handleOrder}
+      onContinue={() => handleOrder()}
     >
+      <PendingPaymentDialog
+        pending={pendingConflict}
+        busy={placing}
+        onKeep={keepPendingPayment}
+        onAbandon={() => handleOrder(true)}
+      />
+
       <div className={styles.summaryCard}>
         <div className={styles.summaryRow}>
           <span>{dict.checkout.subtotal}</span>
@@ -161,8 +185,11 @@ export default function CheckoutPaymentStep() {
               onChange={(e) => setPaymentPhone(e.target.value)}
               placeholder="677 47 22 14"
               className={styles.momoInput}
+              aria-invalid={paymentPhoneInvalid && paymentPhone.trim() !== ""}
             />
-            <span className={styles.momoHint}>{dict.checkout.momoNumberHint}</span>
+            <span className={styles.momoHint}>
+              {paymentPhoneInvalid && paymentPhone.trim() !== "" ? dict.checkout.invalidMomoNumber : dict.checkout.momoNumberHint}
+            </span>
           </label>
         )}
 

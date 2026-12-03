@@ -20,6 +20,7 @@ class PaymentSettingTest extends TestCase
             'services.campay.username' => 'api-user',
             'services.campay.password' => 'api-pass',
             'services.campay.permanent_token' => null,
+            'services.campay.webhook_key' => 'campay-webhook-key',
         ]);
     }
 
@@ -56,6 +57,40 @@ class PaymentSettingTest extends TestCase
             ->assertJsonValidationErrors('active_provider');
 
         $this->assertSame('enkap', PaymentSetting::activeProvider());
+    }
+
+    public function test_switching_to_an_aggregator_without_its_webhook_secret_is_refused(): void
+    {
+        $this->configureCampay();
+        config(['services.campay.webhook_key' => null]);
+
+        $this->actingAs($this->admin(), 'sanctum')
+            ->getJson('/api/v1/admin/payment-settings')
+            ->assertJsonPath('data.providers.1.configured', false)
+            ->assertJsonPath('data.providers.1.api_ready', true)
+            ->assertJsonPath('data.providers.1.missing', ['clé webhook (CAMPAY_WEBHOOK_KEY)']);
+
+        $this->actingAs($this->admin(), 'sanctum')
+            ->putJson('/api/v1/admin/payment-settings', ['active_provider' => 'campay'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('active_provider');
+
+        $this->assertSame('enkap', PaymentSetting::activeProvider());
+    }
+
+    public function test_the_connection_can_be_tested_before_the_webhook_secret_is_set(): void
+    {
+        $this->configureCampay();
+        config(['services.campay.webhook_key' => null]);
+        Http::fake([
+            '*/api/token/' => Http::response(['token' => 'temp-token', 'expires_in' => 3600]),
+            '*/api/balance/' => Http::response(['total_balance' => 0]),
+        ]);
+
+        $this->actingAs($this->admin(), 'sanctum')
+            ->postJson('/api/v1/admin/payment-settings/test', ['provider' => 'campay'])
+            ->assertOk()
+            ->assertJsonPath('ok', true);
     }
 
     public function test_an_admin_can_switch_aggregators_and_the_checkout_follows_immediately(): void

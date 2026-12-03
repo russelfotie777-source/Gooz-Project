@@ -5,6 +5,7 @@ namespace App\Services\Payments;
 use App\Jobs\SendPushNotificationJob;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\PaymentIncident;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -22,8 +23,11 @@ class PaymentStatusApplier
     /**
      * @param  string  $mapped  the app's own status (en_attente/payé/échoué/remboursé)
      * @param  string  $providerStatus  the aggregator's raw status, kept for reference
+     * @param  string|null  $forTransaction  the transaction this status was read
+     *                                       for, when known: a status for one the
+     *                                       payment no longer points at is stale
      */
-    public function apply(Payment $payment, string $mapped, string $providerStatus): string
+    public function apply(Payment $payment, string $mapped, string $providerStatus, ?string $forTransaction = null): string
     {
         // This gets called repeatedly and from several places (webhook
         // redeliveries, the customer's return-page poll, a manual admin
@@ -44,9 +48,28 @@ class PaymentStatusApplier
         // transaction has actually committed.
         $pendingPushNotifications = [];
 
-        DB::transaction(function () use ($payment, $mapped, $providerStatus, &$pendingPushNotifications) {
+        DB::transaction(function () use ($payment, $mapped, $providerStatus, $forTransaction, &$pendingPushNotifications) {
             $order = Order::query()->lockForUpdate()->findOrFail($payment->order_id);
-            $previousStatus = $payment->payment_status;
+            // Re-read under lock, never trusted from memory: a webhook and the
+            // shopper's polling can both have loaded the payment before
+            // either applied anything — both then saw "en attente" as the
+            // previous status, and the shopper was notified twice.
+            $fresh = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            $previousStatus = $fresh->payment_status;
+
+            // A retry started a newer transaction while this status was being
+            // read for an older one (the shopper's polling racing their own
+            // "Renvoyer"): it says nothing about the payment any more, and
+            // would mark "failed" a payment whose new prompt is on the phone.
+            // Money received is the exception — reconcile() points the
+            // payment at the paid transaction before applying it.
+            if ($forTransaction !== null && $mapped !== 'payé' && $fresh->transaction_reference !== $forTransaction) {
+                $payment->setRawAttributes($fresh->getAttributes(), true);
+
+                return;
+            }
+
+            $payment->setRawAttributes($fresh->getAttributes(), true);
 
             // A cancelled order (e.g. replaced by a new one from the same
             // cart, see CheckoutController) keeps its payment as it is — a
@@ -60,11 +83,10 @@ class PaymentStatusApplier
                         'provider_status' => $providerStatus,
                     ]);
 
-                    Log::critical('payment_received_for_cancelled_order', [
-                        'order_id' => $order->id,
+                    // Listed in the admin until refunded — see PaymentIncident.
+                    PaymentIncident::record($payment, PaymentIncident::PAID_CANCELLED_ORDER, [
                         'order_reference' => $order->order_reference,
-                        'payment_id' => $payment->id,
-                        'amount' => $payment->amount,
+                        'provider' => $payment->provider,
                         'transaction_reference' => $payment->transaction_reference,
                     ]);
                 }

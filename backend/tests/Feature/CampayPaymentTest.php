@@ -135,8 +135,10 @@ class CampayPaymentTest extends TestCase
         $this->activate('campay');
         $this->fakeCampay();
 
-        $this->checkout(User::factory()->create(), 'mobile_money', ['payment_phone' => '+237 699999999'])
-            ->assertStatus(422); // spaces aren't accepted by the validation rule
+        // A foreign number is refused — never guessed into a Cameroonian one.
+        $this->checkout(User::factory()->create(), 'mobile_money', ['payment_phone' => '+33 6 12 34 56 78'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('payment_phone');
 
         $this->checkout(User::factory()->create(), 'mobile_money', ['payment_phone' => '+237699999999'])
             ->assertCreated()

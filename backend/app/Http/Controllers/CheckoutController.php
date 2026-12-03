@@ -11,12 +11,14 @@ use App\Models\InventoryLedger;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Stock;
-use App\Models\User;
 use App\Services\DeliveryFeeCalculator;
 use App\Services\Orders\OrderCancellation;
+use App\Exceptions\PendingPaymentConflictException;
 use App\Services\Payments\PaymentGatewayManager;
+use App\Services\Payments\PaymentOutcomeUnknownException;
+use App\Services\Payments\PaymentUserException;
+use App\Support\MobileMoneyNumber;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -47,6 +49,17 @@ class CheckoutController extends Controller
             ]);
         }
 
+        // A prompt pushed straight to a phone needs a Cameroonian mobile
+        // money number — the one given, or else the delivery number (which
+        // only has to be a phone number). Refused here, before the order
+        // takes any stock, rather than by the aggregator after.
+        if ($gateway && $gateway->flow($paymentMethod) === 'push'
+            && ! MobileMoneyNumber::isValid($request->validated('payment_phone') ?: $request->validated('shipping_phone'))) {
+            throw ValidationException::withMessages([
+                'payment_phone' => [MobileMoneyNumber::INVALID_MESSAGE],
+            ]);
+        }
+
         // Set to false below when store() hands back an already-existing
         // order instead of creating a new one (see the pending-order check)
         // — the notification + Enkap order-creation that follow the
@@ -55,13 +68,17 @@ class CheckoutController extends Controller
         $isNewOrder = true;
 
         // An earlier online order of this same cart still waiting for its
-        // payment and no longer in progress may get replaced below. That's
-        // only safe once its aggregator has confirmed the money never
-        // arrived — asked here, before the transaction, since it's an HTTP
-        // call. An order whose status couldn't be confirmed is never replaced.
-        $verifiedStaleOrderIds = $this->recheckStalePendingOrders($request->user());
+        // payment may get replaced below — unless this request is that very
+        // checkout submitted again. That's only safe once its aggregator has
+        // confirmed the money never arrived — asked here, before the
+        // transaction, since it's an HTTP call. An order whose status
+        // couldn't be confirmed is never replaced; one whose payment request
+        // the shopper can still validate is only replaced once they chose
+        // to abandon it (PendingPaymentConflictException).
+        $verifiedStaleOrderIds = $this->recheckReplaceableOrders($request);
+        $replacesLiveRequest = $request->boolean('replace_pending');
 
-        $order = DB::transaction(function () use ($request, &$isNewOrder, $gateway, $isOnline, $verifiedStaleOrderIds) {
+        $order = DB::transaction(function () use ($request, &$isNewOrder, $gateway, $isOnline, $verifiedStaleOrderIds, $replacesLiveRequest) {
             // Locked here (not just read) so a second request for the same
             // cart — a double-tap, a client retry after a timed-out
             // response, or genuine concurrency — serializes behind this
@@ -97,15 +114,25 @@ class CheckoutController extends Controller
             // would otherwise be handed back forever — with its dead payment
             // page, through an aggregator the admin may have switched away
             // from — and the shopper could never check out this cart again.
-            // Every other unpaid order of this cart (abandoned, or whose
-            // payment failed) is being re-ordered right now: once its
-            // aggregator has confirmed it was never paid, it is cancelled
-            // (stock and coupon given back) and a new one placed — never left
-            // holding stock beside the new one.
+            //
+            // And only if this request IS that checkout (isSameCheckout): a
+            // shopper back from the payment page who changed the cart, the
+            // payment method, the delivery or the coupon is placing a new
+            // order. Handing back the old one silently dropped those changes
+            // (wrong items and amount, no way to switch to cash, sent back to
+            // the old payment page).
+            //
+            // Every other unpaid order of this cart (abandoned, failed, or
+            // superseded by this new checkout) is being re-ordered right
+            // now: once its aggregator has confirmed it was never paid, it is
+            // cancelled (stock and coupon given back) and a new one placed —
+            // never left holding stock beside the new one. Money that still
+            // arrives for it is recorded and listed for a refund
+            // (PaymentIncident).
             $unpaidOrders = $this->unpaidOnlineOrders($cart);
 
             foreach ($unpaidOrders as $unpaidOrder) {
-                if ($this->isHandedBack($unpaidOrder)) {
+                if ($this->isHandedBack($unpaidOrder) && $this->isSameCheckout($unpaidOrder, $request, $cart)) {
                     $isNewOrder = false;
 
                     return $unpaidOrder;
@@ -119,7 +146,16 @@ class CheckoutController extends Controller
                     ]);
                 }
 
-                $this->cancelAbandonedOrder($pendingOrder, $request->user()->id);
+                // Re-checked under row locks first: if a webhook confirmed
+                // its payment in the meantime, it is left alone.
+                $this->orderCancellation->cancelIfUnpaid(
+                    $pendingOrder,
+                    $request->user()->id,
+                    $replacesLiveRequest
+                        ? 'Commande remplacée par une nouvelle commande du même panier : le client a abandonné sa demande de paiement en cours.'
+                        : 'Paiement jamais abouti : commande remplacée par une nouvelle commande du même panier.',
+                    'ABANDONED'
+                );
             }
 
             $subtotal = 0;
@@ -163,6 +199,7 @@ class CheckoutController extends Controller
                 'coupon_id' => $coupon?->id,
                 'order_reference' => 'ORD-'.now()->format('ymd').'-'.strtoupper(Str::random(6)),
                 'status' => 'en_attente',
+                'locale' => $request->validated('locale'),
                 'total_amount' => $total,
                 'discount_amount' => $discount,
                 'delivery_method' => $request->validated('delivery_method'),
@@ -210,41 +247,64 @@ class CheckoutController extends Controller
         });
 
         // A deduped retry (see the pending-order check above) already got
-        // this notification and its Enkap checkout session from the
-        // original request — redoing either here would be the exact
-        // duplicate-notification/redundant-session problem this fix exists
-        // to avoid.
+        // this notification and its payment from the original request —
+        // redoing either here would notify twice and start a second payment.
+        //
+        // From here on the order is committed: nothing below may turn this
+        // response into an error — the shopper would see a failed checkout
+        // for an order that exists and holds stock, and a re-submission
+        // would hand it back without ever starting its payment.
         if ($isNewOrder) {
-            SendPushNotificationJob::dispatch(
-                $request->user()->id,
-                'Commande reçue',
-                "Votre commande {$order->order_reference} a bien été enregistrée.",
-                ['order_id' => $order->id]
-            );
+            // "Order received" only for a cash order, which is final now. An
+            // online one isn't until it's paid: the shopper is told then
+            // (PaymentStatusApplier, "Votre paiement a été confirmé"), not
+            // before a payment that may never happen.
+            if (! $isOnline) {
+                try {
+                    SendPushNotificationJob::dispatch(
+                        $request->user()->id,
+                        'Commande reçue',
+                        "Votre commande {$order->order_reference} a bien été enregistrée.",
+                        ['order_id' => $order->id]
+                    );
+                } catch (\Throwable $e) {
+                    Log::error('checkout_push_notification_dispatch_failed', [
+                        'order_id' => $order->id,
+                        'message' => $e->getMessage(),
+                    ]);
+                }
+            }
 
             // Card/mobile-money orders are started with the active
-            // aggregator; the order itself is already committed above
-            // regardless of whether this succeeds, so a failure here doesn't
-            // lose the order — it just leaves the payment without a
-            // transaction, which the frontend treats as "payment could not
-            // be started" and offers a retry (see PaymentController::refresh).
+            // aggregator. A failure here doesn't lose the order — it just
+            // leaves the payment without a transaction, which the frontend
+            // treats as "payment could not be started" and offers a retry
+            // (see PaymentController::refresh).
             if ($gateway) {
                 try {
                     $this->gateways->startAttempt($order, $order->payment, $gateway);
-                } catch (RuntimeException $e) {
+                } catch (\Throwable $e) {
                     Log::error($gateway->key().'_checkout_initiation_failed', [
                         'order_id' => $order->id,
+                        'exception' => $e::class,
                         'error' => $e->getMessage(),
                     ]);
                     // Kept so the frontend can tell the shopper why (e.g. a
-                    // non-MTN/Orange number) and let them retry — except a
-                    // database error, whose message is not for the shopper.
-                    $order->payment->update([
-                        'provider_status' => 'INIT_FAILED',
-                        'provider_response' => ['error' => $e instanceof QueryException
-                            ? 'Impossible de lancer le paiement. Veuillez réessayer dans quelques instants.'
-                            : $e->getMessage()],
-                    ]);
+                    // non-MTN/Orange number) and let them retry — only a
+                    // message written for them; anything technical becomes
+                    // a generic one. A start whose outcome is unknown was
+                    // already recorded as UNCONFIRMED by startAttempt().
+                    try {
+                        $order->payment->update([
+                            'provider_status' => $e instanceof PaymentOutcomeUnknownException ? 'UNCONFIRMED' : 'INIT_FAILED',
+                            'provider_response' => ['error' => PaymentUserException::messageFor($e)],
+                        ]);
+                    } catch (\Throwable $e) {
+                        Log::error('checkout_initiation_failure_not_recorded', [
+                            'order_id' => $order->id,
+                            'message' => $e->getMessage(),
+                        ]);
+                    }
                 }
             }
         }
@@ -255,16 +315,24 @@ class CheckoutController extends Controller
     /**
      * Asks the aggregator(s) for the real status of every unpaid online
      * order of the shopper's active cart that store() would replace (i.e.
-     * not one it hands back as still in progress). One that turns out paid
-     * gets confirmed right here (PaymentStatusApplier) and so is no longer a
-     * candidate for replacement.
+     * not the in-progress one this request is a re-submission of). One that
+     * turns out paid gets confirmed right here (PaymentStatusApplier) and so
+     * is no longer a candidate for replacement.
+     *
+     * One whose payment request the shopper can still validate on their own
+     * (a prompt on their phone, a payment page they started) is not
+     * replaced behind their back — they could validate it after and pay for
+     * an order that no longer exists. Unless they already chose to abandon
+     * it (replace_pending), they're asked first.
      *
      * @return list<int> ids of the orders confirmed still unpaid by their
      *                   aggregator — the only ones store() may cancel
+     *
+     * @throws PendingPaymentConflictException
      */
-    private function recheckStalePendingOrders(User $user): array
+    private function recheckReplaceableOrders(CheckoutRequest $request): array
     {
-        $cart = $user->carts()->where('is_active', true)->first();
+        $cart = $request->user()->carts()->where('is_active', true)->with('items')->first();
 
         if (! $cart) {
             return [];
@@ -272,20 +340,32 @@ class CheckoutController extends Controller
 
         $verified = [];
 
-        $stale = $this->unpaidOnlineOrders($cart)
-            ->reject(fn (Order $order) => $this->isHandedBack($order));
+        $replaceable = $this->unpaidOnlineOrders($cart)
+            ->reject(fn (Order $order) => $this->isHandedBack($order) && $this->isSameCheckout($order, $request, $cart));
 
-        foreach ($stale as $order) {
+        foreach ($replaceable as $order) {
             try {
-                if ($this->gateways->confirmUnpaid($order->payment)) {
-                    $verified[] = $order->id;
+                if (! $this->gateways->confirmUnpaid($order->payment)) {
+                    continue;
                 }
             } catch (\Throwable $e) {
                 Log::warning('stale_order_status_check_failed', [
                     'order_id' => $order->id,
                     'message' => $e->getMessage(),
                 ]);
+
+                continue;
             }
+
+            if (! $request->boolean('replace_pending') && $this->gateways->liveRequest($order->payment)) {
+                throw new PendingPaymentConflictException(
+                    $order,
+                    $order->payment->refresh(),
+                    $this->gateways->retryAvailableAt($order->payment),
+                );
+            }
+
+            $verified[] = $order->id;
         }
 
         return $verified;
@@ -303,7 +383,7 @@ class CheckoutController extends Controller
             ->whereHas('payment', fn ($q) => $q
                 ->whereIn('payment_status', ['en_attente', 'échoué'])
                 ->whereIn('payment_method', Payment::ONLINE_METHODS))
-            ->with('payment')
+            ->with('payment', 'items', 'coupon')
             ->latest('id')
             ->get();
     }
@@ -315,30 +395,70 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Cancels an online order whose payment was abandoned or failed, before
-     * a new order is placed for the same cart — through OrderCancellation,
-     * exactly like a cancellation from the admin (stock and coupon given
-     * back, payment marked failed).
-     *
-     * Re-checked under row locks first: if a webhook confirmed its payment
-     * in the meantime, it is left alone. If money still arrives for it after
-     * this, PaymentStatusApplier records it and flags it.
+     * Whether this request is the very checkout $order was placed from,
+     * submitted again (a double tap, a client retry after a timed-out
+     * response, a reload of the payment step) — rather than a new one. A
+     * genuine re-submission sends exactly the same thing; any difference in
+     * what the order is made of (items, payment method and number, delivery,
+     * coupon, contact details) means the shopper changed their mind.
      */
-    private function cancelAbandonedOrder(Order $order, int $actorId): void
+    private function isSameCheckout(Order $order, CheckoutRequest $request, Cart $cart): bool
     {
-        $order = Order::query()->lockForUpdate()->findOrFail($order->id);
-        $payment = Payment::query()->lockForUpdate()->where('order_id', $order->id)->firstOrFail();
+        $payment = $order->payment;
+        $paymentMethod = $request->validated('payment_method');
 
-        if ($order->status !== 'en_attente' || ! in_array($payment->payment_status, ['en_attente', 'échoué'], true)) {
-            return;
+        if ($payment->payment_method !== $paymentMethod
+            || $order->delivery_method !== $request->validated('delivery_method')
+            || (string) $order->shipping_phone !== (string) $request->validated('shipping_phone')
+            || (string) $order->shipping_address !== (string) $request->validated('shipping_address')
+            || (string) $order->delivery_note !== (string) $request->validated('delivery_note')
+            || strtoupper((string) $order->coupon?->code) !== strtoupper((string) $request->validated('coupon_code'))) {
+            return false;
         }
 
-        $this->orderCancellation->cancel(
-            $order,
-            $actorId,
-            'Paiement jamais abouti : commande remplacée par une nouvelle commande du même panier.',
-            'ABANDONED'
-        );
+        $sameDelivery = $order->delivery_method === 'retrait'
+            ? (int) $order->warehouse_id === (int) $request->validated('warehouse_id')
+            : $this->sameCoordinate($order->shipping_latitude, $request->validated('shipping_latitude'))
+                && $this->sameCoordinate($order->shipping_longitude, $request->validated('shipping_longitude'));
+
+        if (! $sameDelivery) {
+            return false;
+        }
+
+        // The number the mobile money prompt goes to: the one given, or the
+        // delivery number. Compared on the local 9 digits — the payment
+        // stores it in international form once Campay has been called.
+        if ($paymentMethod === 'mobile_money'
+            && $this->localPhone($payment->payment_phone ?: $order->shipping_phone)
+                !== $this->localPhone($request->validated('payment_phone') ?: $request->validated('shipping_phone'))) {
+            return false;
+        }
+
+        $lines = fn ($items) => $items
+            ->map(fn ($item) => $item->product_id.':'.($item->product_variant_id ?? '-').':'.$item->quantity)
+            ->sort()
+            ->values()
+            ->all();
+
+        return $lines($order->items) === $lines($cart->items);
+    }
+
+    private function sameCoordinate(mixed $stored, mixed $requested): bool
+    {
+        if ($stored === null || $requested === null) {
+            return $stored === $requested;
+        }
+
+        // Stored with 7 decimals: compared at that precision.
+        return abs((float) $stored - (float) $requested) < 0.000001;
+    }
+
+    /** The local 9 digits, so "237670000000" and "670000000" compare equal. */
+    private function localPhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+
+        return strlen($digits) > 9 ? substr($digits, -9) : $digits;
     }
 
     /**
