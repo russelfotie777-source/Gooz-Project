@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Product } from "@/lib/types";
 import { getProductsPage, type GetProductsParams } from "@/lib/api";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
@@ -55,6 +55,25 @@ interface CategoryResultsProps {
 
 const PAGE_SIZE = 9;
 
+// Below this the page has no numbered pagination: the list just keeps
+// loading as the shopper scrolls (same breakpoint as the desktop layout in
+// CategoryResults.module.css).
+const MOBILE_QUERY = "(max-width: 1023px)";
+
+function subscribeMobile(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function useIsMobile(): boolean {
+  return useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false
+  );
+}
+
 // Same idle expiry as StorePage's shuffle session.
 const RESTORE_TTL_MS = 30 * 60 * 1000;
 
@@ -93,9 +112,13 @@ export default function CategoryResults({
   headerExtra,
   pageSize = PAGE_SIZE,
   cardLayout = "market",
-  infinite = false,
+  infinite: alwaysInfinite = false,
   restoreKey,
 }: CategoryResultsProps) {
+  // Phones and tablets always get the continuous list; numbered pages are
+  // a desktop-only thing.
+  const isMobile = useIsMobile();
+  const infinite = alwaysInfinite || isMobile;
   const dict = useDictionary();
   const router = useRouter();
   const pathname = usePathname();
@@ -428,7 +451,7 @@ export default function CategoryResults({
         )}
       </div>
 
-      {infinite ? (
+      {infinite && (
         <>
           <div ref={sentinelRef} aria-hidden="true" />
           {loadingMore && (
@@ -437,8 +460,14 @@ export default function CategoryResults({
             </p>
           )}
         </>
-      ) : (
-        <Pagination page={page} lastPage={lastPage} loading={loading} pageHref={pageHref} onNavigate={goToPage} />
+      )}
+      {/* Also hidden by CSS below the desktop breakpoint, so the server
+          render (which can't know the screen size) never flashes it on a
+          phone before the continuous list takes over. */}
+      {!alwaysInfinite && !isMobile && (
+        <div className={styles.paginationDesktop}>
+          <Pagination page={page} lastPage={lastPage} loading={loading} pageHref={pageHref} onNavigate={goToPage} />
+        </div>
       )}
     </section>
   );

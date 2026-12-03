@@ -503,13 +503,16 @@
   justify-content: center;
   gap: 8px;
   flex: 1;
-  background: rgba(255, 149, 0, 0.8);
+  /* Solid brand orange when the item can be bought — the old 80% alpha
+     looked washed out over the page. */
+  background: var(--color-accent-strong);
   color: var(--color-white);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 14px;
   padding: 14px;
   border-radius: var(--radius-pill);
+  box-shadow: 0 4px 14px rgba(255, 149, 0, 0.4);
 }
 
 .buyButtonLabelDesktop {
@@ -572,6 +575,14 @@
 .quickAddButton:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Out of stock on mobile: keeps its previous, softer look. */
+@media (max-width: 900px) {
+  .buyButton:disabled {
+    background: rgba(255, 149, 0, 0.8);
+    box-shadow: none;
+  }
 }
 
 .addToCartSuccess,
@@ -1007,6 +1018,7 @@
 
   .buyButton {
     background: var(--color-accent-strong);
+    box-shadow: none;
     border-radius: var(--radius-md);
     font-size: 18px;
     padding: 18px;

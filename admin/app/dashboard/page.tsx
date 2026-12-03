@@ -19,7 +19,9 @@ type Overview = {
   pending_orders: number;
   orders_today: number;
   total_customers: number;
-  low_stock: { product_name: string | null; warehouse_name: string | null; quantity_available: number }[];
+  low_stock: { product_id?: number; product_name: string | null; warehouse_name: string | null; quantity_available: number }[];
+  low_stock_total?: number;
+  out_of_stock_total?: number;
 };
 
 type Me = { name: string; role: string };
@@ -206,7 +208,17 @@ export default function DashboardPage() {
             </div>
 
             <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-6">
-              <h2 className="mb-4 text-sm font-semibold text-white/70">Alertes de stock faible</h2>
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold text-white/70">Alertes de stock faible</h2>
+                {(overview.low_stock_total ?? 0) > 0 && (
+                  <span className="text-xs text-white/40">
+                    {overview.low_stock_total} produit{(overview.low_stock_total ?? 0) > 1 ? "s" : ""}
+                    {(overview.out_of_stock_total ?? 0) > 0 && (
+                      <span className="text-red-400"> · {overview.out_of_stock_total} en rupture</span>
+                    )}
+                  </span>
+                )}
+              </div>
               {overview.low_stock.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 py-10 text-center">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
@@ -221,21 +233,34 @@ export default function DashboardPage() {
                     <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
                       <th className="pb-3 font-medium">Produit</th>
                       <th className="pb-3 font-medium">Emplacement</th>
-                      <th className="pb-3 text-right font-medium">Stock</th>
+                      <th className="pb-3 pl-4 text-right font-medium">Stock</th>
                     </tr>
                   </thead>
                   <tbody>
                     {overview.low_stock.map((item, idx) => (
                       <tr key={idx} className="border-b border-white/5 last:border-0">
                         <td className="py-2.5">{item.product_name ?? "—"}</td>
-                        <td className="py-2.5 text-white/50">{item.warehouse_name ?? "—"}</td>
-                        <td className="py-2.5 text-right font-semibold text-amber-400">
-                          {item.quantity_available}
+                        <td className="py-2.5 text-white/50">{item.warehouse_name ?? "Jamais stocké"}</td>
+                        <td
+                          className={`py-2.5 text-right font-semibold ${
+                            item.quantity_available <= 0 ? "text-red-400" : "text-amber-400"
+                          }`}
+                        >
+                          {item.quantity_available <= 0 ? "Rupture" : item.quantity_available}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              )}
+              {(overview.low_stock_total ?? 0) > overview.low_stock.length && (
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard/stocks")}
+                  className="mt-3 text-xs font-semibold text-amber-400 hover:text-amber-300"
+                >
+                  Voir les {overview.low_stock_total} produits concernés →
+                </button>
               )}
             </div>
           </div>

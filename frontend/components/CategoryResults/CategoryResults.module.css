@@ -276,3 +276,11 @@
   font-size: 13px;
   color: var(--color-text-muted);
 }
+
+/* Phones and tablets scroll one continuous list instead (CategoryResults'
+   useIsMobile) — same 1024px breakpoint. */
+@media (max-width: 1023px) {
+  .paginationDesktop {
+    display: none;
+  }
+}
