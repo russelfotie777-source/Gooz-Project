@@ -7,7 +7,7 @@ import { ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
 import { formatDate as formatDateTime } from "@/lib/format";
 
-type StaffRole = "admin" | "super_admin" | "manager" | "staff" | "stagiaire" | "comptable" | "delivery";
+type StaffRole = "admin" | "super_admin" | "manager" | "gestionnaire" | "staff" | "stagiaire" | "comptable" | "delivery";
 
 type StaffUser = {
   id: number;
@@ -18,12 +18,13 @@ type StaffUser = {
   created_at: string;
 };
 
-const ROLES: StaffRole[] = ["admin", "super_admin", "manager", "staff", "stagiaire", "comptable", "delivery"];
+const ROLES: StaffRole[] = ["admin", "super_admin", "manager", "gestionnaire", "staff", "stagiaire", "comptable", "delivery"];
 
 const ROLE_LABELS: Record<StaffRole, string> = {
   admin: "Admin",
   super_admin: "Super admin",
   manager: "Manager",
+  gestionnaire: "Gestionnaire",
   staff: "Staff",
   stagiaire: "Stagiaire",
   comptable: "Comptable",
@@ -34,6 +35,7 @@ const ROLE_STYLES: Record<StaffRole, string> = {
   admin: "bg-red-500/10 text-red-400",
   super_admin: "bg-red-500/10 text-red-400",
   manager: "bg-violet-500/10 text-violet-400",
+  gestionnaire: "bg-indigo-500/10 text-indigo-400",
   staff: "bg-sky-500/10 text-sky-400",
   stagiaire: "bg-amber-500/10 text-amber-400",
   comptable: "bg-teal-500/10 text-teal-400",

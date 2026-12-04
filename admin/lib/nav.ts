@@ -94,7 +94,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Stock & achats",
     items: [
       { label: "Stocks", href: "/dashboard/stocks", icon: Boxes, ready: true, permission: "manage-products" },
-      { label: "Alertes de stock", href: "/dashboard/alertes-stock", icon: TriangleAlert, ready: true, permission: "view-stats" },
+      { label: "Alertes de stock", href: "/dashboard/alertes-stock", icon: TriangleAlert, ready: true, permission: "view-dashboard" },
       { label: "Emplacements", href: "/dashboard/entrepots", icon: Building2, ready: true, permission: "manage-warehouses" },
       { label: "Fournisseurs", href: "/dashboard/fournisseurs", icon: Truck, ready: true, permission: "manage-suppliers" },
       { label: "Commandes d'achat", href: "/dashboard/commandes-achat", icon: ClipboardList, ready: true, permission: "manage-accounting" },

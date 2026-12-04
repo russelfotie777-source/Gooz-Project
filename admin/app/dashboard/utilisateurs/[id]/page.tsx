@@ -7,7 +7,7 @@ import { ChevronRight, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatDate as formatDateTime } from "@/lib/format";
 
-type StaffRole = "customer" | "admin" | "super_admin" | "manager" | "staff" | "stagiaire" | "comptable" | "delivery";
+type StaffRole = "customer" | "admin" | "super_admin" | "manager" | "gestionnaire" | "staff" | "stagiaire" | "comptable" | "delivery";
 
 type StaffUser = {
   id: number;
@@ -22,6 +22,7 @@ type StaffUser = {
 const ROLES: { value: StaffRole; label: string }[] = [
   { value: "stagiaire", label: "Stagiaire" },
   { value: "staff", label: "Staff" },
+  { value: "gestionnaire", label: "Gestionnaire" },
   { value: "manager", label: "Manager" },
   { value: "comptable", label: "Comptable" },
   { value: "delivery", label: "Driver" },

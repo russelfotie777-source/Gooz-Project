@@ -11,7 +11,7 @@ type RolePermissionsResponse = {
 };
 
 const ROLE_LABELS: Record<string, string> = {
-  manager: "Manager",
+  gestionnaire: "Gestionnaire",
   staff: "Staff",
   stagiaire: "Stagiaire",
   comptable: "Comptable",
@@ -25,6 +25,7 @@ const PERMISSION_LABELS: Record<string, string> = {
   "manage-users": "Gérer les utilisateurs",
   "manage-coupons": "Gérer les coupons",
   "view-stats": "Voir les statistiques",
+  "view-dashboard": "Voir le tableau de bord (commandes, alertes de stock)",
   "manage-warehouses": "Gérer les entrepôts",
   "manage-suppliers": "Gérer les fournisseurs",
   "manage-stock-adjustments": "Gérer les ajustements de stock",
@@ -42,7 +43,7 @@ const PERMISSION_LABELS: Record<string, string> = {
 
 export default function RolesPermissionsPage() {
   const [data, setData] = useState<RolePermissionsResponse | null>(null);
-  const [role, setRole] = useState<string>("manager");
+  const [role, setRole] = useState<string>("gestionnaire");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -103,7 +104,7 @@ export default function RolesPermissionsPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold">Roles & Permissions</h1>
         <p className="mt-1 text-sm text-white/40">
-          Accès accordé à chaque rôle. Admin et Super admin ont toujours accès à tout.
+          Accès accordé à chaque rôle. Admin, Super admin et Manager ont toujours accès à tout.
         </p>
       </div>
 

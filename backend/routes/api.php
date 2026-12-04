@@ -256,9 +256,15 @@ Route::prefix('v1')->group(function () {
         Route::delete('/admin/coupons/{coupon}', [AdminCouponController::class, 'destroy']);
     });
 
-    Route::middleware(['auth:sanctum', 'can:view-stats'])->group(function () {
+    // Dashboard (orders in progress, totals, low-stock alerts): view-dashboard,
+    // which view-stats also grants. Revenue is only in the overview for
+    // view-stats holders (see StatsController::overview()).
+    Route::middleware(['auth:sanctum', 'can:view-dashboard'])->group(function () {
         Route::get('/admin/stats/overview', [AdminStatsController::class, 'overview']);
         Route::get('/admin/stats/low-stock', [AdminStatsController::class, 'lowStock']);
+    });
+
+    Route::middleware(['auth:sanctum', 'can:view-stats'])->group(function () {
         Route::get('/admin/stats/revenue', [AdminStatsController::class, 'revenue']);
         Route::get('/admin/stats/top-products', [AdminStatsController::class, 'topProducts']);
         Route::get('/admin/reports/daily-summary', [AdminReportController::class, 'dailySummary']);

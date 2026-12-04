@@ -26,6 +26,16 @@ type Overview = {
 
 type Me = { name: string; role: string };
 
+const ROLE_TITLES: Record<string, string> = {
+  admin: "Administrateur Principal",
+  super_admin: "Super administrateur",
+  manager: "Manager",
+  gestionnaire: "Gestionnaire",
+  staff: "Staff",
+  stagiaire: "Stagiaire",
+  comptable: "Comptable",
+};
+
 const STATUS_LABELS: Record<string, string> = {
   en_attente: "En attente",
   confirmée: "Confirmée",
@@ -126,8 +136,8 @@ export default function DashboardPage() {
             {me ? initials(me.name) : "AP"}
           </div>
           <div>
-            <p className="font-semibold text-white">Bonjour</p>
-            <p className="text-sm text-white/40">Administrateur Principal</p>
+            <p className="font-semibold text-white">Bonjour{me ? ` ${me.name.split(" ")[0]}` : ""}</p>
+            <p className="text-sm text-white/40">{me ? (ROLE_TITLES[me.role] ?? me.role) : "…"}</p>
           </div>
         </div>
         <button

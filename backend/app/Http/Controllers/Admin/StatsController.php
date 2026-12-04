@@ -26,6 +26,7 @@ class StatsController extends Controller
     {
         $paidOrders = Order::query()->where('status', '!=', self::CANCELLED_STATUS);
 
+        $canSeeRevenue = (bool) $request->user()?->hasPermission('view-stats');
         $totalRevenue = (clone $paidOrders)->sum('total_amount');
         $totalOrders = (clone $paidOrders)->count();
 
@@ -37,9 +38,11 @@ class StatsController extends Controller
         $lowStock = $this->lowStockVariants();
 
         return response()->json([
-            'total_revenue' => round((float) $totalRevenue, 2),
+            // Money figures only for full statistics access — a dashboard-only
+            // role (gestionnaire) sees order counts and stock, not revenue.
+            'total_revenue' => $canSeeRevenue ? round((float) $totalRevenue, 2) : null,
             'total_orders' => $totalOrders,
-            'average_order_value' => $totalOrders > 0 ? round($totalRevenue / $totalOrders, 2) : 0,
+            'average_order_value' => $canSeeRevenue ? ($totalOrders > 0 ? round($totalRevenue / $totalOrders, 2) : 0) : null,
             'orders_by_status' => $ordersByStatus,
             'pending_orders' => (clone $paidOrders)->where('status', self::PENDING_STATUS)->count(),
             'orders_today' => Order::query()->whereDate('created_at', now()->toDateString())->count(),

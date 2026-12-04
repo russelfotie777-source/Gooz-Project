@@ -20,6 +20,10 @@ class RolePermission extends Model
         'manage-users',
         'manage-coupons',
         'view-stats',
+        // Operational dashboard only: orders in progress, order totals,
+        // low-stock alerts — no revenue and no reports (those stay behind
+        // view-stats, which also implies this one, see User::hasPermission()).
+        'view-dashboard',
         'manage-warehouses',
         'manage-suppliers',
         'manage-stock-adjustments',
@@ -37,11 +41,30 @@ class RolePermission extends Model
 
     /**
      * Roles whose access can be restricted through the role-permissions
-     * screen. admin/super_admin always have full access (see
+     * screen. admin/super_admin/manager always have full access (see
      * User::hasPermission()) so they're deliberately not configurable here
      * — that would risk an admin locking themselves out.
      */
-    public const CONFIGURABLE_ROLES = ['manager', 'staff', 'stagiaire', 'comptable'];
+    public const CONFIGURABLE_ROLES = ['gestionnaire', 'staff', 'stagiaire', 'comptable'];
+
+    /**
+     * Default permissions of the gestionnaire (store operations manager):
+     * more than staff, less than manager — runs the catalogue, orders,
+     * deliveries and stock day to day and sees the operational dashboard,
+     * but no finances (revenue, reports, accounting), users, coupons or
+     * site settings. Suppliers included. Still editable from the Roles & Permissions screen.
+     */
+    public const GESTIONNAIRE_DEFAULTS = [
+        'view-dashboard',
+        'manage-products',
+        'manage-orders',
+        'manage-deliveries',
+        'moderate-reviews',
+        'manage-warehouses',
+        'manage-suppliers',
+        'manage-stock-adjustments',
+        'view-inventory-ledger',
+    ];
 
     protected $fillable = [
         'role',
