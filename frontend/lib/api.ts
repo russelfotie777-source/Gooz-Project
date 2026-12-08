@@ -18,6 +18,8 @@ import type {
   Neighborhood,
   Order,
   OrderItemLine,
+  PaymentOptions,
+  PendingPaymentInfo,
   Product,
   ProductImage,
   ProductVariant,
@@ -105,6 +107,23 @@ export class ApiValidationError extends Error {
     this.name = "ApiValidationError";
     this.errors = errors;
     this.status = status;
+  }
+}
+
+/**
+ * HTTP 409 "pending_payment_in_progress": a payment request the shopper can
+ * still validate (a prompt on their phone, a payment page they started)
+ * stands in the way. Never a plain error to toast — the shopper is asked
+ * whether to keep it or abandon it (PendingPaymentDialog), then the request
+ * is sent again with replace_pending.
+ */
+export class PendingPaymentConflictError extends ApiValidationError {
+  pending: PendingPaymentInfo;
+
+  constructor(message: string, pending: PendingPaymentInfo) {
+    super(message, {}, 409);
+    this.name = "PendingPaymentConflictError";
+    this.pending = pending;
   }
 }
 
@@ -554,6 +573,9 @@ async function authedFetch<T>(path: string, token: string, init: RequestInit = {
     // one function.
     if (res.status === 401) notifySessionExpired();
     const body = await res.json().catch(() => null);
+    if (res.status === 409 && body?.code === "pending_payment_in_progress" && body.pending_payment) {
+      throw new PendingPaymentConflictError(body.message ?? "", body.pending_payment as PendingPaymentInfo);
+    }
     throw new ApiValidationError(body?.message ?? `API ${path} -> ${res.status}`, body?.errors ?? {}, res.status);
   }
 
@@ -713,17 +735,34 @@ export type CheckoutPayload =
       shipping_latitude: number;
       shipping_longitude: number;
       payment_method: ApiPaymentMethod;
+      payment_phone?: string;
       delivery_note?: string;
       coupon_code?: string;
+      /** The shopper chose to abandon an earlier payment request still active (PendingPaymentDialog). */
+      replace_pending?: boolean;
+      /** The shopper's language: the card payment page sends them back to it. */
+      locale?: "fr" | "en";
     }
   | {
       delivery_method: "retrait";
       warehouse_id: number;
       shipping_phone: string;
       payment_method: ApiPaymentMethod;
+      payment_phone?: string;
       delivery_note?: string;
       coupon_code?: string;
+      replace_pending?: boolean;
+      locale?: "fr" | "en";
     };
+
+// Which online payment methods the checkout can offer right now — depends
+// on the aggregator active in the admin (card only with Campay) — and how
+// mobile money is completed. Fetched by the checkout only, never cached: an
+// admin switching aggregators must take effect for the very next shopper.
+export async function getPaymentOptions(): Promise<PaymentOptions> {
+  const { data } = await apiFetch<ApiResource<PaymentOptions>>("/payment-options");
+  return data;
+}
 
 export async function placeOrder(token: string, payload: CheckoutPayload): Promise<Order> {
   const { data } = await authedFetch<ApiResource<Order>>("/checkout", token, {
@@ -752,23 +791,35 @@ export async function getOrderByReference(token: string, reference: string): Pro
   return normalizeOrder(data);
 }
 
-// Re-checks a mobile-money order's payment status with Enkap (or retries
-// creating the Enkap order if that step failed during checkout). Called
-// from the payment-return page the customer lands back on after Enkap.
+// Re-checks an online order's payment status with its aggregator (or
+// retries starting the payment if that step failed during checkout). Called
+// from the payment-return page, the "confirm on your phone" screen's polling
+// and every "pay now/retry" button.
 // force=true means "the shopper explicitly clicked pay now/retry" rather
-// than an automatic status re-check (PaymentReturnPage's polling): it tells
-// the backend to always mint a fresh Enkap checkout session instead of
-// trusting the stored one, which can go stale on Enkap's hosted payment UI
-// well before the transaction itself is marked "échoué" there.
+// than an automatic status re-check: the backend always starts a fresh
+// payment (a new hosted-page session, or a new prompt sent to the phone)
+// instead of trusting the stored one. paymentPhone sends that new mobile
+// money prompt to a different number — while the previous prompt can still
+// be validated, only once the shopper confirmed (replacePending, after a
+// PendingPaymentConflictError).
 export async function refreshOrderPayment(
   token: string,
   orderReference: string,
-  force = false
+  force = false,
+  paymentPhone?: string,
+  replacePending = false
 ): Promise<Order> {
   const { data } = await authedFetch<ApiResource<Order>>(
-    `/orders/${orderReference}/payment/refresh`,
+    `/orders/${encodeURIComponent(orderReference)}/payment/refresh`,
     token,
-    { method: "POST", body: JSON.stringify({ force }) }
+    {
+      method: "POST",
+      body: JSON.stringify({
+        force,
+        ...(paymentPhone ? { payment_phone: paymentPhone } : {}),
+        ...(replacePending ? { replace_pending: true } : {}),
+      }),
+    }
   );
   return normalizeOrder(data);
 }

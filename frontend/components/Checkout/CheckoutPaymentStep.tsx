@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PendingPaymentConflictError } from "@/lib/api";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
+import CardIcon from "./CardIcon";
 import CheckoutMobileShell from "./CheckoutMobileShell";
 import CheckoutRedirectingContent from "./CheckoutRedirectingContent";
 import { useCheckout } from "./CheckoutContext";
+import PendingPaymentDialog from "./PendingPaymentDialog";
+import type { PendingPaymentInfo } from "@/lib/types";
 import styles from "./CheckoutPaymentStep.module.css";
 
 export default function CheckoutPaymentStep() {
@@ -19,6 +23,11 @@ export default function CheckoutPaymentStep() {
     deliveryFee,
     paymentMethod,
     setPaymentMethod,
+    paymentOptions,
+    paymentPhone,
+    setPaymentPhone,
+    isPaymentReady,
+    paymentPhoneInvalid,
     coupon,
     setCoupon,
     couponStatus,
@@ -31,6 +40,9 @@ export default function CheckoutPaymentStep() {
     placeOrder,
   } = useCheckout();
   const [placing, setPlacing] = useState(false);
+  // An earlier payment request of this cart the shopper can still validate:
+  // they choose between keeping it and abandoning it for this new order.
+  const [pendingConflict, setPendingConflict] = useState<PendingPaymentInfo | null>(null);
 
   const livraison = deliveryMethod === "domicile" ? deliveryFee : 0;
 
@@ -48,29 +60,38 @@ export default function CheckoutPaymentStep() {
     }
   }, [isAddressComplete, deliveryMethod, router]);
 
-  // Runs on every mount, not just right after a successful placeOrder() call
-  // in this same component instance: orderNumber is restored from
-  // sessionStorage even after a full reload (e.g. the browser's back button
-  // after being sent to Enkap), so this also closes off the "back + click
-  // Commander again" double-order risk — once orderNumber exists, the
-  // payment form itself never renders again (see the early returns below).
+  // Runs on every mount: once an order was placed in this checkout (in
+  // memory, kept across the mobile step routes), the payment form never
+  // renders again (see the early returns below). After a full reload — e.g.
+  // back from Enkap — "Commander" again is safe too: the backend hands back
+  // the same order while its payment is in progress, and only replaces it
+  // once the aggregator confirms it was never paid (CheckoutController).
   useEffect(() => {
     if (orderNumber && !checkoutUrl) {
-      // The reference lives in the URL itself, not just in sessionStorage —
-      // a refresh, a bookmarked/shared link, or sessionStorage being cleared
-      // all still land on the right confirmation instead of bouncing back
-      // to step 1.
+      // The reference lives in the URL itself — a refresh or a shared link
+      // still lands on the right confirmation instead of bouncing back to
+      // step 1.
       router.replace(`/checkout/confirmation/${encodeURIComponent(orderNumber)}`);
     }
   }, [orderNumber, checkoutUrl, router]);
 
-  async function handleOrder() {
+  async function handleOrder(replacePending = false) {
     setPlacing(true);
     try {
-      await placeOrder();
-    } catch {
+      await placeOrder({ replacePending });
+      setPendingConflict(null);
+    } catch (err) {
+      if (err instanceof PendingPaymentConflictError) setPendingConflict(err.pending);
+      else setPendingConflict(null);
       setPlacing(false);
     }
+  }
+
+  // Keep it: back to that order's own screen (waiting for the prompt, or
+  // continuing on the payment page).
+  function keepPendingPayment() {
+    if (!pendingConflict) return;
+    router.push(`/checkout/confirmation/${encodeURIComponent(pendingConflict.order_reference)}`);
   }
 
   if (orderNumber && checkoutUrl) {
@@ -83,9 +104,16 @@ export default function CheckoutPaymentStep() {
     <CheckoutMobileShell
       step={3}
       continueLabel={placing ? dict.checkout.sendingButton : dict.checkout.orderButton}
-      continueDisabled={!paymentMethod || placing || Boolean(orderNumber)}
-      onContinue={handleOrder}
+      continueDisabled={!isPaymentReady || placing || Boolean(orderNumber)}
+      onContinue={() => handleOrder()}
     >
+      <PendingPaymentDialog
+        pending={pendingConflict}
+        busy={placing}
+        onKeep={keepPendingPayment}
+        onAbandon={() => handleOrder(true)}
+      />
+
       <div className={styles.summaryCard}>
         <div className={styles.summaryRow}>
           <span>{dict.checkout.subtotal}</span>
@@ -143,6 +171,43 @@ export default function CheckoutPaymentStep() {
             <img src="/icon/checkout/payment-mtn.png" alt="MTN Mobile Money" className={styles.onlineIcon} />
           </span>
         </button>
+
+        {/* Mobile money prompt pushed straight to the phone (Campay): the
+            number it goes to is asked here, the shopper never leaves the site. */}
+        {paymentMethod === "online" && paymentOptions.mobile_money_flow === "push" && (
+          <label className={styles.momoField}>
+            <span className={styles.momoLabel}>{dict.checkout.momoNumberLabel}</span>
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={paymentPhone}
+              onChange={(e) => setPaymentPhone(e.target.value)}
+              placeholder="677 47 22 14"
+              className={styles.momoInput}
+              aria-invalid={paymentPhoneInvalid && paymentPhone.trim() !== ""}
+            />
+            <span className={styles.momoHint}>
+              {paymentPhoneInvalid && paymentPhone.trim() !== "" ? dict.checkout.invalidMomoNumber : dict.checkout.momoNumberHint}
+            </span>
+          </label>
+        )}
+
+        {paymentOptions.online_methods.includes("carte") && (
+          <button
+            type="button"
+            className={`${styles.paymentCard} ${paymentMethod === "card" ? styles.paymentCardActive : ""}`}
+            onClick={() => setPaymentMethod("card")}
+          >
+            <img
+              src={paymentMethod === "card" ? "/icon/checkout/radio-checked.svg" : "/icon/checkout/radio-unchecked.svg"}
+              alt=""
+              className={styles.radioIcon}
+            />
+            <span className={styles.paymentLabel}>{dict.checkout.cardPayment}</span>
+            <CardIcon className={styles.cardIcon} />
+          </button>
+        )}
       </div>
 
       <div>

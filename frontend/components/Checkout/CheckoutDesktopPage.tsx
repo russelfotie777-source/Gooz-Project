@@ -3,13 +3,18 @@
 import { useState } from "react";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
+import { PendingPaymentConflictError } from "@/lib/api";
 import { isValidEmail, isValidPhone } from "@/lib/checkoutValidation";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
+import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
 import { useCheckout } from "./CheckoutContext";
 import CheckoutConfirmationVerified from "./CheckoutConfirmationVerified";
+import CardIcon from "./CardIcon";
 import CheckoutRedirectingContent from "./CheckoutRedirectingContent";
+import PendingPaymentDialog from "./PendingPaymentDialog";
+import type { PendingPaymentInfo } from "@/lib/types";
 import styles from "./CheckoutDesktopPage.module.css";
 
 type Step = 1 | 2 | 3;
@@ -19,8 +24,14 @@ type Step = 1 | 2 | 3;
 // unlike the mobile flow's 4 separate routes. Reuses the same
 // CheckoutContext as mobile (form/delivery/payment/totals + the real
 // delivery-fee API call) so both platforms share one source of truth.
-export default function CheckoutDesktopPage() {
+interface CheckoutDesktopPageProps {
+  /** From /checkout?commande=…: the order whose confirmation to show. */
+  confirmedReference: string | null;
+}
+
+export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesktopPageProps) {
   const dict = useDictionary();
+  const router = useLocaleRouter();
   const {
     cartStatus,
     retryLoad,
@@ -39,6 +50,11 @@ export default function CheckoutDesktopPage() {
     deliveryStatus,
     paymentMethod,
     setPaymentMethod,
+    paymentOptions,
+    paymentPhone,
+    setPaymentPhone,
+    isPaymentReady,
+    paymentPhoneInvalid,
     coupon,
     setCoupon,
     couponStatus,
@@ -56,6 +72,9 @@ export default function CheckoutDesktopPage() {
   const [whatsappSecondary, setWhatsappSecondary] = useState("");
   const [couponOpen, setCouponOpen] = useState(true);
   const [placing, setPlacing] = useState(false);
+  // An earlier payment request of this cart the shopper can still validate:
+  // they choose between keeping it and abandoning it for this new order.
+  const [pendingConflict, setPendingConflict] = useState<PendingPaymentInfo | null>(null);
 
   const neighborhoods = form.cityId ? allNeighborhoods.filter((n) => n.city_id === Number(form.cityId)) : [];
   const cityName = cities.find((c) => String(c.id) === form.cityId)?.name ?? "";
@@ -65,16 +84,32 @@ export default function CheckoutDesktopPage() {
 
   const step1Done = maxStepReached >= 2;
   const step2Done = maxStepReached >= 3;
-  const canPlaceOrder = step1Done && step2Done && Boolean(paymentMethod) && !placing;
+  const canPlaceOrder = step1Done && step2Done && isPaymentReady && !placing;
 
-  async function handlePlaceOrder() {
-    if (!canPlaceOrder) return;
+  async function handlePlaceOrder(replacePending = false) {
+    if (!replacePending && !canPlaceOrder) return;
     setPlacing(true);
     try {
-      await placeOrder();
-    } catch {
+      const order = await placeOrder({ replacePending });
+      setPendingConflict(null);
+      // No payment page to go to (cash, Campay prompt on the phone): the
+      // confirmation gets its own URL, so a refresh keeps showing it.
+      if (!order.payment.checkout_url) {
+        router.replace(`/checkout?commande=${encodeURIComponent(order.order_reference)}`);
+      }
+    } catch (err) {
+      setPendingConflict(err instanceof PendingPaymentConflictError ? err.pending : null);
       setPlacing(false);
     }
+  }
+
+  // Keep it: back to that order's own confirmation (waiting for the prompt,
+  // or continuing on the payment page).
+  function keepPendingPayment() {
+    if (!pendingConflict) return;
+    const reference = pendingConflict.order_reference;
+    setPendingConflict(null);
+    router.replace(`/checkout?commande=${encodeURIComponent(reference)}`);
   }
 
   function handleSaveAddress() {
@@ -106,17 +141,20 @@ export default function CheckoutDesktopPage() {
     );
   }
 
-  if (orderNumber && !checkoutUrl) {
-    // Same reasoning as the mobile /checkout/confirmation/[reference] route:
-    // orderNumber here comes from sessionStorage (see CheckoutContext), not
-    // a URL a stranger could edit, but re-verifying it against the backend
-    // before showing "your order is confirmed" keeps both platforms honest
-    // about the same thing rather than trusting local state on one of them.
+  // The order just placed here, or the one named in the URL (?commande=,
+  // after a refresh). Never an order remembered from an earlier visit: the
+  // checkout used to restore one from sessionStorage and show its
+  // confirmation to a shopper who had come back to buy again.
+  // CheckoutConfirmationVerified re-checks it against the backend either way
+  // (the URL is editable by anyone) before saying anything about it.
+  const confirmationReference = (orderNumber && !checkoutUrl ? orderNumber : null) ?? confirmedReference;
+
+  if (confirmationReference) {
     return (
       <div className={styles.page}>
         <Header cartCount={items.length} />
         <main className={styles.successMain}>
-          <CheckoutConfirmationVerified reference={orderNumber} />
+          <CheckoutConfirmationVerified reference={confirmationReference} />
         </main>
         <Footer />
       </div>
@@ -557,7 +595,40 @@ export default function CheckoutDesktopPage() {
                       </span>
                       <p className={styles.paymentCardLabel}>{dict.checkout.onlinePayment}</p>
                     </button>
+
+                    {paymentOptions.online_methods.includes("carte") && (
+                      <button
+                        type="button"
+                        className={`${styles.paymentCard} ${paymentMethod === "card" ? styles.paymentCardActive : ""}`}
+                        onClick={() => setPaymentMethod("card")}
+                      >
+                        <CardIcon className={styles.paymentCardSvg} />
+                        <p className={styles.paymentCardLabel}>{dict.checkout.cardPayment}</p>
+                      </button>
+                    )}
                   </div>
+
+                  {/* Mobile money prompt pushed straight to the phone (Campay). */}
+                  {paymentMethod === "online" && paymentOptions.mobile_money_flow === "push" && (
+                    <label className={styles.momoField}>
+                      <span className={styles.momoLabel}>{dict.checkout.momoNumberLabel}</span>
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={paymentPhone}
+                        onChange={(e) => setPaymentPhone(e.target.value)}
+                        placeholder="677 47 22 14"
+                        className={styles.momoInput}
+                        aria-invalid={paymentPhoneInvalid && paymentPhone.trim() !== ""}
+                      />
+                      <span className={styles.momoHint}>
+                        {paymentPhoneInvalid && paymentPhone.trim() !== ""
+                          ? dict.checkout.invalidMomoNumber
+                          : dict.checkout.momoNumberHint}
+                      </span>
+                    </label>
+                  )}
 
                   <p className={styles.securePayment}>
                     <img src="/icon/checkout/lock.svg" alt="" className={styles.secureLockIcon} />
@@ -633,7 +704,7 @@ export default function CheckoutDesktopPage() {
               type="button"
               className={styles.checkoutButton}
               disabled={!canPlaceOrder}
-              onClick={handlePlaceOrder}
+              onClick={() => handlePlaceOrder()}
             >
               {placing ? dict.checkout.sendingButton : dict.cart.placeOrder}
             </button>
@@ -643,12 +714,21 @@ export default function CheckoutDesktopPage() {
                   ? dict.checkout.completeAddressWarning
                   : !step2Done
                     ? dict.checkout.selectDeliveryWarning
-                    : dict.checkout.selectPaymentPrompt}
+                    : paymentPhoneInvalid
+                      ? dict.checkout.invalidMomoNumber
+                      : dict.checkout.selectPaymentPrompt}
               </p>
             )}
           </aside>
         </div>
       </main>
+
+      <PendingPaymentDialog
+        pending={pendingConflict}
+        busy={placing}
+        onKeep={keepPendingPayment}
+        onAbandon={() => handlePlaceOrder(true)}
+      />
 
       <Footer />
     </div>

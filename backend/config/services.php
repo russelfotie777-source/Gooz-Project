@@ -73,6 +73,56 @@ return [
     // route.ts. frontend_url reuses FRONTEND_URL (already set for
     // ResetPasswordNotification's reset link) rather than a second env var
     // for the same host.
+    'campay' => [
+        // Campay (campay.net) — second payment aggregator next to Enkap, the
+        // active one being chosen in the admin (see PaymentGatewayManager).
+        // Docs: https://documenter.getpostman.com/view/2391374/T1LV8PVA
+        // Mobile money goes through POST /collect/ (the confirmation prompt
+        // is pushed straight to the shopper's phone, no redirect); cards can
+        // only go through Campay's hosted payment page (/get_payment_link/).
+        'sandbox' => (bool) env('CAMPAY_SANDBOX', true),
+        'live_url' => env('CAMPAY_LIVE_URL', 'https://www.campay.net/api'),
+        'sandbox_url' => env('CAMPAY_SANDBOX_URL', 'https://demo.campay.net/api'),
+        // "APP KEYS" of the application registered on Campay: the API
+        // username/password (exchanged for a temporary token, cached), or a
+        // permanent access token — either is enough.
+        'username' => env('CAMPAY_USERNAME'),
+        'password' => env('CAMPAY_PASSWORD'),
+        'permanent_token' => env('CAMPAY_PERMANENT_TOKEN'),
+        // "Webhook key" of the application: Campay signs every callback with
+        // it (JWT, HS256) — see CampayWebhookController.
+        'webhook_key' => env('CAMPAY_WEBHOOK_KEY'),
+        // Where Campay's card payment page sends the shopper back; the order
+        // reference is appended. Defaults to the frontend's own return page.
+        'return_url' => env('CAMPAY_RETURN_URL'),
+    ],
+
+    'payments' => [
+        // For this many minutes after a transaction is started, it counts as
+        // still in progress: a retry won't start a second one beside it (the
+        // shopper could confirm both and be charged twice), and re-submitting
+        // the checkout hands back the same order. Past that, a transaction
+        // the aggregator still reports pending is treated as abandoned — it
+        // stays tracked, so money that still arrives for it is not lost.
+        'retry_lock_minutes' => (int) env('PAYMENT_RETRY_LOCK_MINUTES', 5),
+        // An online order not paid this many minutes after its last payment
+        // activity is cancelled once its aggregator confirms no money
+        // arrived, and its stock put back on sale (orders:expire-unpaid,
+        // every 5 minutes) — the shopper's items stay in their cart. Longer
+        // while the payment is still pending with its aggregator (a payment
+        // page left open, a card check, a wallet being topped up), shorter
+        // once it failed or never started. Never shorter than
+        // retry_lock_minutes; 0 = never.
+        'unpaid_order_ttl_minutes' => (int) env('PAYMENT_UNPAID_ORDER_TTL_MINUTES', 45),
+        'failed_order_ttl_minutes' => (int) env('PAYMENT_FAILED_ORDER_TTL_MINUTES', 20),
+        // The shopper is reminded this many minutes before their order
+        // expires, with a link to pay (0 = no reminder).
+        'expiry_reminder_minutes' => (int) env('PAYMENT_EXPIRY_REMINDER_MINUTES', 10),
+        // How far back payments:reconcile (every 5 minutes) re-checks
+        // pending payments with their aggregator — webhooks can be lost.
+        'reconcile_window_hours' => (int) env('PAYMENT_RECONCILE_WINDOW_HOURS', 48),
+    ],
+
     'revalidate' => [
         'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
         'secret' => env('REVALIDATE_SECRET'),

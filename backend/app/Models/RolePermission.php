@@ -37,6 +37,7 @@ class RolePermission extends Model
         'manage-announcements',
         'manage-app-promo',
         'manage-homepage-ads',
+        'manage-payment-settings',
     ];
 
     /**

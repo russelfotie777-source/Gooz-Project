@@ -9,18 +9,29 @@ import {
   getCities,
   getDeliveryEstimate,
   getNeighborhoods,
+  getPaymentOptions,
   getWarehouses,
   isUnauthorized,
+  PendingPaymentConflictError,
   placeOrder as apiPlaceOrder,
   validateCoupon as apiValidateCoupon,
 } from "@/lib/api";
 import { getSession } from "@/lib/auth";
-import { normalizePhone, isValidEmail, isValidPhone } from "@/lib/checkoutValidation";
+import { normalizePhone, isValidEmail, isValidMomoPhone, isValidPhone } from "@/lib/checkoutValidation";
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { persistCouponCode, readPersistedCouponCode } from "@/lib/coupon";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
 import { showToast } from "@/lib/toast";
-import type { Address, ApiPaymentMethod, CartItemLine, City, Neighborhood, Warehouse } from "@/lib/types";
+import type {
+  Address,
+  ApiPaymentMethod,
+  CartItemLine,
+  City,
+  Neighborhood,
+  Order,
+  PaymentOptions,
+  Warehouse,
+} from "@/lib/types";
 
 // Loose match on purpose: Address.ville/quartier are free text (the
 // Adresses page has its own form, unconnected to the City/Neighborhood
@@ -47,7 +58,18 @@ export interface CheckoutFormData {
 }
 
 export type DeliveryMethod = "domicile" | "agence";
-export type PaymentMethod = "cash" | "online";
+/** "online" = mobile money, "card" = bank card (only with an aggregator that takes cards). */
+export type PaymentMethod = "cash" | "online" | "card";
+
+// What the checkout offers until GET /payment-options answers (or if it
+// fails): exactly the behavior from before several aggregators existed.
+const DEFAULT_PAYMENT_OPTIONS: PaymentOptions = { online_methods: ["mobile_money"], mobile_money_flow: "redirect" };
+
+const API_PAYMENT_METHOD: Record<PaymentMethod, ApiPaymentMethod> = {
+  cash: "espèces",
+  online: "mobile_money",
+  card: "carte",
+};
 export type CartStatus = "loading" | "loggedOut" | "empty" | "ready" | "error";
 
 const EMPTY_FORM: CheckoutFormData = {
@@ -89,6 +111,16 @@ interface CheckoutContextValue {
   deliveryStatus: "idle" | "loading" | "error";
   paymentMethod: PaymentMethod | null;
   setPaymentMethod: (method: PaymentMethod) => void;
+  /** Online methods available right now (depends on the aggregator active in the admin). */
+  paymentOptions: PaymentOptions;
+  /** Mobile money number the payment request is sent to, when it's pushed
+   *  straight to the phone (paymentOptions.mobile_money_flow === "push"). */
+  paymentPhone: string;
+  setPaymentPhone: (value: string) => void;
+  /** A payment method is chosen and, if it needs one, a valid mobile money number. */
+  isPaymentReady: boolean;
+  /** The mobile money number is needed and what's typed isn't a Cameroonian MTN/Orange one. */
+  paymentPhoneInvalid: boolean;
   coupon: string;
   setCoupon: (value: string) => void;
   couponStatus: "idle" | "checking" | "applied" | "invalid";
@@ -97,35 +129,33 @@ interface CheckoutContextValue {
   applyCoupon: () => Promise<void>;
   total: number;
   orderNumber: string | null;
-  /** Enkap's hosted payment page — set only for "online" orders once created. */
+  /** The aggregator's hosted payment page (Maviance, Campay card) — set once an online order is created, when its payment goes through a redirect. */
   checkoutUrl: string | null;
-  placeOrder: () => Promise<void>;
+  /** Throws PendingPaymentConflictError (no toast) when an earlier payment
+   *  request of this cart can still be validated: the page asks the shopper,
+   *  then calls again with replacePending if they chose to abandon it. */
+  placeOrder: (options?: { replacePending?: boolean }) => Promise<Order>;
+  /** Forgets the order just placed (e.g. it was cancelled) and goes back to an editable checkout. */
+  clearOrder: () => void;
 }
 
 const CheckoutContext = createContext<CheckoutContextValue | null>(null);
 
-// The confirmation screen (mobile route + desktop inline view) reads
-// orderNumber straight from this context. Without this, a refresh on the
-// confirmation screen — a completely ordinary thing to do right after
-// paying — wipes the in-memory state and bounces the customer back to the
-// address step, even though the order is already sitting in the database.
-const LAST_ORDER_STORAGE_KEY = "shopitech-last-order";
+// The order just placed lives in memory only (orderNumber below). Surviving
+// a refresh of its confirmation is the URL's job — /checkout?commande=… on
+// desktop, /checkout/confirmation/… on mobile — never a hidden store: the
+// reference used to be kept in sessionStorage and restored on every visit,
+// so coming back to /checkout to buy again (or to pay a cart whose payment
+// never went through) showed an earlier order's confirmation instead of the
+// checkout. A double submission is refused by the backend itself (it hands
+// back the same order while its payment is in progress).
+const LEGACY_LAST_ORDER_STORAGE_KEY = "shopitech-last-order";
 
-function readPersistedOrderNumber(): string | null {
-  if (typeof window === "undefined") return null;
+function forgetLegacyLastOrder(): void {
   try {
-    return window.sessionStorage.getItem(LAST_ORDER_STORAGE_KEY);
+    window.sessionStorage.removeItem(LEGACY_LAST_ORDER_STORAGE_KEY);
   } catch {
-    return null;
-  }
-}
-
-function persistOrderNumber(reference: string): void {
-  try {
-    window.sessionStorage.setItem(LAST_ORDER_STORAGE_KEY, reference);
-  } catch {
-    // Best-effort only — losing this doesn't break anything beyond
-    // reintroducing the refresh bug this exists to fix.
+    // Storage unavailable: nothing to forget either.
   }
 }
 
@@ -138,6 +168,10 @@ function persistOrderNumber(reference: string): void {
 // no map-pin/geolocation picker in this UI.
 export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const dict = useDictionary();
+  // Sent with the order: the card payment page sends the shopper back to
+  // the return page in their own language, and the aggregator's own page
+  // uses it too.
+  const lang = useLang();
   const [cartStatus, setCartStatus] = useState<CartStatus>("loading");
   const [items, setItems] = useState<CartItemLine[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -148,7 +182,14 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const [deliveryMethod, setDeliveryMethodState] = useState<DeliveryMethod | null>(null);
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [deliveryStatus, setDeliveryStatus] = useState<"idle" | "loading" | "error">("idle");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+  const [paymentChoice, setPaymentMethod] = useState<PaymentMethod | null>(null);
+  const [paymentOptions, setPaymentOptions] = useState<PaymentOptions>(DEFAULT_PAYMENT_OPTIONS);
+  // Card chosen, but the active aggregator doesn't take cards (options
+  // loaded late, or switched by the admin meanwhile): treated as no choice.
+  const paymentMethod: PaymentMethod | null =
+    paymentChoice === "card" && !paymentOptions.online_methods.includes("carte") ? null : paymentChoice;
+  // null = not edited by the shopper yet: follows the delivery phone.
+  const [paymentPhoneInput, setPaymentPhoneInput] = useState<string | null>(null);
   // Prefilled from whatever the customer already applied on the cart page
   // (see lib/coupon.ts) — without this, a coupon validated in the cart
   // would silently vanish by the time checkout loads.
@@ -216,9 +257,16 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(loadCart, []);
 
+  // Separate from loadCart on purpose: a failure here must never block the
+  // checkout — it just keeps the default (mobile money via redirect).
   useEffect(() => {
-    const persistedOrder = readPersistedOrderNumber();
-    if (persistedOrder) setOrderNumber(persistedOrder);
+    getPaymentOptions()
+      .then(setPaymentOptions)
+      .catch(() => setPaymentOptions(DEFAULT_PAYMENT_OPTIONS));
+  }, []);
+
+  useEffect(() => {
+    forgetLegacyLastOrder();
     const persistedCoupon = readPersistedCouponCode();
     if (persistedCoupon) setCouponState(persistedCoupon);
   }, []);
@@ -311,9 +359,12 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function placeOrder(): Promise<void> {
+  async function placeOrder(options: { replacePending?: boolean } = {}): Promise<Order> {
     const session = getSession();
-    if (!session) return;
+    if (!session) {
+      showToast(dict.checkout.genericOrderError, "error");
+      throw new Error("placeOrder called without a session");
+    }
 
     // A missing delivery/payment method here means a step was skipped (see
     // the redirect guards in CheckoutDeliveryStep/CheckoutPaymentStep) —
@@ -324,7 +375,13 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       throw new Error("placeOrder called with an incomplete checkout state");
     }
 
-    const apiPaymentMethod: ApiPaymentMethod = paymentMethod === "cash" ? "espèces" : "mobile_money";
+    const apiPaymentMethod: ApiPaymentMethod = API_PAYMENT_METHOD[paymentMethod];
+    // Only when the prompt is pushed straight to the phone (Campay) — with a
+    // redirect, the number is entered on the aggregator's own page.
+    const paymentPhonePayload =
+      paymentMethod === "online" && paymentOptions.mobile_money_flow === "push"
+        ? { payment_phone: normalizePhone(paymentPhone) }
+        : {};
 
     try {
       let payload: CheckoutPayload;
@@ -344,8 +401,11 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
           shipping_latitude: neighborhood.latitude,
           shipping_longitude: neighborhood.longitude,
           payment_method: apiPaymentMethod,
+          ...paymentPhonePayload,
           ...(deliveryNote ? { delivery_note: deliveryNote } : {}),
           ...(coupon.trim() ? { coupon_code: coupon.trim() } : {}),
+          ...(options.replacePending ? { replace_pending: true } : {}),
+          locale: lang,
         };
       } else {
         if (!warehouse) throw new Error(dict.checkout.noPickupPoint);
@@ -355,20 +415,31 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
           warehouse_id: warehouse.id,
           shipping_phone: normalizedPhone,
           payment_method: apiPaymentMethod,
+          ...paymentPhonePayload,
           ...(deliveryNote ? { delivery_note: deliveryNote } : {}),
           ...(coupon.trim() ? { coupon_code: coupon.trim() } : {}),
+          ...(options.replacePending ? { replace_pending: true } : {}),
+          locale: lang,
         };
       }
 
       const order = await apiPlaceOrder(session.token, payload);
       setOrderNumber(order.order_reference);
-      persistOrderNumber(order.order_reference);
       setCheckoutUrl(order.payment.checkout_url);
-      // The backend deactivates the cart on a successful checkout (API.md
-      // §6) — a fresh empty one is created lazily on the next add — so the
-      // header badge should reset to 0 rather than wait for its own refetch.
-      notifyCartUpdated(0);
+      // A cash order deactivates the cart right away (API.md §6) — a fresh
+      // empty one is created lazily on the next add — so the header badge
+      // resets to 0 rather than wait for its own refetch. An online order
+      // does NOT: the backend keeps the items in the cart until the payment
+      // actually clears (PaymentStatusApplier), so they're still there if it
+      // fails. Zeroing the badge then made the cart look emptied by an order
+      // that was never paid.
+      if (apiPaymentMethod === "espèces") notifyCartUpdated(0);
+      return order;
     } catch (err) {
+      if (err instanceof PendingPaymentConflictError) {
+        // Not an error for the shopper: a choice — see PendingPaymentDialog.
+        throw err;
+      }
       if (err instanceof ApiValidationError) {
         showToast(Object.values(err.errors)[0]?.[0] ?? err.message, "error");
       } else {
@@ -381,6 +452,18 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       throw err;
     }
   }
+
+  function clearOrder() {
+    setOrderNumber(null);
+    setCheckoutUrl(null);
+  }
+
+  const paymentPhone = paymentPhoneInput ?? form.telephone;
+  const needsPaymentPhone = paymentMethod === "online" && paymentOptions.mobile_money_flow === "push";
+  // A Cameroonian MTN/Orange number, like the backend requires — checked
+  // here so a wrong one is fixed before the order takes any stock.
+  const paymentPhoneInvalid = needsPaymentPhone && !isValidMomoPhone(paymentPhone);
+  const isPaymentReady = Boolean(paymentMethod) && !paymentPhoneInvalid;
 
   const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
   const total = Math.max(0, subtotal - discountAmount) + (deliveryMethod === "domicile" ? deliveryFee : 0);
@@ -421,6 +504,11 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       deliveryStatus,
       paymentMethod,
       setPaymentMethod,
+      paymentOptions,
+      paymentPhone,
+      setPaymentPhone: setPaymentPhoneInput,
+      isPaymentReady,
+      paymentPhoneInvalid,
       coupon,
       setCoupon,
       couponStatus,
@@ -431,6 +519,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       orderNumber,
       checkoutUrl,
       placeOrder,
+      clearOrder,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
@@ -447,6 +536,10 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       deliveryFee,
       deliveryStatus,
       paymentMethod,
+      paymentOptions,
+      paymentPhone,
+      isPaymentReady,
+      paymentPhoneInvalid,
       coupon,
       couponStatus,
       couponError,

@@ -38,6 +38,7 @@ import {
   Banknote,
   ClipboardList,
   Sparkles,
+  CircleAlert,
   Images,
 } from "lucide-react";
 
@@ -87,6 +88,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Commandes", href: "/dashboard/commandes", icon: ShoppingBag, ready: true, permission: "manage-orders" },
       { label: "Paiements", href: "/dashboard/paiements", icon: CreditCard, permission: "manage-orders" },
+      { label: "Incidents de paiement", href: "/dashboard/incidents-paiement", icon: CircleAlert, ready: true, permission: "manage-orders" },
       { label: "File expédition", href: "/dashboard/file-expedition", icon: Truck, ready: true, permission: "manage-deliveries" },
     ],
   },
@@ -150,6 +152,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Paramètres panier", href: "/dashboard/parametres-panier", icon: ShoppingCart, ready: true, permission: "manage-cart-settings" },
       { label: "Widget téléchargement app", href: "/dashboard/promo-app", icon: Smartphone, ready: true, permission: "manage-app-promo" },
+      { label: "Agrégateurs de paiement", href: "/dashboard/agregateurs-paiement", icon: CreditCard, ready: true, permission: "manage-payment-settings" },
     ],
   },
   {

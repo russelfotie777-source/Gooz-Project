@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronRight as Crumb, Download, FileSpreadsheet } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
 import { formatXAF } from "@/lib/format";
-import { exportPaymentsReportToExcel, exportPaymentsReportToPdf, PaymentReportRow } from "@/lib/reportExport";
+import { exportPaymentsReportToExcel, exportPaymentsReportToPdf, PaymentReportRow, PROVIDER_LABELS } from "@/lib/reportExport";
 
 const PAYMENT_STATUSES = ["en_attente", "payé", "échoué", "remboursé"];
 const PAYMENT_METHODS = ["carte", "mobile_money", "paypal", "espèces"];
@@ -29,6 +29,7 @@ export default function RapportPaiementsPage() {
   const [to, setTo] = useState(toDateInput(today));
   const [status, setStatus] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [provider, setProvider] = useState("");
   const [client, setClient] = useState("");
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -47,6 +48,7 @@ export default function RapportPaiementsPage() {
     });
     if (status) query.set("status", status);
     if (paymentMethod) query.set("payment_method", paymentMethod);
+    if (provider) query.set("provider", provider);
     if (client) query.set("q", client);
     return query;
   }
@@ -200,6 +202,25 @@ export default function RapportPaiementsPage() {
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-white/40">
+              Agrégateur
+            </label>
+            <select
+              value={provider}
+              onChange={(e) => setProvider(e.target.value)}
+              className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-brand-orange/60"
+            >
+              <option value="" className="bg-[#12141c]">
+                Tous
+              </option>
+              {Object.entries(PROVIDER_LABELS).map(([key, label]) => (
+                <option key={key} value={key} className="bg-[#12141c]">
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-white/40">
               Client
             </label>
             <input
@@ -228,6 +249,7 @@ export default function RapportPaiementsPage() {
               <th className="px-5 py-3 font-medium">Commande #</th>
               <th className="px-5 py-3 font-medium">Client</th>
               <th className="px-5 py-3 font-medium">Méthode</th>
+              <th className="px-5 py-3 font-medium">Agrégateur</th>
               <th className="px-5 py-3 font-medium">Statut</th>
               <th className="px-5 py-3 font-medium">Montant</th>
             </tr>
@@ -241,6 +263,12 @@ export default function RapportPaiementsPage() {
                 <td className="px-5 py-3 font-medium text-white">{row.order_reference}</td>
                 <td className="px-5 py-3 text-white/60">{row.client_name}</td>
                 <td className="px-5 py-3 text-white/60">{row.payment_method}</td>
+                <td className="px-5 py-3 text-white/60">
+                  {row.provider ? (PROVIDER_LABELS[row.provider] ?? row.provider) : "—"}
+                  {row.transaction_reference && (
+                    <span className="block font-mono text-[11px] text-white/30">{row.transaction_reference}</span>
+                  )}
+                </td>
                 <td className="px-5 py-3">
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-medium ${

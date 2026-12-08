@@ -15,6 +15,7 @@ class Order extends Model
         'coupon_id',
         'order_reference',
         'status',
+        'locale',
         'total_amount',
         'discount_amount',
         'delivery_fees',
@@ -26,6 +27,7 @@ class Order extends Model
         'shipping_latitude',
         'shipping_longitude',
         'review_requested_at',
+        'payment_reminder_sent_at',
     ];
 
     protected function casts(): array
@@ -37,6 +39,7 @@ class Order extends Model
             'shipping_latitude' => 'decimal:7',
             'shipping_longitude' => 'decimal:7',
             'review_requested_at' => 'datetime',
+            'payment_reminder_sent_at' => 'datetime',
         ];
     }
 
@@ -78,6 +81,23 @@ class Order extends Model
         return $this->hasOne(Delivery::class);
     }
 
+    /** The shopper's language for anything sent to them about this order ("fr" unless they chose "en"). */
+    public function shopperLocale(): string
+    {
+        return in_array($this->locale, ['fr', 'en'], true) ? $this->locale : 'fr';
+    }
+
+    /**
+     * Paid online (mobile money, card) but that payment isn't confirmed —
+     * pending, failed or refunded: not to be prepared, shipped or delivered.
+     */
+    public function awaitsOnlinePayment(): bool
+    {
+        $payment = $this->payment;
+
+        return $payment !== null && $payment->isOnline() && $payment->payment_status !== 'payé';
+    }
+
     // order_reference is stable and is what the customer/frontend always
     // uses, but Enkap calls back (webhook + return URL) with whatever
     // merchantReference we last sent it — which diverges from
@@ -88,6 +108,8 @@ class Order extends Model
     public static function findByAnyReference(string $reference): ?self
     {
         return static::where('order_reference', $reference)->first()
-            ?? Payment::where('merchant_reference', $reference)->first()?->order;
+            ?? Payment::where('merchant_reference', $reference)->first()?->order
+            // An earlier attempt's reference, overwritten on the payment by a retry.
+            ?? PaymentAttempt::where('merchant_reference', $reference)->first()?->payment?->order;
     }
 }

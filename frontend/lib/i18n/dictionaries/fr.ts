@@ -398,6 +398,10 @@ const fr = {
     cashPaymentDesktop: "Paiement a la livraison",
     onlinePayment: "Paiement en ligne",
     or: "ou",
+    cardPayment: "Carte bancaire",
+    momoNumberLabel: "Numéro Mobile Money (MTN ou Orange)",
+    momoNumberHint: "La demande de paiement sera envoyée sur ce numéro.",
+    invalidMomoNumber: "Numéro Mobile Money invalide : 9 chiffres commençant par 6 (MTN ou Orange).",
     subtotal: "Sous-total",
     discount: "Réduction",
     deliveryExpedition: "Livraison (Expédition)",
@@ -427,8 +431,45 @@ const fr = {
     redirecting: {
       title: "Votre commande est enregistrée",
       subtitle:
-        "Vous allez être redirigé(e) vers Enkap, notre partenaire de paiement sécurisé, pour finaliser le règlement.",
+        "Vous allez être redirigé(e) vers la page sécurisée de notre partenaire de paiement pour finaliser le règlement.",
       continueButton: "Continuer vers le paiement",
+    },
+    push: {
+      title: "Confirmez le paiement sur votre téléphone",
+      subtitle: (amount: string, phone: string) =>
+        `Une demande de paiement de ${amount} a été envoyée au ${phone}. Validez-la avec votre code secret Mobile Money.`,
+      waiting: "En attente de votre confirmation…",
+      ussdHint: "Rien reçu ? Composez *126# (MTN) ou #150*50# (Orange) pour retrouver la demande.",
+      resend: "Renvoyer la demande",
+      changeNumber: "Changer de numéro",
+      numberLabel: "Numéro Mobile Money",
+      sending: "Envoi…",
+      failedTitle: "Le paiement n'a pas abouti",
+      failedSubtitle: "Votre commande est bien enregistrée. Vérifiez le numéro puis renvoyez la demande de paiement.",
+      notStartedTitle: "La demande de paiement n'a pas pu être envoyée",
+      timeoutTitle: "Toujours en attente de confirmation",
+      timeoutSubtitle:
+        "Nous n'avons pas encore reçu la confirmation de votre opérateur. Si vous avez validé, patientez un instant puis vérifiez à nouveau.",
+      checkAgain: "Vérifier à nouveau",
+      resendError: "Impossible d'envoyer la demande. Réessayez.",
+      resendIn: (time: string) => `Renvoyer la demande (possible dans ${time})`,
+      resendWaitHint:
+        "Une nouvelle demande au même numéro sera possible à la fin du décompte. Vous pouvez aussi l'envoyer à un autre numéro.",
+    },
+    pendingConflict: {
+      title: "Une demande de paiement est encore active",
+      body: (amount: string, phone: string, reference: string) =>
+        `Une demande de ${amount} a été envoyée au ${phone} pour votre commande ${reference}. Si vous la validez, c'est cette commande qui sera payée.`,
+      bodyRedirect: (amount: string, reference: string) =>
+        `Le paiement de ${amount} pour votre commande ${reference} est en cours chez notre partenaire de paiement. S'il aboutit, c'est cette commande qui sera payée.`,
+      keep: "Garder cette demande",
+      abandon: "L'abandonner et continuer",
+      abandonWarning: "Si vous continuez, ne validez pas l'ancienne demande sur votre téléphone.",
+      newNumberTitle: "Envoyer une nouvelle demande ?",
+      newNumberBody: (phone: string, newPhone: string) =>
+        `La demande envoyée au ${phone} est encore valable. Une nouvelle demande va être envoyée au ${newPhone} : validez-en une seule, sinon vous seriez débité(e) deux fois.`,
+      sendNew: "Envoyer la nouvelle demande",
+      cancel: "Annuler",
     },
     paymentReturn: {
       checkingTitle: "Vérification du paiement…",
@@ -457,6 +498,12 @@ const fr = {
       loadErrorTitle: "Impossible de vérifier cette commande",
       loadErrorSubtitle:
         "Une erreur technique nous empêche de confirmer cette commande pour le moment. Réessayez dans un instant.",
+      cancelledTitle: "Cette commande a été annulée",
+      cancelledSubtitle:
+        "Son paiement n'a jamais abouti, rien ne vous a été débité. Vos articles sont toujours dans votre panier : vous pouvez repasser commande.",
+      cancelledPaidSubtitle:
+        "Un paiement a été enregistré pour cette commande : il vous sera remboursé. Contactez-nous depuis votre profil si besoin.",
+      backToCart: "Retour au panier",
     },
   },
   auth: {

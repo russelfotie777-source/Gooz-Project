@@ -6,6 +6,9 @@ use App\Models\ProductVariant;
 use App\Models\RolePermission;
 use App\Models\User;
 use App\Observers\ProductVariantObserver;
+use App\Services\Campay\CampayGateway;
+use App\Services\Enkap\EnkapGateway;
+use App\Services\Payments\PaymentGatewayManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Every payment aggregator the admin can choose from, in the order
+        // the admin lists them — see PaymentGatewayManager. A new one is a
+        // PaymentGateway class added here (plus its webhook route).
+        $this->app->tag([EnkapGateway::class, CampayGateway::class], 'payment.gateways');
+        $this->app->when(PaymentGatewayManager::class)->needs('$gateways')->giveTagged('payment.gateways');
     }
 
     /**
@@ -61,6 +68,15 @@ class AppServiceProvider extends ServiceProvider
         // before this; the tighter per-action limiters above still apply on
         // top of it.
         RateLimiter::for('api', function (Request $request) {
+            // Payment aggregators' callbacks get their own, wider bucket: a
+            // Campay callback refused with a 429 is never sent again, and
+            // sharing the shoppers' bucket (one IP behind a proxy, polling
+            // every few seconds while they confirm a payment) could do just
+            // that. They're authenticated by signature/token, cheap to refuse.
+            if ($request->is('api/*/webhooks/*')) {
+                return Limit::perMinute(600)->by('webhooks:'.$request->ip());
+            }
+
             return Limit::perMinute(120)->by($request->ip());
         });
     }

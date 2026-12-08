@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AddressController as AdminAddressController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AppPromoImageController as AdminAppPromoImageController;
 use App\Http\Controllers\Admin\AppPromoSettingController as AdminAppPromoSettingController;
+use App\Http\Controllers\Admin\PaymentSettingController as AdminPaymentSettingController;
+use App\Http\Controllers\Admin\PaymentIncidentController as AdminPaymentIncidentController;
 use App\Http\Controllers\Admin\BannerController as AdminBannerController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
@@ -57,6 +59,8 @@ use App\Http\Controllers\DeliveryEstimateController;
 use App\Http\Controllers\DeliveryQuoteController;
 use App\Http\Controllers\DeviceTokenController;
 use App\Http\Controllers\EnkapWebhookController;
+use App\Http\Controllers\CampayWebhookController;
+use App\Http\Controllers\PaymentOptionsController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\NeighborhoodController;
 use App\Http\Controllers\NewsletterController;
@@ -86,6 +90,11 @@ Route::prefix('v1')->group(function () {
     // EnkapWebhookController for why the notified status is re-verified
     // rather than trusted as-is.
     Route::put('/webhooks/enkap/{orderReference}', [EnkapWebhookController::class, 'handle']);
+
+    // Called by Campay's servers (GET or POST, depending on how the callback
+    // URL is set up in the Campay dashboard). Authenticated by the JWT
+    // signature it carries — see CampayWebhookController.
+    Route::match(['get', 'post'], '/webhooks/campay', [CampayWebhookController::class, 'handle']);
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -188,6 +197,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/cities', [CityController::class, 'index']);
     Route::get('/neighborhoods', [NeighborhoodController::class, 'index']);
     Route::get('/delivery/estimate', [DeliveryEstimateController::class, 'show']);
+    // Which online payment methods the checkout can offer right now (depends
+    // on the aggregator active in the admin).
+    Route::get('/payment-options', [PaymentOptionsController::class, 'show']);
 
     Route::middleware(['auth:sanctum', 'can:manage-products'])->group(function () {
         Route::get('/admin/products', [AdminProductController::class, 'index']);
@@ -279,6 +291,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/admin/orders', [AdminOrderController::class, 'index']);
         Route::get('/admin/orders/{order}', [AdminOrderController::class, 'show']);
         Route::patch('/admin/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
+        // Re-reads the status from the aggregator — never starts a payment.
+        Route::post('/admin/orders/{order}/payment/refresh', [AdminOrderController::class, 'refreshPayment']);
+
+        // Money that needs a refund — see PaymentIncident.
+        Route::get('/admin/payment-incidents', [AdminPaymentIncidentController::class, 'index']);
+        Route::patch('/admin/payment-incidents/{paymentIncident}/resolve', [AdminPaymentIncidentController::class, 'resolve']);
     });
 
     Route::middleware(['auth:sanctum', 'can:manage-deliveries'])->group(function () {
@@ -365,6 +383,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/admin/app-promo/images', [AdminAppPromoImageController::class, 'store']);
         Route::patch('/admin/app-promo/images/{appPromoImage}', [AdminAppPromoImageController::class, 'update']);
         Route::delete('/admin/app-promo/images/{appPromoImage}', [AdminAppPromoImageController::class, 'destroy']);
+    });
+
+    Route::middleware(['auth:sanctum', 'can:manage-payment-settings'])->group(function () {
+        Route::get('/admin/payment-settings', [AdminPaymentSettingController::class, 'show']);
+        Route::put('/admin/payment-settings', [AdminPaymentSettingController::class, 'update']);
+        Route::post('/admin/payment-settings/test', [AdminPaymentSettingController::class, 'test']);
     });
 
     Route::middleware(['auth:sanctum', 'can:manage-homepage-ads'])->group(function () {

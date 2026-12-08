@@ -9,10 +9,17 @@ export const metadata: Metadata = { robots: NOINDEX };
 // page (unlike the 4 separate mobile routes under app/checkout/(steps)/).
 // CheckoutProvider fetches the real cart itself (client-side, needs the
 // localStorage token), so this shell needs no server data fetching.
-export default function Page() {
+//
+// ?commande=<reference> is the confirmation of the order just placed (set
+// by CheckoutDesktopPage right after placing it): in the URL, so a refresh
+// keeps showing it — while plain /checkout always shows the checkout itself.
+export default async function Page({ searchParams }: { searchParams: Promise<{ commande?: string | string[] }> }) {
+  const { commande } = await searchParams;
+  const confirmedReference = typeof commande === "string" && commande !== "" ? commande : null;
+
   return (
     <CheckoutProvider>
-      <CheckoutDesktopPage />
+      <CheckoutDesktopPage confirmedReference={confirmedReference} />
     </CheckoutProvider>
   );
 }

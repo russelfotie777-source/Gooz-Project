@@ -390,6 +390,10 @@ const en: Dictionary = {
     cashPaymentDesktop: "Cash on delivery",
     onlinePayment: "Online payment",
     or: "or",
+    cardPayment: "Bank card",
+    momoNumberLabel: "Mobile Money number (MTN or Orange)",
+    momoNumberHint: "The payment request will be sent to this number.",
+    invalidMomoNumber: "Invalid Mobile Money number: 9 digits starting with 6 (MTN or Orange).",
     subtotal: "Subtotal",
     discount: "Discount",
     deliveryExpedition: "Delivery (Shipping)",
@@ -418,8 +422,45 @@ const en: Dictionary = {
     noPickupPoint: "No pickup point available.",
     redirecting: {
       title: "Your order is saved",
-      subtitle: "You'll be redirected to Enkap, our secure payment partner, to complete payment.",
+      subtitle: "You'll be redirected to our payment partner's secure page to complete payment.",
       continueButton: "Continue to payment",
+    },
+    push: {
+      title: "Confirm the payment on your phone",
+      subtitle: (amount: string, phone: string) =>
+        `A payment request of ${amount} was sent to ${phone}. Approve it with your Mobile Money PIN.`,
+      waiting: "Waiting for your confirmation…",
+      ussdHint: "Nothing received? Dial *126# (MTN) or #150*50# (Orange) to find the request.",
+      resend: "Send the request again",
+      changeNumber: "Change number",
+      numberLabel: "Mobile Money number",
+      sending: "Sending…",
+      failedTitle: "The payment didn't go through",
+      failedSubtitle: "Your order is saved. Check the number, then send the payment request again.",
+      notStartedTitle: "The payment request couldn't be sent",
+      timeoutTitle: "Still waiting for confirmation",
+      timeoutSubtitle:
+        "We haven't received your operator's confirmation yet. If you approved it, wait a moment and check again.",
+      checkAgain: "Check again",
+      resendError: "Couldn't send the request. Please try again.",
+      resendIn: (time: string) => `Send the request again (available in ${time})`,
+      resendWaitHint:
+        "A new request to the same number will be possible when the countdown ends. You can also send it to another number.",
+    },
+    pendingConflict: {
+      title: "A payment request is still active",
+      body: (amount: string, phone: string, reference: string) =>
+        `A request of ${amount} was sent to ${phone} for your order ${reference}. If you approve it, that order is the one that will be paid.`,
+      bodyRedirect: (amount: string, reference: string) =>
+        `The payment of ${amount} for your order ${reference} is under way with our payment partner. If it goes through, that order is the one that will be paid.`,
+      keep: "Keep this request",
+      abandon: "Abandon it and continue",
+      abandonWarning: "If you continue, don't approve the earlier request on your phone.",
+      newNumberTitle: "Send a new request?",
+      newNumberBody: (phone: string, newPhone: string) =>
+        `The request sent to ${phone} is still valid. A new request will be sent to ${newPhone}: approve only one of them, or you would be charged twice.`,
+      sendNew: "Send the new request",
+      cancel: "Cancel",
     },
     paymentReturn: {
       checkingTitle: "Checking your payment…",
@@ -446,6 +487,12 @@ const en: Dictionary = {
       notFoundSubtitle: "We couldn't find this order, or it doesn't belong to you.",
       loadErrorTitle: "We couldn't verify this order",
       loadErrorSubtitle: "A technical error is preventing us from confirming this order right now. Please try again shortly.",
+      cancelledTitle: "This order was cancelled",
+      cancelledSubtitle:
+        "Its payment never went through and you were not charged. Your items are still in your cart: you can place your order again.",
+      cancelledPaidSubtitle:
+        "A payment was recorded for this order: it will be refunded to you. Contact us from your profile if needed.",
+      backToCart: "Back to cart",
     },
   },
   auth: {

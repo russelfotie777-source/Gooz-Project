@@ -8,6 +8,7 @@ use App\Models\Delivery;
 use App\Services\PushNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\ValidationException;
 
 class DeliveryController extends Controller
 {
@@ -43,6 +44,15 @@ class DeliveryController extends Controller
         );
 
         $status = $request->validated('delivery_status');
+
+        // A cancelled order's stock was given back (OrderCancellation):
+        // delivering it would bring it back to life as "livrée" with stock
+        // counted twice. The driver must hand the parcel back instead.
+        if ($status === 'livré' && $delivery->order?->status === 'annulée') {
+            throw ValidationException::withMessages([
+                'delivery_status' => ['Cette commande a été annulée : elle ne doit pas être livrée. Rapportez le colis.'],
+            ]);
+        }
 
         $timelineColumn = match ($status) {
             'pris_en_charge' => 'shipped_at',

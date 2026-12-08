@@ -8,7 +8,7 @@ import { useCheckout } from "./CheckoutContext";
 // via an old bookmark/history entry from before confirmation pages carried
 // their reference in the URL — see CheckoutPaymentStep, which now redirects
 // straight to /checkout/confirmation/[reference]. This route's only job is
-// to bounce forward to that form using whatever the context/sessionStorage
+// to bounce forward to that form using whatever the checkout context
 // still remembers, or back to step 1 if it remembers nothing.
 export default function CheckoutConfirmationStep() {
   const router = useLocaleRouter();

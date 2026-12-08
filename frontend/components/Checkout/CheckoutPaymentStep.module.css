@@ -94,6 +94,52 @@
   color: var(--color-text);
 }
 
+.cardIcon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  color: var(--color-text);
+}
+
+/* Mobile money number (Campay push flow), right under the selected option. */
+.momoField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -2px 0 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.momoLabel {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.momoInput {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.momoInput:focus {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 1px;
+}
+
+.momoHint {
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
 .couponLabel {
   font-family: var(--font-heading);
   font-weight: 700;

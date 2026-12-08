@@ -6,8 +6,9 @@ import { getSession } from "@/lib/auth";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
+import { checkoutOutcome } from "@/lib/checkoutOutcome";
 import type { Order } from "@/lib/types";
-import { usePaymentRetry } from "@/lib/usePaymentRetry";
+import { canRetryPayment, usePaymentRetry } from "@/lib/usePaymentRetry";
 import CheckoutSuccessContent from "./CheckoutSuccessContent";
 import styles from "./CheckoutConfirmationStep.module.css";
 
@@ -15,8 +16,13 @@ interface PaymentReturnPageProps {
   reference: string;
 }
 
-const MAX_AUTO_ATTEMPTS = 5;
-const POLL_INTERVAL_MS = 3000;
+// Back from a payment page, the aggregator can take a while to settle (a card
+// verification, an operator slow to answer): checked every 3s at first, then
+// every 10s, for about 3 minutes in all — it used to give up after 15s.
+const FAST_ATTEMPTS = 10;
+const FAST_INTERVAL_MS = 3000;
+const SLOW_INTERVAL_MS = 10000;
+const MAX_AUTO_ATTEMPTS = 25;
 
 // Landed on after the customer completes (or abandons) payment on Enkap's
 // hosted page — reached via the merchant-wide returnUrl configured on the
@@ -82,8 +88,9 @@ export default function PaymentReturnPage({ reference }: PaymentReturnPageProps)
       return;
     }
 
+    const delay = attemptsRef.current < FAST_ATTEMPTS ? FAST_INTERVAL_MS : SLOW_INTERVAL_MS;
     attemptsRef.current += 1;
-    const timer = setTimeout(check, POLL_INTERVAL_MS);
+    const timer = setTimeout(check, delay);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checking, checkFailed, order]);
@@ -109,11 +116,32 @@ export default function PaymentReturnPage({ reference }: PaymentReturnPageProps)
     );
   }
 
-  if (order?.payment.payment_status === "payé") {
+  const outcome = order ? checkoutOutcome(order) : null;
+
+  if (order && outcome === "success") {
     return <CheckoutSuccessContent orderNumber={order.order_reference} />;
   }
 
-  if (order?.payment.payment_status === "échoué") {
+  // Checked before "payé"/"échoué": a cancelled order is never a success,
+  // even if money arrived for it late (recorded, then refunded by hand).
+  if (order && outcome === "cancelled") {
+    return (
+      <div className={styles.page}>
+        <h1 className={styles.title}>{dict.checkout.confirmationVerify.cancelledTitle}</h1>
+        <p className={styles.subtitle}>
+          {order.payment.payment_status === "payé" || order.payment.payment_status === "remboursé"
+            ? dict.checkout.confirmationVerify.cancelledPaidSubtitle
+            : dict.checkout.confirmationVerify.cancelledSubtitle}
+        </p>
+        <p className={styles.contact}>{dict.checkout.paymentReturn.contactSupport}</p>
+        <LocaleLink href="/cart" className={styles.homeButton}>
+          {dict.checkout.confirmationVerify.backToCart}
+        </LocaleLink>
+      </div>
+    );
+  }
+
+  if (order && outcome === "failed") {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>{dict.checkout.paymentReturn.failedTitle}</h1>
@@ -146,6 +174,23 @@ export default function PaymentReturnPage({ reference }: PaymentReturnPageProps)
       <button type="button" className={styles.homeButton} onClick={manualRetry} disabled={checking}>
         {dict.checkout.paymentReturn.retryCheck}
       </button>
+      {/* Still pending after every check: the payment page may have been
+          abandoned — let the shopper start it again (the backend sends them
+          back to the same page while it can still be used). */}
+      {order && autoRetriesExhausted && canRetryPayment(order) && (
+        <>
+          <button
+            type="button"
+            className={styles.homeButton}
+            style={{ marginTop: 12 }}
+            disabled={retryingId === order.id}
+            onClick={() => retry(order)}
+          >
+            {retryingId === order.id ? dict.orders.payNowLoading : dict.checkout.paymentReturn.retryPayment}
+          </button>
+          {retryErrorId === order.id && <p className={styles.contact}>{dict.checkout.paymentReturn.retryPaymentError}</p>}
+        </>
+      )}
     </div>
   );
 }

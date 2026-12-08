@@ -31,6 +31,7 @@ type LedgerEntry = {
 const MOVEMENT_LABELS: Record<string, string> = {
   adjustment: "Ajustement de stock",
   order: "Commande client",
+  order_cancelled: "Commande annulée (stock remis)",
 };
 
 function formatDate(iso: string): string {

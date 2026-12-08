@@ -7,8 +7,11 @@ import { useDictionary } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import type { Order } from "@/lib/types";
-import { canRetryPayment, usePaymentRetry } from "@/lib/usePaymentRetry";
+import { checkoutOutcome } from "@/lib/checkoutOutcome";
+import { usePaymentRetry } from "@/lib/usePaymentRetry";
+import { useCheckout } from "./CheckoutContext";
 import CheckoutSuccessContent from "./CheckoutSuccessContent";
+import MobileMoneyPushStatus from "./MobileMoneyPushStatus";
 import styles from "./CheckoutConfirmationStep.module.css";
 
 interface CheckoutConfirmationVerifiedProps {
@@ -25,6 +28,7 @@ export default function CheckoutConfirmationVerified({ reference }: CheckoutConf
   const [status, setStatus] = useState<"checking" | "ready" | "notFound" | "error">("checking");
   const [order, setOrder] = useState<Order | null>(null);
   const { retry, retryingId, retryErrorId } = usePaymentRetry();
+  const { clearOrder } = useCheckout();
 
   function check() {
     const session = getSession();
@@ -91,47 +95,93 @@ export default function CheckoutConfirmationVerified({ reference }: CheckoutConf
     );
   }
 
-  // status === "ready" from here. A mobile money order that was abandoned
-  // on Enkap (never actually paid) and revisited here — e.g. via the
-  // sessionStorage-persisted orderNumber on a fresh page load, not through
-  // Enkap's own returnUrl (that's PaymentReturnPage, which already handles
-  // this) — isn't "confirmed": showing the success screen would tell the
-  // shopper they paid when they didn't. Cash orders stay "en_attente" until
-  // collected on delivery, which IS the normal confirmed state, so only
-  // mobile money is special-cased.
-  if (order && canRetryPayment(order)) {
-    // Never redirect straight to order.payment.checkout_url here: it's
-    // whatever Enkap returned when this transaction was first created,
-    // which can go stale on Enkap's own hosted payment page well before the
-    // transaction itself is marked "échoué" on our side — reusing it 401s
-    // on Enkap, not us. retry() (force=true) always asks the backend for a
-    // brand new session before redirecting, whether this one is "échoué" or
-    // just abandoned mid-"en_attente".
-    const failed = order.payment.payment_status === "échoué";
+  // status === "ready" from here: what to show is decided by
+  // checkoutOutcome() — the success screen only for an order that really
+  // succeeded, never by elimination (a cancelled order used to land on
+  // "Bravooo !!!" because it simply matched none of the other cases).
+  if (!order) return null;
+  const outcome = checkoutOutcome(order);
+
+  if (outcome === "success") {
+    return <CheckoutSuccessContent orderNumber={reference} />;
+  }
+
+  if (outcome === "cancelled") {
+    // The items are still in the cart (an unpaid order never empties it):
+    // forget this order and go back to it, ready to order again.
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>
-          {failed ? dict.checkout.paymentReturn.failedTitle : dict.checkout.redirecting.title}
-        </h1>
+        <h1 className={styles.title}>{dict.checkout.confirmationVerify.cancelledTitle}</h1>
         <p className={styles.subtitle}>
-          {failed ? dict.checkout.paymentReturn.failedSubtitle : dict.checkout.redirecting.subtitle}
+          {order.payment.payment_status === "payé" || order.payment.payment_status === "remboursé"
+            ? dict.checkout.confirmationVerify.cancelledPaidSubtitle
+            : dict.checkout.confirmationVerify.cancelledSubtitle}
         </p>
         <button
           type="button"
           className={styles.homeButton}
-          disabled={retryingId === order.id}
-          onClick={() => retry(order)}
+          onClick={() => {
+            clearOrder();
+            router.replace("/cart");
+          }}
         >
-          {retryingId === order.id
-            ? dict.orders.payNowLoading
-            : failed
-              ? dict.checkout.paymentReturn.retryPayment
-              : dict.checkout.redirecting.continueButton}
+          {dict.checkout.confirmationVerify.backToCart}
         </button>
-        {retryErrorId === order.id && <p className={styles.contact}>{dict.checkout.paymentReturn.retryPaymentError}</p>}
+        <LocaleLink href="/commandes" className={styles.homeButton}>
+          {dict.checkout.paymentReturn.viewOrder}
+        </LocaleLink>
       </div>
     );
   }
 
-  return <CheckoutSuccessContent orderNumber={reference} />;
+  // "pending" / "failed" from here — an online order not paid (yet).
+  // Campay mobile money: the payment request was pushed to the shopper's
+  // phone — wait here for them to confirm it (no redirect involved).
+  if (order.payment.flow === "push") {
+    return <MobileMoneyPushStatus order={order} onOrderChange={setOrder} />;
+  }
+
+  // Never redirect straight to order.payment.checkout_url here: it's
+  // whatever Enkap returned when this transaction was first created,
+  // which can go stale on Enkap's own hosted payment page well before the
+  // transaction itself is marked "échoué" on our side — reusing it 401s
+  // on Enkap, not us. retry() (force=true) always asks the backend for a
+  // brand new session before redirecting, whether this one is "échoué" or
+  // just abandoned mid-"en_attente".
+  const failed = outcome === "failed";
+  // Starting the payment itself failed at checkout: say why (the backend
+  // only ever sends a message written for the shopper), rather than
+  // "you're being redirected" when nothing was started.
+  const notStarted = !failed && !order.payment.transaction_reference && Boolean(order.payment.initiation_error);
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>
+        {failed
+          ? dict.checkout.paymentReturn.failedTitle
+          : notStarted
+            ? dict.checkout.push.notStartedTitle
+            : dict.checkout.redirecting.title}
+      </h1>
+      <p className={styles.subtitle}>
+        {failed
+          ? dict.checkout.paymentReturn.failedSubtitle
+          : notStarted
+            ? order.payment.initiation_error
+            : dict.checkout.redirecting.subtitle}
+      </p>
+      <button
+        type="button"
+        className={styles.homeButton}
+        disabled={retryingId === order.id}
+        onClick={() => retry(order)}
+      >
+        {retryingId === order.id
+          ? dict.orders.payNowLoading
+          : failed || notStarted
+            ? dict.checkout.paymentReturn.retryPayment
+            : dict.checkout.redirecting.continueButton}
+      </button>
+      {retryErrorId === order.id && <p className={styles.contact}>{dict.checkout.paymentReturn.retryPaymentError}</p>}
+    </div>
+  );
 }

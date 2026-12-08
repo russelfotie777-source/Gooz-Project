@@ -11,6 +11,24 @@ afterEach(() => {
   cleanup();
 });
 
+// Node 25+ ships its own global localStorage/sessionStorage (Web Storage,
+// on by default) — without a --localstorage-file it's undefined, and it
+// shadows jsdom's working implementation, so window.localStorage reads as
+// undefined in every test (seen on Node 26; CI's Node 20 isn't affected).
+// Put jsdom's own Storage objects back in that case.
+const jsdomWindow = (globalThis as { jsdom?: { window: Window } }).jsdom?.window;
+for (const name of ["localStorage", "sessionStorage"] as const) {
+  let usable = false;
+  try {
+    usable = typeof globalThis[name]?.clear === "function";
+  } catch {
+    usable = false;
+  }
+  if (!usable && jsdomWindow) {
+    Object.defineProperty(globalThis, name, { value: jsdomWindow[name], configurable: true, writable: true });
+  }
+}
+
 // jsdom doesn't implement matchMedia at all — any component checking
 // prefers-reduced-motion/-color-scheme/breakpoints (BrandsSection,
 // AnnouncementBar, HeroBanner, ...) throws without this. Reports no match
