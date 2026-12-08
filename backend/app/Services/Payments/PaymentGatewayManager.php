@@ -523,7 +523,7 @@ class PaymentGatewayManager
      * @param  array<string, mixed>  $result  PaymentGateway::fetchStatus()
      * @return array<string, mixed>|null
      */
-    private function mismatch(Payment $payment, PaymentAttempt $attempt, array $result): ?array
+    public function mismatch(Payment $payment, PaymentAttempt $attempt, array $result): ?array
     {
         $amount = $result['amount'] ?? null;
 
