@@ -74,3 +74,34 @@ export async function apiFetch<T>(
 
   return data as T;
 }
+
+/**
+ * Downloads an authenticated file (the API needs the Bearer token, so a
+ * plain <a href download> can't be used) and hands it to the browser as a
+ * file save. The filename comes from the response's Content-Disposition,
+ * falling back to `fallbackName`.
+ */
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+  const headers = new Headers({ Accept: "*/*" });
+  const token = getToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  const response = await fetch(`${API_BASE_URL}${path}`, { headers });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiError(response.status, data?.message ?? "Téléchargement impossible.");
+  }
+
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+  const filename = match ? decodeURIComponent(match[1] ?? match[2]) : fallbackName;
+
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

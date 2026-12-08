@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  TriangleAlert,
   Home,
   ShoppingCart,
   Users,
@@ -38,6 +39,7 @@ import {
   ClipboardList,
   Sparkles,
   CircleAlert,
+  Images,
 } from "lucide-react";
 
 export type NavItem = {
@@ -94,6 +96,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Stock & achats",
     items: [
       { label: "Stocks", href: "/dashboard/stocks", icon: Boxes, ready: true, permission: "manage-products" },
+      { label: "Alertes de stock", href: "/dashboard/alertes-stock", icon: TriangleAlert, ready: true, permission: "view-dashboard" },
       { label: "Emplacements", href: "/dashboard/entrepots", icon: Building2, ready: true, permission: "manage-warehouses" },
       { label: "Fournisseurs", href: "/dashboard/fournisseurs", icon: Truck, ready: true, permission: "manage-suppliers" },
       { label: "Commandes d'achat", href: "/dashboard/commandes-achat", icon: ClipboardList, ready: true, permission: "manage-accounting" },
@@ -123,6 +126,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Bannière", href: "/dashboard/bannieres", icon: Image, ready: true, permission: "manage-products" },
       { label: "Annonces", href: "/dashboard/annonces", icon: Megaphone, ready: true, permission: "manage-announcements" },
       { label: "Bannières pub accueil", href: "/dashboard/homepage-ads", icon: Sparkles, ready: true, permission: "manage-homepage-ads" },
+      { label: "Galerie médias", href: "/dashboard/galerie-medias", icon: Images, ready: true, permission: "manage-products" },
     ],
   },
   {

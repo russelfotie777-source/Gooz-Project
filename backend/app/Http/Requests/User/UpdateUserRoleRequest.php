@@ -15,7 +15,7 @@ class UpdateUserRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['required', Rule::in(['customer', 'admin', 'delivery', 'stagiaire', 'staff', 'manager', 'super_admin', 'comptable'])],
+            'role' => ['required', Rule::in(['customer', 'admin', 'delivery', 'stagiaire', 'staff', 'gestionnaire', 'manager', 'super_admin', 'comptable'])],
         ];
     }
 }

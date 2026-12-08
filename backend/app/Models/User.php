@@ -36,24 +36,31 @@ class User extends Authenticatable
     }
 
     /**
+     * Roles that hold every permission, including ones added later. The
+     * manager is the store's super user, so it is one of them. None of
+     * these can be restricted from the Roles & Permissions screen.
+     */
+    public const FULL_ACCESS_ROLES = ['admin', 'super_admin', 'manager'];
+
+    /**
      * True for every staff role that should reach the admin panel at all.
      * What each of those roles can actually *do* once inside is decided by
      * hasPermission() below.
      */
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['admin', 'super_admin', 'manager', 'staff', 'stagiaire', 'comptable'], true);
+        return in_array($this->role, ['admin', 'super_admin', 'manager', 'gestionnaire', 'staff', 'stagiaire', 'comptable'], true);
     }
 
     /**
-     * admin/super_admin always pass — restricting them via the
+     * admin/super_admin/manager always pass — restricting them via the
      * role-permissions screen would risk locking every admin out at once.
-     * Other staff roles (manager/staff/stagiaire) are checked against the
+     * Other staff roles (gestionnaire/staff/stagiaire/comptable) are checked against the
      * role_permissions table, defaulting to no access until granted.
      */
     public function hasPermission(string $permission): bool
     {
-        if (in_array($this->role, ['admin', 'super_admin'], true)) {
+        if (in_array($this->role, self::FULL_ACCESS_ROLES, true)) {
             return true;
         }
 
@@ -61,7 +68,10 @@ class User extends Authenticatable
             return false;
         }
 
-        return RolePermission::where('role', $this->role)->where('permission', $permission)->exists();
+        // Whoever may see the full statistics may see the dashboard too.
+        $accepted = $permission === 'view-dashboard' ? ['view-dashboard', 'view-stats'] : [$permission];
+
+        return RolePermission::where('role', $this->role)->whereIn('permission', $accepted)->exists();
     }
 
     /**
@@ -73,7 +83,7 @@ class User extends Authenticatable
      */
     public function allPermissions(): array
     {
-        if (in_array($this->role, ['admin', 'super_admin'], true)) {
+        if (in_array($this->role, self::FULL_ACCESS_ROLES, true)) {
             return RolePermission::ALL;
         }
 
@@ -81,7 +91,13 @@ class User extends Authenticatable
             return [];
         }
 
-        return RolePermission::where('role', $this->role)->pluck('permission')->all();
+        $permissions = RolePermission::where('role', $this->role)->pluck('permission')->all();
+
+        if (in_array('view-stats', $permissions, true) && ! in_array('view-dashboard', $permissions, true)) {
+            $permissions[] = 'view-dashboard';
+        }
+
+        return $permissions;
     }
 
     public function carts(): HasMany

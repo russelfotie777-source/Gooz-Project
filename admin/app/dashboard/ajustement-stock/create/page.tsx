@@ -47,9 +47,28 @@ export default function CreateAjustementStockPage() {
     apiFetch<{ data: WarehouseOption[] }>("/admin/warehouses")
       .then((res) => setWarehouses(res.data))
       .catch(() => {});
-    apiFetch<Paginated<ProductOption>>("/admin/products?per_page=100")
-      .then((res) => setProducts(res.data))
-      .catch(() => {});
+    // The API serves at most 100 products a page: fetch every page, or
+    // products past the first 100 could never be picked here.
+    (async () => {
+      const all: ProductOption[] = [];
+      for (let page = 1; ; page += 1) {
+        const res = await apiFetch<Paginated<ProductOption>>(`/admin/products?per_page=100&page=${page}`);
+        all.push(...res.data);
+        if (page >= res.meta.last_page) break;
+      }
+      setProducts(all);
+    })().catch(() => {});
+
+    // Opened from "Alertes de stock" (?product_id=…&variant_id=…): first
+    // line pre-filled with that variant, only the quantity left to type.
+    const params = new URLSearchParams(window.location.search);
+    const presetProduct = params.get("product_id");
+    const presetVariant = params.get("variant_id");
+    if (presetProduct) {
+      setLines([{ ...emptyLine(), product_id: presetProduct, product_variant_id: presetVariant ?? "" }]);
+      loadVariants(presetProduct);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function loadVariants(productId: string) {

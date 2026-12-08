@@ -220,6 +220,7 @@ const fr = {
     applyFilter: "Filtrer",
     noResults: "Aucun produit ne correspond à ces filtres.",
     truncatedNotice: "Affichage des premiers résultats. Affinez votre recherche pour voir plus de produits.",
+    loadingMore: "Chargement de plus de produits...",
   },
   product: {
     features: [

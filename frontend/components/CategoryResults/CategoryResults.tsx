@@ -1,12 +1,13 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Product } from "@/lib/types";
 import { getProductsPage, type GetProductsParams } from "@/lib/api";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import Pagination from "@/components/Pagination/Pagination";
 import ProductCard from "@/components/ProductCard/ProductCard";
+import { readSessionState, writeSessionState } from "@/lib/sessionState";
 import styles from "./CategoryResults.module.css";
 
 interface CategoryResultsProps {
@@ -42,9 +43,51 @@ interface CategoryResultsProps {
   headerExtra?: ReactNode;
   pageSize?: number;
   cardLayout?: "column" | "market";
+  /** One continuous list instead of numbered pages: the next page is
+   *  fetched and appended as the shopper scrolls near the bottom, like the
+   *  /boutique page. No ?page= in the URL in this mode. */
+  infinite?: boolean;
+  /** Infinite mode only: when set, the loaded products, filters and scroll
+   *  position are kept in sessionStorage under this key, so coming back
+   *  from a product page lands exactly where the shopper left off. */
+  restoreKey?: string;
 }
 
 const PAGE_SIZE = 9;
+
+// Below this the page has no numbered pagination: the list just keeps
+// loading as the shopper scrolls (same breakpoint as the desktop layout in
+// CategoryResults.module.css).
+const MOBILE_QUERY = "(max-width: 1023px)";
+
+function subscribeMobile(onChange: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function useIsMobile(): boolean {
+  return useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => false
+  );
+}
+
+// Same idle expiry as StorePage's shuffle session.
+const RESTORE_TTL_MS = 30 * 60 * 1000;
+
+interface RestoredList {
+  products: Product[];
+  page: number;
+  lastPage: number;
+  total: number;
+  sort: SortOption;
+  appliedRange: { min: number | null; max: number | null };
+  minPrice: string;
+  maxPrice: string;
+  scrollY: number;
+}
 
 type SortOption = "" | "price-asc" | "price-desc" | "name-asc";
 
@@ -68,8 +111,14 @@ export default function CategoryResults({
   description,
   headerExtra,
   pageSize = PAGE_SIZE,
-  cardLayout = "column",
+  cardLayout = "market",
+  infinite: alwaysInfinite = false,
+  restoreKey,
 }: CategoryResultsProps) {
+  // Phones and tablets always get the continuous list; numbered pages are
+  // a desktop-only thing.
+  const isMobile = useIsMobile();
+  const infinite = alwaysInfinite || isMobile;
   const dict = useDictionary();
   const router = useRouter();
   const pathname = usePathname();
@@ -100,13 +149,158 @@ export default function CategoryResults({
   const [lastPage, setLastPage] = useState(initialLastPage);
   const [total, setTotal] = useState(initialTotal);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const isFirstRender = useRef(true);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  // Infinite mode: only the latest request may update the list (a sort
+  // change while a "load more" is in flight must win over it).
+  const requestIdRef = useRef(0);
+  // Scroll position to jump back to once restored products are rendered;
+  // while pending, nothing may overwrite the saved session.
+  const pendingScrollRef = useRef<number | null>(null);
+  const storageKey = infinite && restoreKey ? `gooz:list:${restoreKey}` : null;
+
+  function buildParams(
+    n: number,
+    sortOption: SortOption,
+    range: { min: number | null; max: number | null }
+  ): GetProductsParams {
+    return {
+      page: n,
+      per_page: pageSize,
+      category_id: mode === "category" ? categoryId : undefined,
+      brand_id: mode === "brand" ? brandId : undefined,
+      q: mode === "search" ? searchQuery : undefined,
+      min_price: range.min ?? undefined,
+      max_price: range.max ?? undefined,
+      ...(mode === "collection" ? baseParams : {}),
+      ...(sortOption ? SORT_TO_PARAMS[sortOption] : {}),
+    };
+  }
+
+  // Infinite mode's only way of fetching: page 1 replaces the list (new
+  // sort/filter), any later page is appended to it.
+  function loadInfinite(n: number, sortOption: SortOption, range: { min: number | null; max: number | null }) {
+    const requestId = ++requestIdRef.current;
+    if (n === 1) setLoading(true);
+    else setLoadingMore(true);
+
+    getProductsPage(buildParams(n, sortOption, range))
+      .then((result) => {
+        if (requestId !== requestIdRef.current) return;
+        setProducts((previous) => {
+          if (n === 1) return result.products;
+          const seen = new Set(previous.map((product) => product.id));
+          return [...previous, ...result.products.filter((product) => !seen.has(product.id))];
+        });
+        setPageState(n);
+        setLastPage(result.lastPage);
+        setTotal(result.total);
+      })
+      .catch(() => {
+        if (requestId === requestIdRef.current && n === 1) setProducts([]);
+      })
+      .finally(() => {
+        if (requestId !== requestIdRef.current) return;
+        setLoading(false);
+        setLoadingMore(false);
+      });
+  }
+
+  // Back from a product page: put the list back exactly as it was.
+  useEffect(() => {
+    if (!storageKey) return;
+    const saved = readSessionState<RestoredList>(storageKey, RESTORE_TTL_MS);
+    if (!saved || saved.products.length === 0) return;
+    setProducts(saved.products);
+    setPageState(saved.page);
+    setLastPage(saved.lastPage);
+    setTotal(saved.total);
+    setSort(saved.sort);
+    setAppliedRange(saved.appliedRange);
+    setMinPrice(saved.minPrice);
+    setMaxPrice(saved.maxPrice);
+    pendingScrollRef.current = saved.scrollY;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const target = pendingScrollRef.current;
+    if (target === null) return;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, target));
+    const timer = window.setTimeout(() => {
+      window.scrollTo(0, target);
+      pendingScrollRef.current = null;
+    }, 300);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [products]);
+
+  // Keeps the saved session current (throttled on scroll), so it's already
+  // up to date when the shopper taps a product and this page unmounts.
+  useEffect(() => {
+    if (!storageKey) return;
+    const key = storageKey;
+    let timer: number | undefined;
+    function save() {
+      timer = undefined;
+      if (pendingScrollRef.current !== null) return;
+      writeSessionState<RestoredList>(key, {
+        products,
+        page,
+        lastPage,
+        total,
+        sort,
+        appliedRange,
+        minPrice,
+        maxPrice,
+        scrollY: window.scrollY,
+      });
+    }
+    function handleScroll() {
+      if (timer === undefined) timer = window.setTimeout(save, 200);
+    }
+    save();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+    // minPrice/maxPrice are left out on purpose: typing in the price inputs
+    // shouldn't rewrite the session on every keystroke — they're saved with
+    // the next scroll or list change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, products, page, lastPage, total, sort, appliedRange]);
+
+  // Infinite mode: fetch the next page a bit before the shopper reaches the
+  // end of the list. Re-armed after every load, so a short list on a tall
+  // screen keeps loading until the screen is full or the list is complete.
+  useEffect(() => {
+    if (!infinite) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel || page >= lastPage || loading || loadingMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) loadInfinite(page + 1, sort, appliedRange);
+      },
+      { rootMargin: "800px 0px" }
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [infinite, page, lastPage, loading, loadingMore, sort, appliedRange]);
 
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
+
+    // Infinite mode fetches through loadInfinite instead.
+    if (infinite) return;
 
     if (isEmptySearch) {
       setProducts([]);
@@ -118,19 +312,7 @@ export default function CategoryResults({
     let cancelled = false;
     setLoading(true);
 
-    const params: GetProductsParams = {
-      page,
-      per_page: pageSize,
-      category_id: mode === "category" ? categoryId : undefined,
-      brand_id: mode === "brand" ? brandId : undefined,
-      q: mode === "search" ? searchQuery : undefined,
-      min_price: appliedRange.min ?? undefined,
-      max_price: appliedRange.max ?? undefined,
-      ...(mode === "collection" ? baseParams : {}),
-      ...(sort ? SORT_TO_PARAMS[sort] : {}),
-    };
-
-    getProductsPage(params)
+    getProductsPage(buildParams(page, sort, appliedRange))
       .then((result) => {
         if (cancelled) return;
         setProducts(result.products);
@@ -169,11 +351,19 @@ export default function CategoryResults({
   }
 
   function applyPriceFilter() {
-    setAppliedRange({
+    const range = {
       min: minPrice.trim() ? Number(minPrice) : null,
       max: maxPrice.trim() ? Number(maxPrice) : null,
-    });
-    goToPage(1);
+    };
+    setAppliedRange(range);
+    if (infinite) loadInfinite(1, sort, range);
+    else goToPage(1);
+  }
+
+  function changeSort(value: SortOption) {
+    setSort(value);
+    if (infinite) loadInfinite(1, value, appliedRange);
+    else goToPage(1);
   }
 
   return (
@@ -195,10 +385,7 @@ export default function CategoryResults({
               className={styles.sortSelect}
               aria-label={dict.category.sortBy}
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value as SortOption);
-                goToPage(1);
-              }}
+              onChange={(e) => changeSort(e.target.value as SortOption)}
             >
               <option value="">{dict.category.sortDefault}</option>
               {Object.entries(SORT_LABELS).map(([value, label]) => (
@@ -264,7 +451,24 @@ export default function CategoryResults({
         )}
       </div>
 
-      <Pagination page={page} lastPage={lastPage} loading={loading} pageHref={pageHref} onNavigate={goToPage} />
+      {infinite && (
+        <>
+          <div ref={sentinelRef} aria-hidden="true" />
+          {loadingMore && (
+            <p className={styles.loadingMore} role="status">
+              {dict.category.loadingMore}
+            </p>
+          )}
+        </>
+      )}
+      {/* Also hidden by CSS below the desktop breakpoint, so the server
+          render (which can't know the screen size) never flashes it on a
+          phone before the continuous list takes over. */}
+      {!alwaysInfinite && !isMobile && (
+        <div className={styles.paginationDesktop}>
+          <Pagination page={page} lastPage={lastPage} loading={loading} pageHref={pageHref} onNavigate={goToPage} />
+        </div>
+      )}
     </section>
   );
 }

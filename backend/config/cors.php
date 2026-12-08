@@ -41,7 +41,9 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // Lets the admin read the filename of a download (Galerie médias:
+    // images and per-product ZIPs) from a cross-origin response.
+    'exposed_headers' => ['Content-Disposition'],
 
     'max_age' => 0,
 

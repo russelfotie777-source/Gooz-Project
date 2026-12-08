@@ -39,5 +39,5 @@ export default function RecentlyViewedSection({ excludeProductId }: RecentlyView
 
   if (products.length === 0) return null;
 
-  return <ProductSection titleKey="recentlyViewedTitle" products={products} cardLayout="column" />;
+  return <ProductSection titleKey="recentlyViewedTitle" products={products} cardLayout="market" />;
 }

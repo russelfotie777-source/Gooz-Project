@@ -51,10 +51,66 @@ function distributeColumns<T>(items: T[], columnCount: number): T[][] {
   return columns;
 }
 
-function shuffled<T>(items: T[]): T[] {
-  const copy = [...items];
+// The shuffle is per SESSION, not per visit: one random seed is drawn the
+// first time this page opens in a tab (or the installed PWA) and kept in
+// sessionStorage, so going into a product and coming back lands on the same
+// order — and the same scroll position — instead of a brand new shuffle.
+// sessionStorage dies with the tab/app, so the next launch gets a fresh
+// seed; SESSION_TTL_MS also expires it after a long idle period, for a PWA
+// left open in the background for days.
+const SESSION_KEY = "gooz:store-session";
+const SESSION_TTL_MS = 30 * 60 * 1000;
+
+interface StoreSession {
+  seed: number;
+  visibleCount: number;
+  scrollY: number;
+  touchedAt: number;
+}
+
+function readSession(): StoreSession | null {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const session = JSON.parse(raw) as StoreSession;
+    if (typeof session.seed !== "number" || Date.now() - session.touchedAt > SESSION_TTL_MS) {
+      return null;
+    }
+    return session;
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(session: Omit<StoreSession, "touchedAt">) {
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, touchedAt: Date.now() }));
+  } catch {
+    // Private mode / storage full — the page still works, just without
+    // keeping its order across navigations.
+  }
+}
+
+// mulberry32 — tiny seeded PRNG, so the same seed always replays the exact
+// same shuffle.
+function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Sorted by id first so the result depends only on the seed and the set of
+// products, not on whatever order the API happened to return them in.
+function shuffled(items: Product[], seed: number): Product[] {
+  const random = seededRandom(seed);
+  const copy = [...items].sort((a, b) => a.id - b.id);
   for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
@@ -62,13 +118,12 @@ function shuffled<T>(items: T[]): T[] {
 
 // Reached from the mobile bottom nav's "store" slot — a browse-everything
 // page, deliberately not another filterable/sortable grid like Catalogue/
-// CategoryResults: every visit should feel like rummaging through the full
-// shop in a different order, not a predictable list.
+// CategoryResults: every session should feel like rummaging through the
+// full shop in a different order, not a predictable list.
 //
 // Starts in the exact order the server sent (so hydration has nothing to
-// mismatch) and is reshuffled right after mount. Math.random() only exists
-// client-side, and even if it didn't, shuffling in the Server Component
-// would still land every visitor on the SAME order for as long as that
+// mismatch) and is reshuffled right after mount. Shuffling in the Server
+// Component would land every visitor on the SAME order for as long as that
 // request stays cached (see page.tsx's own comment) — only a shuffle that
 // runs in each visitor's own browser gives each of them their own order.
 export default function StorePage({ products }: StorePageProps) {
@@ -78,11 +133,64 @@ export default function StorePage({ products }: StorePageProps) {
   const [columnCount, setColumnCount] = useState(2);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const seedRef = useRef<number | null>(null);
+  // Scroll position to jump back to once the restored cards are rendered;
+  // while it's pending, scroll events must not overwrite the saved value.
+  const pendingScrollRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setOrdered(shuffled(products));
+    const saved = readSession();
+    const seed = saved?.seed ?? Math.floor(Math.random() * 4294967296);
+    seedRef.current = seed;
+    setOrdered(shuffled(products, seed));
+    if (saved) {
+      setVisibleCount(Math.max(INITIAL_BATCH, saved.visibleCount));
+      pendingScrollRef.current = saved.scrollY;
+    }
+    writeSession({
+      seed,
+      visibleCount: saved?.visibleCount ?? INITIAL_BATCH,
+      scrollY: saved?.scrollY ?? 0,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Back from a product: restore the scroll position once the cards that
+  // were loaded before are rendered again. Re-applied once more a bit later
+  // in case images settling changed the layout height in between.
+  useEffect(() => {
+    const target = pendingScrollRef.current;
+    if (target === null || seedRef.current === null) return;
+    const frame = requestAnimationFrame(() => window.scrollTo(0, target));
+    const timer = window.setTimeout(() => {
+      window.scrollTo(0, target);
+      pendingScrollRef.current = null;
+    }, 300);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [ordered, visibleCount]);
+
+  // Keeps the session's position up to date (throttled) so it's already
+  // saved by the time the shopper taps a product and this page unmounts.
+  useEffect(() => {
+    let timer: number | undefined;
+    function save() {
+      timer = undefined;
+      if (seedRef.current === null || pendingScrollRef.current !== null) return;
+      writeSession({ seed: seedRef.current, visibleCount, scrollY: window.scrollY });
+    }
+    function handleScroll() {
+      if (timer === undefined) timer = window.setTimeout(save, 200);
+    }
+    save();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [visibleCount]);
 
   useEffect(() => {
     function updateColumnCount() {
@@ -167,7 +275,7 @@ export default function StorePage({ products }: StorePageProps) {
                 <div className={styles.column} key={columnIndex}>
                   {column.map(({ product, key }) => (
                     <div className={styles.cardWrap} key={key}>
-                      <ProductCard product={product} layout="column" />
+                      <ProductCard product={product} layout="market" />
                     </div>
                   ))}
                 </div>
