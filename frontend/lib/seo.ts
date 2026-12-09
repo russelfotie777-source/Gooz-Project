@@ -66,7 +66,20 @@ export interface ShareImage {
 // how product/category/brand pages used to lose og:site_name, og:url,
 // og:locale and the fallback image (and categories/brands without an image
 // lost every og:* tag). So every page builds the full object here.
-export function openGraphFor(lang: Locale, path: string, opts: { title?: string; description?: string; images?: ShareImage[] } = {}) {
+// images: "file" = the route has its own opengraph-image file (see
+// products/[id]/opengraph-image.tsx). The images key is then left out
+// entirely: in practice an explicit openGraph.images set here wins over the
+// generated file, despite what the docs suggest.
+export function openGraphFor(
+  lang: Locale,
+  path: string,
+  opts: { title?: string; description?: string; images?: ShareImage[] | "file" } = {}
+) {
+  const images =
+    opts.images === "file"
+      ? {}
+      : { images: opts.images && opts.images.length > 0 ? opts.images : [defaultOgImage(lang)] };
+
   return {
     siteName: SITE_NAME,
     type: "website" as const,
@@ -75,7 +88,7 @@ export function openGraphFor(lang: Locale, path: string, opts: { title?: string;
     url: localizedPath(lang, path),
     title: opts.title,
     description: opts.description,
-    images: opts.images && opts.images.length > 0 ? opts.images : [defaultOgImage(lang)],
+    ...images,
   };
 }
 
@@ -86,7 +99,7 @@ interface PageMetadataInput {
   /** Plain string: filled into the layout's "%s — Shopitech" template. */
   title: string | { absolute: string };
   description: string;
-  images?: ShareImage[];
+  images?: ShareImage[] | "file";
   robots?: Metadata["robots"];
 }
 

@@ -72,6 +72,12 @@ describe("openGraphFor", () => {
     expect(openGraphFor("en", "marques/hp", { images: [] }).images).toEqual([defaultOgImage("en")]);
   });
 
+  test("leaves images out entirely when the route generates its own (opengraph-image file)", () => {
+    const og = openGraphFor("fr", "products/1-tv", { images: "file" });
+    expect(og).not.toHaveProperty("images");
+    expect(og).toMatchObject({ siteName: "Shopitech", url: "/fr/products/1-tv" });
+  });
+
   test("uses the page's own image when it has one", () => {
     const images = [{ url: "https://cdn.example/tv.jpg", alt: "TV" }];
     expect(openGraphFor("fr", "products/1-tv", { images }).images).toEqual(images);

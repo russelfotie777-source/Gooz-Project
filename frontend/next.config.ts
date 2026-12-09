@@ -67,6 +67,13 @@ const nextConfig: NextConfig = {
   // Smaller, self-contained output for a containerized deploy — no effect
   // on `next dev`/`next start`.
   output: "standalone",
+  // The product share card (app/[lang]/products/[id]/opengraph-image.tsx)
+  // reads its Sora font files from assets/fonts at request time — a path
+  // built at runtime, which Next's file tracing can't see on its own, so the
+  // standalone build (Dockerfile) would ship without them.
+  outputFileTracingIncludes: {
+    "/[[]lang[]]/products/**": ["./assets/fonts/**/*"],
+  },
   experimental: {
     // Lets BottomNav's <ViewTransition name="bottom-nav-..."> wrappers
     // actually animate — every tab is its own page (Home/Boutique/Panier/

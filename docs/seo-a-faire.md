@@ -32,5 +32,6 @@ Fait : Facebook, Instagram et TikTok sont reliés dans le pied de page et dans l
 ## Pense-bête : à ne pas oublier au déploiement
 
 - Les images de partage `frontend/public/og/og-shopitech-fr.png` et `-en.png` reprennent le titre de l'accueil, les zones de livraison et les moyens de paiement : à refaire si l'un d'eux change.
+- Chaque fiche produit a sa propre image de partage, générée à la volée (`frontend/app/[lang]/products/[id]/opengraph-image.tsx`) : photo, marque, nom, catégorie, livraison et paiement, sans prix (WhatsApp et Facebook gardent les aperçus en cache plusieurs jours). Les textes livraison et paiement sont dans `seo.shareCard` des dictionnaires. Après déploiement, tester une fiche dans le débogueur de partage Facebook.
 
 - Définir la variable d'environnement `NEXT_PUBLIC_SITE_URL` avec le vrai nom de domaine (aujourd'hui elle n'est pas définie en local et retombe sur `localhost:3000`). Sans ça, le sitemap, le canonical et les images de partage pointeront vers la mauvaise adresse une fois en ligne.

@@ -842,6 +842,10 @@ const en: Dictionary = {
       "WiFi routers, security cameras, switches, cables and computer accessories. Delivery in Douala and Yaoundé, pay by Mobile Money or cash on delivery.",
     homeHeading: "Shopitech, networking, CCTV and computer equipment in Cameroon",
     pageNumber: (page: number): string => `Page ${page}`,
+    shareCard: {
+      delivery: "Delivery in Douala and Yaoundé",
+      payment: "Mobile Money or cash on delivery",
+    },
     pageDescriptions: {
       about:
         "Shopitech, the online store of iTech Services SARL in Douala: networking, CCTV, computer equipment and accessories.",

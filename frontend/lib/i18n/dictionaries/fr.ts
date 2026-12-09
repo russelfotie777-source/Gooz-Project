@@ -860,6 +860,12 @@ const fr = {
       "Routeurs WiFi, caméras de surveillance, switches, câbles et accessoires informatiques. Livraison à Douala et Yaoundé, paiement Mobile Money ou à la livraison.",
     homeHeading: "Shopitech, matériel réseau, vidéosurveillance et informatique au Cameroun",
     pageNumber: (page: number): string => `Page ${page}`,
+    // Product share card (products/[id]/opengraph-image.tsx). No price on
+    // purpose: WhatsApp/Facebook cache previews for days.
+    shareCard: {
+      delivery: "Livraison à Douala et Yaoundé",
+      payment: "Mobile Money ou à la livraison",
+    },
     pageDescriptions: {
       about:
         "Shopitech, boutique en ligne de iTech Services SARL à Douala : matériel réseau, vidéosurveillance, informatique et accessoires.",

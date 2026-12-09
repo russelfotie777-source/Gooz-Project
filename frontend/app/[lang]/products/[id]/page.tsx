@@ -62,7 +62,6 @@ export async function generateMetadata({
     return {};
   }
 
-  const primaryImage = product.images.find((img) => img.is_primary) ?? product.images[0];
   const description = metaDescription(
     product.meta_description?.trim() ||
       product.description?.trim() ||
@@ -74,7 +73,8 @@ export async function generateMetadata({
     path: productPath(product).replace(/^\//, ""),
     title: product.name,
     description,
-    images: primaryImage ? [{ url: resolveMediaUrl(primaryImage.image_url), alt: product.name }] : undefined,
+    // Share image = the product card from the colocated opengraph-image.tsx.
+    images: "file",
   });
 }
 
