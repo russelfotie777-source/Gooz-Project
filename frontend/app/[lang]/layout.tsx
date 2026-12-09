@@ -10,8 +10,10 @@ import SupportButton from "@/components/SupportButton/SupportButton";
 import ToastProvider from "@/components/ToastProvider/ToastProvider";
 import ViewTransitionErrorSuppressor from "@/components/ViewTransitionErrorSuppressor/ViewTransitionErrorSuppressor";
 import WhatsAppButton from "@/components/WhatsAppButton/WhatsAppButton";
-import { isLocale, locales } from "@/lib/i18n/config";
+import { isLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
+import { getDictionary } from "@/lib/i18n/getDictionary";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
 import { organizationSchema, websiteSchema } from "@/lib/structuredData";
 import "../globals.css";
@@ -45,11 +47,6 @@ const inter = Inter({
   weight: ["400", "500", "700"],
 });
 
-const DESCRIPTIONS = {
-  fr: "Shopitech — Découvrez un univers d'articles",
-  en: "Shopitech — Discover a world of products",
-};
-
 export async function generateMetadata({
   params,
 }: {
@@ -58,41 +55,31 @@ export async function generateMetadata({
   const { lang } = await params;
   const resolvedLang = isLocale(lang) ? lang : "fr";
 
-  // Was a single static object shared by both locales — no hreflang/
-  // alternates.languages at all, which search engines need to serve the
-  // right locale to the right audience instead of treating /fr and /en as
-  // duplicate content.
   return {
     metadataBase: new URL(SITE_URL),
     // Child routes (product/category/etc — see their own generateMetadata)
     // set title as a plain string, which fills "%s" here instead of
     // repeating "— Shopitech" everywhere. Pages that don't set their own
-    // title (none should, past Phase C) fall back to `default`.
+    // title fall back to `default`.
     title: {
-      default: "Shopitech",
-      template: "%s — Shopitech",
+      default: SITE_NAME,
+      template: `%s — ${SITE_NAME}`,
     },
-    description: DESCRIPTIONS[resolvedLang],
-    alternates: {
-      canonical: `/${resolvedLang}`,
-      languages: Object.fromEntries(locales.map((locale) => [locale, `/${locale}`])),
-    },
+    description: getDictionary(resolvedLang).seo.homeDescription,
+    // No `alternates` here on purpose: a canonical set at this level is
+    // inherited by every page that doesn't set its own — which used to make
+    // the login page, search results and "not found" pages all declare the
+    // homepage as their canonical URL. Every indexable page sets its own
+    // canonical + hreflang via pageMetadata() (lib/seo.ts); the rest have
+    // none, which is correct for noindex pages.
+    //
+    // Fallback share data for pages without their own openGraph (account
+    // pages, 404...). No og:url here for the same reason as above.
     openGraph: {
-      siteName: "Shopitech",
+      siteName: SITE_NAME,
       type: "website",
       locale: resolvedLang === "fr" ? "fr_FR" : "en_US",
-      // Fallback for pages that don't set their own (product pages use
-      // their actual photo instead — see products/[id]/page.tsx). Reuses
-      // the existing logo asset; a dedicated 1200x630 OG creative is a
-      // design task, out of scope here.
-      images: [
-        {
-          url: "/logo-shopitech-primaire/logoFichier 5version F.png",
-          width: 315,
-          height: 62,
-          alt: "Shopitech",
-        },
-      ],
+      images: [DEFAULT_OG_IMAGE],
     },
     manifest: "/manifest.json",
     // No explicit `icons` here on purpose: app/favicon.ico already makes

@@ -1,10 +1,11 @@
 # Shopitech
 
-> Shopitech est une boutique en ligne (e-commerce) qui vend des appareils électroniques et électroménagers : télévisions, caméras de sécurité, électroménager, informatique, réseau, et accessoires. Livraison au Cameroun, paiement en ligne ou à la livraison. Le site est disponible en français (`/fr`) et en anglais (`/en`).
+> Shopitech est la boutique en ligne de iTech Services SARL (Douala, Cameroun). Elle vend du matériel réseau et informatique : routeurs et points d'accès WiFi, switches (dont PoE), modems 4G/5G, caméras de vidéosurveillance et enregistreurs NVR/DVR, contrôle d'accès, câbles et fibre optique, stockage, claviers, souris et accessoires informatiques. Livraison à Douala et Yaoundé (ou retrait en entrepôt), paiement par Mobile Money (MTN, Orange), carte bancaire ou en espèces à la livraison. Le site est disponible en français (`/fr`) et en anglais (`/en`).
 
 ## Sections principales
 
 - [Accueil](/fr) — nouveautés, promotions en cours, catégories et marques mises en avant.
+- [Toute la boutique](/fr/boutique) — l'ensemble du catalogue.
 - Catégories (`/fr/categories/{slug}`) — chaque catégorie liste les produits actifs disponibles, avec prix, marque et filtres (prix, marque, couleur).
 - Fiches produit (`/fr/products/{id}-{slug}`) — nom, description, prix, marque, variantes (couleur, etc.), stock, et livraison.
 - [Recherche](/fr/recherche) — recherche par nom ou référence produit.
@@ -12,7 +13,7 @@
 
 ## Marques proposées
 
-Hisense, Electrolux, Samsung, Hikvision, Tenda, Dahua, PixLink, LG, et d'autres marques ajoutées régulièrement — la liste à jour est visible sur la page d'accueil.
+TP-Link, Tenda, Ubiquiti, Hikvision, Tiandy, Huawei, Samsung, HP, Dell, Lenovo, Asus, Logitech, SanDisk, Western Digital, Grandstream, et d'autres marques ajoutées régulièrement — la liste à jour est sur [la page des marques](/fr/marques).
 
 ## Notes pour les agents et robots
 

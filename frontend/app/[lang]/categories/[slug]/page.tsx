@@ -1,35 +1,56 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import CategoryPage from "@/components/CategoryPage/CategoryPage";
 import StructuredData from "@/components/StructuredData/StructuredData";
-import { getCategories } from "@/lib/api";
+import { getCategories, resolveMediaUrl } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { parsePageParam } from "@/lib/pagination";
-import { canonicalAlternates } from "@/lib/seo";
+import { pageMetadata, paginatedPath } from "@/lib/seo";
 import { categoryBreadcrumb } from "@/lib/structuredData";
 
 // Duplicates CategoryPage's own getCategories() call — Next dedupes
 // identical fetches within one request, so this doesn't cost a second
-// round-trip. Returns the parent's default metadata if the slug doesn't
-// match anything; CategoryPage's own notFound() call is what actually 404s.
+// round-trip. An unknown slug renders the not-found page right here (see
+// below); CategoryPage keeps its own notFound() for when this returned early.
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string; slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }): Promise<Metadata> {
   const { lang, slug } = await params;
+  const { page } = await searchParams;
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
-  const categories = await getCategories().catch(() => []);
-  const category = categories.find((c) => c.slug === slug);
+  const pageNumber = parsePageParam(page);
 
-  if (!category) return {};
+  let categories: Awaited<ReturnType<typeof getCategories>>;
+  try {
+    categories = await getCategories();
+  } catch {
+    // Backend unreachable: no metadata, but never a 404 for what may be a
+    // perfectly real category — the page itself decides, as before.
+    return {};
+  }
+  const category = categories.find((item) => item.slug === slug);
+  // The list loaded fine and the slug isn't in it: render the not-found
+  // page (noindex, no canonical). Status stays 200 — see the note on
+  // app/[lang]/loading.tsx in products/[id]/page.tsx.
+  if (!category) notFound();
 
-  return {
-    title: category.name,
-    description: getDictionary(resolvedLang).seo.categoryDescription(category.name),
-    alternates: canonicalAlternates(resolvedLang, `categories/${category.slug}`),
-    openGraph: category.image ? { images: [category.image] } : undefined,
-  };
+  const { seo } = getDictionary(resolvedLang);
+  const pageLabel = pageNumber > 1 ? ` — ${seo.pageNumber(pageNumber)}` : "";
+
+  return pageMetadata({
+    lang: resolvedLang,
+    // Page 2+ is its own canonical URL (see paginatedPath) with its own
+    // title, so the products listed only there stay discoverable.
+    path: paginatedPath(`categories/${category.slug}`, pageNumber),
+    title: `${category.name}${pageLabel}`,
+    description: `${seo.categoryDescription(category.name)}${pageNumber > 1 ? ` ${seo.pageNumber(pageNumber)}.` : ""}`,
+    images: category.image ? [{ url: resolveMediaUrl(category.image), alt: category.name }] : undefined,
+  });
 }
 
 export default async function Page({

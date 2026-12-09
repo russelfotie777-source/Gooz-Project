@@ -27,7 +27,8 @@ Dès que les comptes réseaux sociaux de Shopitech/iTech Services sont créés :
 
 ## 4. Volontairement mis de côté (pas urgent aujourd'hui)
 
-- **Pagination et filtres du catalogue non reflétés dans l'URL** : aujourd'hui, changer de page ou filtrer dans le catalogue ne change pas l'adresse affichée dans le navigateur (tout se passe en JavaScript côté client). Conséquence : Google et les IA ne voient que la toute première page de chaque catégorie/catalogue, jamais la suite. Sans impact tant que le catalogue reste petit (une catégorie avec moins de 9-10 produits tient sur une seule page), mais si le catalogue grossit beaucoup, ça vaudra le coup de revoir ça — c'est un changement d'architecture (pas une correction rapide), donc à traiter comme un chantier à part le moment venu.
+- **Filtres du catalogue non reflétés dans l'URL** : la pagination l'est désormais (`?page=2`), avec un canonical et un titre propres à chaque page, donc Google voit toute la catégorie. Les filtres (prix, marque, tri) restent côté client, ce qui est voulu : des pages filtrées indexées créeraient surtout du contenu en double.
+- **Pages introuvables en code 200** : un produit, une catégorie ou une marque inexistants affichent la page « introuvable » avec un `noindex`, mais le code HTTP reste 200, parce que `app/[lang]/loading.tsx` envoie l'écran de chargement avant que la page sache si le contenu existe. Google n'indexe pas ces pages, la Search Console peut seulement les lister en « soft 404 ». Obtenir une vraie 404 imposerait de retirer l'écran de chargement de ces trois types de pages.
 
 ## Pense-bête : à ne pas oublier au déploiement
 

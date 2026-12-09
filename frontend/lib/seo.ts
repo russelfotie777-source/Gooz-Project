@@ -1,4 +1,5 @@
-import { locales, type Locale } from "./i18n/config";
+import type { Metadata } from "next";
+import { defaultLocale, locales, type Locale } from "./i18n/config";
 
 // path has no leading slash and no locale prefix, e.g. "" (home),
 // "categories/tv", "products/42-iphone". Centralizes the /{lang}/{path}
@@ -7,8 +8,14 @@ export function localizedPath(lang: Locale, path: string): string {
   return path ? `/${lang}/${path}` : `/${lang}`;
 }
 
+// x-default tells search engines which version to show a visitor whose
+// language matches none of the listed ones — French, the site's default
+// locale (same fallback proxy.ts uses for a bare "/").
 export function hreflangAlternates(path: string): Record<string, string> {
-  return Object.fromEntries(locales.map((locale) => [locale, localizedPath(locale, path)]));
+  return {
+    ...Object.fromEntries(locales.map((locale) => [locale, localizedPath(locale, path)])),
+    "x-default": localizedPath(defaultLocale, path),
+  };
 }
 
 export function canonicalAlternates(lang: Locale, path: string) {
@@ -18,6 +25,87 @@ export function canonicalAlternates(lang: Locale, path: string) {
   };
 }
 
+// Page 1 keeps the bare path (one canonical URL, never "?page=1"); every
+// later page is its own canonical URL — pointing page 2+ at page 1 would
+// tell search engines to ignore the products only listed there.
+export function paginatedPath(path: string, page: number): string {
+  return page > 1 ? `${path}?page=${page}` : path;
+}
+
 // Account/session pages: nothing publicly indexable, and most require a
 // login a crawler doesn't have — see app/robots.ts for the same list.
 export const NOINDEX = { index: false, follow: false } as const;
+
+export const SITE_NAME = "Shopitech";
+
+const OG_LOCALES: Record<Locale, string> = { fr: "fr_FR", en: "en_US" };
+
+// Fallback share image for every page without one of its own. Reuses the
+// existing logo asset; a dedicated 1200x630 creative is a design task.
+export const DEFAULT_OG_IMAGE = {
+  url: "/logo-shopitech-primaire/logoFichier 5version F.png",
+  width: 315,
+  height: 62,
+  alt: SITE_NAME,
+};
+
+export interface ShareImage {
+  url: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
+// Next.js merges metadata shallowly: a page that sets `openGraph` at all
+// replaces the layout's whole openGraph object, it doesn't extend it. That's
+// how product/category/brand pages used to lose og:site_name, og:url,
+// og:locale and the fallback image (and categories/brands without an image
+// lost every og:* tag). So every page builds the full object here.
+export function openGraphFor(lang: Locale, path: string, opts: { title?: string; description?: string; images?: ShareImage[] } = {}) {
+  return {
+    siteName: SITE_NAME,
+    type: "website" as const,
+    locale: OG_LOCALES[lang],
+    alternateLocale: locales.filter((locale) => locale !== lang).map((locale) => OG_LOCALES[locale]),
+    url: localizedPath(lang, path),
+    title: opts.title,
+    description: opts.description,
+    images: opts.images && opts.images.length > 0 ? opts.images : [DEFAULT_OG_IMAGE],
+  };
+}
+
+interface PageMetadataInput {
+  lang: Locale;
+  /** Same shape as localizedPath's path; may carry "?page=N" (see paginatedPath). */
+  path: string;
+  /** Plain string: filled into the layout's "%s — Shopitech" template. */
+  title: string | { absolute: string };
+  description: string;
+  images?: ShareImage[];
+  robots?: Metadata["robots"];
+}
+
+// One call per indexable page: title, description, canonical + hreflang and
+// a complete openGraph, always consistent with each other.
+export function pageMetadata({ lang, path, title, description, images, robots }: PageMetadataInput): Metadata {
+  const plainTitle = typeof title === "string" ? title : title.absolute;
+
+  return {
+    title,
+    description,
+    alternates: canonicalAlternates(lang, path),
+    openGraph: openGraphFor(lang, path, { title: plainTitle, description, images }),
+    ...(robots ? { robots } : {}),
+  };
+}
+
+// Google cuts meta descriptions around 155-160 characters; product
+// descriptions come straight from the back office and can be long, or hold
+// line breaks. Cuts on a word boundary and adds an ellipsis.
+export function metaDescription(text: string, max = 160): string {
+  const flat = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.-]+$/, "")}…`;
+}

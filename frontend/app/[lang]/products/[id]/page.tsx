@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ProductPage from "@/components/ProductPage/ProductPage";
 import StructuredData from "@/components/StructuredData/StructuredData";
 import {
+  ApiValidationError,
   getAlsoViewedProducts,
   getBanners,
   getProduct,
@@ -14,9 +15,10 @@ import {
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { productPath } from "@/lib/productUrl";
-import { canonicalAlternates, localizedPath } from "@/lib/seo";
+import { localizedPath, metaDescription, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
 import { productBreadcrumb, productSchema } from "@/lib/structuredData";
+import type { Product } from "@/lib/types";
 
 // parseInt stops at the first non-digit, so "42-iphone-15-pro" and a bare
 // "42" (old/shared link, see lib/productUrl.ts) both resolve the same way —
@@ -34,27 +36,36 @@ export async function generateMetadata({
   const { lang, id } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
   const numericId = parseProductId(id);
-  const product = numericId === null ? null : await getProduct(numericId).catch(() => null);
+  if (numericId === null) notFound();
 
-  if (!product) return {};
+  let product: Product;
+  try {
+    product = await getProduct(numericId);
+  } catch (error) {
+    // Only a real "this product doesn't exist" renders the not-found page
+    // from here (noindex, no canonical). The HTTP status stays 200 all the
+    // same: app/[lang]/loading.tsx streams its spinner before this runs,
+    // and headers can't change after that (see Next's loading.md, "Status
+    // Codes"). A backend hiccup must never turn a real product into a
+    // not-found page: the page below handles that case as before.
+    if (error instanceof ApiValidationError && error.status === 404) notFound();
+    return {};
+  }
 
   const primaryImage = product.images.find((img) => img.is_primary) ?? product.images[0];
-  const description =
+  const description = metaDescription(
     product.meta_description?.trim() ||
-    product.description?.trim() ||
-    getDictionary(resolvedLang).seo.productDescriptionFallback(product.name);
-  const path = productPath(product).replace(/^\//, "");
+      product.description?.trim() ||
+      getDictionary(resolvedLang).seo.productDescriptionFallback(product.name)
+  );
 
-  return {
+  return pageMetadata({
+    lang: resolvedLang,
+    path: productPath(product).replace(/^\//, ""),
     title: product.name,
     description,
-    alternates: canonicalAlternates(resolvedLang, path),
-    openGraph: {
-      title: product.name,
-      description,
-      images: primaryImage ? [resolveMediaUrl(primaryImage.image_url)] : undefined,
-    },
-  };
+    images: primaryImage ? [{ url: resolveMediaUrl(primaryImage.image_url), alt: product.name }] : undefined,
+  });
 }
 
 export default async function Page({ params }: { params: Promise<{ lang: string; id: string }> }) {
