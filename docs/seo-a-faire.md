@@ -10,13 +10,9 @@ Dès qu'il y a de vrais avis approuvés sur au moins quelques produits :
 - Ajouter le schéma `AggregateRating` (note moyenne + nombre d'avis) sur les fiches produit — c'est ce qui fait apparaître les étoiles ⭐ dans les résultats Google et que lisent les IA shopping.
 - Ne surtout pas l'ajouter avant d'avoir de vrais avis : Google sanctionne les données structurées avec une note fabriquée ou vide.
 
-## 2. Dès que les vrais réseaux sociaux existent
+## 2. Réseaux sociaux
 
-Les icônes Facebook/Instagram/TikTok du footer pointent aujourd'hui vers `#` (aucune vraie page).
-
-Dès que les comptes réseaux sociaux de Shopitech/iTech Services sont créés :
-- Mettre les vraies URLs dans le footer.
-- Les ajouter aussi au schéma `Organization` (`sameAs`) — ça aide Google et les IA à confirmer que c'est bien la même entreprise sur plusieurs plateformes, et ça renforce la fiche d'identité de la marque.
+Fait : Facebook, Instagram et TikTok sont reliés dans le pied de page et dans le schéma `Organization` (`sameAs`), depuis `SOCIAL_LINKS` dans `frontend/lib/contact.ts`.
 
 ## 3. Actions à faire hors du code (par toi, pas par moi)
 
@@ -30,6 +26,11 @@ Dès que les comptes réseaux sociaux de Shopitech/iTech Services sont créés :
 - **Filtres du catalogue non reflétés dans l'URL** : la pagination l'est désormais (`?page=2`), avec un canonical et un titre propres à chaque page, donc Google voit toute la catégorie. Les filtres (prix, marque, tri) restent côté client, ce qui est voulu : des pages filtrées indexées créeraient surtout du contenu en double.
 - **Pages introuvables en code 200** : un produit, une catégorie ou une marque inexistants affichent la page « introuvable » avec un `noindex`, mais le code HTTP reste 200, parce que `app/[lang]/loading.tsx` envoie l'écran de chargement avant que la page sache si le contenu existe. Google n'indexe pas ces pages, la Search Console peut seulement les lister en « soft 404 ». Obtenir une vraie 404 imposerait de retirer l'écran de chargement de ces trois types de pages.
 
+- **Pages d'information envoyées en double** : les pages À propos, Aide, conditions, politiques et livraison contiennent deux fois tout leur texte dans le HTML (une version mobile et une version desktop, l'une masquée en CSS), donc deux `<h1>`. Google le tolère, mais ça double le poids de ces pages. La vraie correction est de fusionner chaque paire en un seul composant responsive (17 pages concernées) : à traiter comme un chantier à part.
+- **Livraison et retours dans les données structurées produit** : non ajoutés volontairement. Les frais de livraison dépendent de la distance (pas de tarif fixe à déclarer), et les retours ne sont acceptés que pour un produit défectueux ou non conforme. Déclarer un délai de retour de 7 jours ferait afficher « retours sous 7 jours » dans Google, ce qui laisserait croire à un retour possible pour simple changement d'avis.
+
 ## Pense-bête : à ne pas oublier au déploiement
+
+- Les images de partage `frontend/public/og/og-shopitech-fr.png` et `-en.png` reprennent le titre de l'accueil, les zones de livraison et les moyens de paiement : à refaire si l'un d'eux change.
 
 - Définir la variable d'environnement `NEXT_PUBLIC_SITE_URL` avec le vrai nom de domaine (aujourd'hui elle n'est pas définie en local et retombe sur `localhost:3000`). Sans ça, le sitemap, le canonical et les images de partage pointeront vers la mauvaise adresse une fois en ligne.

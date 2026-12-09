@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   canonicalAlternates,
-  DEFAULT_OG_IMAGE,
+  defaultOgImage,
   hreflangAlternates,
   localizedPath,
   metaDescription,
@@ -68,13 +68,20 @@ describe("openGraphFor", () => {
   });
 
   test("falls back to the default share image when the page has none", () => {
-    expect(openGraphFor("en", "marques/hp").images).toEqual([DEFAULT_OG_IMAGE]);
-    expect(openGraphFor("en", "marques/hp", { images: [] }).images).toEqual([DEFAULT_OG_IMAGE]);
+    expect(openGraphFor("en", "marques/hp").images).toEqual([defaultOgImage("en")]);
+    expect(openGraphFor("en", "marques/hp", { images: [] }).images).toEqual([defaultOgImage("en")]);
   });
 
   test("uses the page's own image when it has one", () => {
     const images = [{ url: "https://cdn.example/tv.jpg", alt: "TV" }];
     expect(openGraphFor("fr", "products/1-tv", { images }).images).toEqual(images);
+  });
+});
+
+describe("defaultOgImage", () => {
+  test("is a 1200x630 image per language", () => {
+    expect(defaultOgImage("fr")).toMatchObject({ url: "/og/og-shopitech-fr.png", width: 1200, height: 630 });
+    expect(defaultOgImage("en").url).toBe("/og/og-shopitech-en.png");
   });
 });
 
@@ -89,7 +96,7 @@ describe("pageMetadata", () => {
       url: "/fr/boutique",
       title: "Toute la boutique",
       description: "Tout le catalogue.",
-      images: [DEFAULT_OG_IMAGE],
+      images: [defaultOgImage("fr")],
     });
     expect(metadata).not.toHaveProperty("robots");
   });

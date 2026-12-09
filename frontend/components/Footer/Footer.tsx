@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ApiValidationError, subscribeNewsletter } from "@/lib/api";
+import { SOCIAL_LINKS } from "@/lib/contact";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { showToast } from "@/lib/toast";
@@ -44,15 +45,18 @@ export default function Footer() {
         <div className={styles.column}>
           <p className={styles.columnTitle}>{dict.footer.followUs}</p>
           <div className={styles.socialRow}>
-            <a href="#" className={styles.socialIcon} aria-label="Facebook">
-              <img src="/icon/footer/social-facebook.svg" alt="" className={styles.socialGlyph} />
-            </a>
-            <a href="#" className={styles.socialIcon} aria-label="Instagram">
-              <img src="/icon/footer/social-instagram.svg" alt="" className={styles.socialGlyph} />
-            </a>
-            <a href="#" className={styles.socialIcon} aria-label="TikTok">
-              <img src="/icon/footer/social-tiktok.svg" alt="" className={styles.socialGlyph} />
-            </a>
+            {SOCIAL_LINKS.map((social) => (
+              <a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.socialIcon}
+                aria-label={social.name}
+              >
+                <img src={social.icon} alt="" className={styles.socialGlyph} />
+              </a>
+            ))}
           </div>
 
           <p className={styles.columnTitle}>{dict.footer.downloadApp}</p>

@@ -13,7 +13,7 @@ import WhatsAppButton from "@/components/WhatsAppButton/WhatsAppButton";
 import { isLocale } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
+import { defaultOgImage, SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
 import { organizationSchema, websiteSchema } from "@/lib/structuredData";
 import "../globals.css";
@@ -79,7 +79,7 @@ export async function generateMetadata({
       siteName: SITE_NAME,
       type: "website",
       locale: resolvedLang === "fr" ? "fr_FR" : "en_US",
-      images: [DEFAULT_OG_IMAGE],
+      images: [defaultOgImage(resolvedLang)],
     },
     manifest: "/manifest.json",
     // No explicit `icons` here on purpose: app/favicon.ico already makes

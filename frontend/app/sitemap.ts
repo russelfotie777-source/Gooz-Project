@@ -6,8 +6,8 @@ import { productPath } from "@/lib/productUrl";
 import { hreflangAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
 
-// Public, indexable pages only — see app/robots.ts for the private routes
-// (cart, checkout, compte...) intentionally left out of both.
+// Public, indexable pages only — the private routes (cart, checkout,
+// compte...) are left out on purpose; they carry a noindex tag instead.
 const STATIC_PATHS = [
   "",
   "boutique",

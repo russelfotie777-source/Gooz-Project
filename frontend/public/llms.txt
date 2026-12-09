@@ -19,4 +19,4 @@ TP-Link, Tenda, Ubiquiti, Hikvision, Tiandy, Huawei, Samsung, HP, Dell, Lenovo, 
 
 - Le catalogue (produits, prix, stock) change régulièrement — se référer aux pages elles-mêmes ou au sitemap plutôt qu'à un contenu mis en cache.
 - Plan du site complet : `/sitemap.xml`
-- Les pages de compte, panier, commandes et paiement sont privées (spécifiques à chaque visiteur connecté) et ne font pas partie du catalogue public — voir `/robots.txt`.
+- Les pages de compte, panier, commandes et paiement sont privées (spécifiques à chaque visiteur connecté) et ne font pas partie du catalogue public : elles portent une balise `noindex`.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import ProductPage from "@/components/ProductPage/ProductPage";
 import StructuredData from "@/components/StructuredData/StructuredData";
 import {
@@ -26,6 +26,16 @@ import type { Product } from "@/lib/types";
 function parseProductId(idParam: string): number | null {
   const numericId = parseInt(idParam, 10);
   return Number.isNaN(numericId) ? null : numericId;
+}
+
+// A malformed escape ("%E0") would make decodeURIComponent throw — and the
+// page 500 — instead of just redirecting to the right URL.
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 export async function generateMetadata({
@@ -68,13 +78,33 @@ export async function generateMetadata({
   });
 }
 
-export default async function Page({ params }: { params: Promise<{ lang: string; id: string }> }) {
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ lang: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { lang, id } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
 
   const numericId = parseProductId(id);
   const product = numericId === null ? null : await getProduct(numericId).catch(() => null);
   if (!product) notFound();
+
+  // "/products/42" or "/products/42-old-name" (shared link, renamed product)
+  // still find the product by its id — send them to the one official URL so
+  // search engines and share counts consolidate on it. Query string (utm_*
+  // from campaigns...) is kept.
+  const canonicalPath = productPath(product);
+  if (safeDecode(id) !== canonicalPath.replace(/^\/products\//, "")) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(await searchParams)) {
+      for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) query.append(key, item);
+    }
+    const queryString = query.toString();
+    permanentRedirect(`${localizedPath(resolvedLang, canonicalPath.replace(/^\//, ""))}${queryString ? `?${queryString}` : ""}`);
+  }
 
   // The main product above already has to succeed (404s otherwise) — a
   // failure on any of these secondary calls isn't worth taking down a page
@@ -102,13 +132,14 @@ export default async function Page({ params }: { params: Promise<{ lang: string;
   const brandProducts = brandProductsRaw.filter((p) => !shownProductIds.has(p.id)).slice(0, 8);
 
   const absoluteUrl = `${SITE_URL}${localizedPath(resolvedLang, productPath(product).replace(/^\//, ""))}`;
-  const primaryImage = product.images.find((img) => img.is_primary) ?? product.images[0];
+  // Primary photo first, then the rest in their gallery order.
+  const imageUrls = [...product.images]
+    .sort((a, b) => Number(b.is_primary) - Number(a.is_primary))
+    .map((img) => resolveMediaUrl(img.image_url));
 
   return (
     <>
-      <StructuredData
-        data={productSchema(product, absoluteUrl, primaryImage ? resolveMediaUrl(primaryImage.image_url) : undefined)}
-      />
+      <StructuredData data={productSchema(product, absoluteUrl, imageUrls)} />
       <StructuredData data={productBreadcrumb(resolvedLang, product, absoluteUrl)} />
       <ProductPage
         product={product}

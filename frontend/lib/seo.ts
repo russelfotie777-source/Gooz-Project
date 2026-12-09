@@ -33,21 +33,26 @@ export function paginatedPath(path: string, page: number): string {
 }
 
 // Account/session pages: nothing publicly indexable, and most require a
-// login a crawler doesn't have — see app/robots.ts for the same list.
+// login a crawler doesn't have. Not blocked in robots.txt on purpose (see
+// app/robots.ts): crawlers must be able to fetch the page to see this.
 export const NOINDEX = { index: false, follow: false } as const;
 
 export const SITE_NAME = "Shopitech";
 
 const OG_LOCALES: Record<Locale, string> = { fr: "fr_FR", en: "en_US" };
 
-// Fallback share image for every page without one of its own. Reuses the
-// existing logo asset; a dedicated 1200x630 creative is a design task.
-export const DEFAULT_OG_IMAGE = {
-  url: "/logo-shopitech-primaire/logoFichier 5version F.png",
-  width: 315,
-  height: 62,
-  alt: SITE_NAME,
+const OG_IMAGE_ALT: Record<Locale, string> = {
+  fr: "Shopitech : réseau, vidéosurveillance et informatique au Cameroun",
+  en: "Shopitech: networking, CCTV and computer equipment in Cameroon",
 };
+
+// Fallback share image (1200x630, the size WhatsApp/Facebook/X expect for a
+// large preview) for every page without a photo of its own. Static files in
+// public/og/, one per language — their text matches seo.homeTitle and the
+// delivery/payment facts in lib/legal/*: regenerate them if those change.
+export function defaultOgImage(lang: Locale) {
+  return { url: `/og/og-shopitech-${lang}.png`, width: 1200, height: 630, alt: OG_IMAGE_ALT[lang] };
+}
 
 export interface ShareImage {
   url: string;
@@ -70,7 +75,7 @@ export function openGraphFor(lang: Locale, path: string, opts: { title?: string;
     url: localizedPath(lang, path),
     title: opts.title,
     description: opts.description,
-    images: opts.images && opts.images.length > 0 ? opts.images : [DEFAULT_OG_IMAGE],
+    images: opts.images && opts.images.length > 0 ? opts.images : [defaultOgImage(lang)],
   };
 }
 

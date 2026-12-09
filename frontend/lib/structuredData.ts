@@ -1,17 +1,48 @@
 import type { Brand, Category, Product } from "./types";
+import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_NUMBER } from "./contact";
 import { SITE_URL } from "./siteUrl";
 
-// Displayed on a white/neutral background by whatever reads this (Google's
-// Knowledge Panel, etc.) — not the Header's white-on-black logo variant.
-const LOGO_URL = `${SITE_URL}/logo-shopitech-primaire/logoFichier 5version F.png`;
+// Square app icon (512x512): Google wants a logo at least 112x112, which the
+// wide wordmark (315x62) isn't.
+const LOGO_URL = `${SITE_URL}/icons/icon-512.png`;
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 
+// Facts only, all already public on the site (lib/legal/aboutUs.ts,
+// deliveryFees.ts, the WhatsApp button, the footer's social links).
 export function organizationSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "OnlineStore",
+    "@id": ORGANIZATION_ID,
     name: "Shopitech",
     url: SITE_URL,
     logo: LOGO_URL,
+    image: `${SITE_URL}/og/og-shopitech-fr.png`,
+    email: CONTACT_EMAIL,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Quartier Akwa Douche",
+      addressLocality: "Douala",
+      addressCountry: "CM",
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: `+${WHATSAPP_NUMBER}`,
+      email: CONTACT_EMAIL,
+      availableLanguage: ["French", "English"],
+      areaServed: "CM",
+    },
+    areaServed: [
+      { "@type": "City", name: "Douala" },
+      { "@type": "City", name: "Yaoundé" },
+    ],
+    sameAs: SOCIAL_LINKS.map((social) => social.url),
+    parentOrganization: {
+      "@type": "Organization",
+      name: "iTech Services SARL",
+      url: "https://itechservices.cm",
+    },
   };
 }
 
@@ -21,6 +52,8 @@ export function websiteSchema(lang: string) {
     "@type": "WebSite",
     name: "Shopitech",
     url: `${SITE_URL}/${lang}`,
+    inLanguage: lang,
+    publisher: { "@id": ORGANIZATION_ID },
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/${lang}/recherche?q={search_term_string}`,
@@ -47,14 +80,16 @@ export function breadcrumbSchema(items: BreadcrumbItem[]) {
   };
 }
 
-export function productSchema(product: Product, absoluteUrl: string, imageUrl: string | undefined) {
+// imageUrls: every product photo, primary first — Google picks the best fit
+// for each surface (results, Shopping, Images) from several.
+export function productSchema(product: Product, absoluteUrl: string, imageUrls: string[]) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.description || undefined,
     sku: product.reference,
-    image: imageUrl ? [imageUrl] : undefined,
+    image: imageUrls.length > 0 ? imageUrls : undefined,
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     category: product.categories?.[0]?.name,
     url: absoluteUrl,
@@ -64,6 +99,7 @@ export function productSchema(product: Product, absoluteUrl: string, imageUrl: s
             "@type": "Offer",
             url: absoluteUrl,
             priceCurrency: "XAF",
+            seller: { "@id": ORGANIZATION_ID },
             price: product.price_from,
             availability:
               product.stock_quantity == null
