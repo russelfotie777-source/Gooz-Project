@@ -7,10 +7,12 @@ import styles from "./WhatsAppButton.module.css";
 // No Figma source — a standard floating WhatsApp contact button, mounted in
 // the root layout so it shows on every page (mobile and desktop), unlike
 // ScrollToTopButton which only lives inside Footer (desktop-only content
-// pages). wa.me needs the number in plain international digits, no "+".
-// Exported since ProductDetail's own "order via WhatsApp" button (a
-// separate, product-specific entry point) needs the exact same number.
-export const WHATSAPP_NUMBER = "237688407756";
+// pages). The number itself lives in lib/contact.ts; re-exported here
+// since ProductDetail/CartItems' own "order via WhatsApp" buttons import it
+// from this file.
+import { WHATSAPP_NUMBER } from "@/lib/contact";
+
+export { WHATSAPP_NUMBER };
 
 // /connexion and /inscription (AuthDesktopPage/AuthMobileFlow) shouldn't
 // show this — it overlaps the form, especially the mobile sheet whose

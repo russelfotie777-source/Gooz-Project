@@ -32,6 +32,8 @@ import {
   sortCategoriesBySize,
 } from "@/lib/homeSelection";
 import { collectionPath } from "@/lib/collections";
+import type { Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 import type { Product } from "@/lib/types";
 import styles from "./HomePage.module.css";
 
@@ -40,7 +42,7 @@ const ROW_SIZE = 12;
 // Secondary rows must never take the page down — an empty row just hides.
 const orEmpty = (promise: Promise<Product[]>) => promise.catch(() => [] as Product[]);
 
-export default async function HomePage() {
+export default async function HomePage({ lang }: { lang: Locale }) {
   const [
     categories,
     brands,
@@ -111,6 +113,11 @@ export default async function HomePage() {
       <Header />
 
       <main className={styles.main}>
+        {/* The page's one h1, stable whatever banner is showing: what the
+            homepage is about, for search engines and screen readers. Visually
+            hidden — the hero already carries the visible branding. */}
+        <h1 className={styles.visuallyHidden}>{getDictionary(lang).seo.homeHeading}</h1>
+
         {/* ── Unchanged: hero, mobile categories, "En solde", "Populaires" ── */}
         <HeroSection
           categories={categories}

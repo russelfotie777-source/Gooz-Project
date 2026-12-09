@@ -837,10 +837,34 @@ const en: Dictionary = {
     label: "Loading...",
   },
   seo: {
+    homeTitle: "Shopitech: networking, CCTV and computer gear in Cameroon",
+    homeDescription:
+      "WiFi routers, security cameras, switches, cables and computer accessories. Delivery in Douala and Yaoundé, pay by Mobile Money or cash on delivery.",
+    homeHeading: "Shopitech, networking, CCTV and computer equipment in Cameroon",
+    pageNumber: (page: number): string => `Page ${page}`,
+    shareCard: {
+      delivery: "Delivery in Douala and Yaoundé",
+      payment: "Mobile Money or cash on delivery",
+    },
+    pageDescriptions: {
+      about:
+        "Shopitech, the online store of iTech Services SARL in Douala: networking, CCTV, computer equipment and accessories.",
+      help: "A question about an order, delivery, payment or a return? Find the answer or contact Shopitech customer service.",
+      howToBuy:
+        "How to order on Shopitech: pick your products, check out, then pay by Mobile Money, card or cash on delivery.",
+      termsOfSale: "Shopitech terms of sale: ordering, prices, payment, delivery, returns and refunds.",
+      termsOfUse: "Shopitech website terms of use: access to the service, customer account and rules of use.",
+      deliveryFees: "Shopitech delivery fees and times in Douala and Yaoundé, and warehouse pickup: what to know before ordering.",
+      privacy: "How Shopitech collects, uses and protects your personal data, and how to exercise your rights.",
+      returns: "Shopitech return policy: conditions, deadlines and steps to return a product for an exchange or a refund.",
+      allAboutDelivery: "All about Shopitech delivery: times in Douala and Yaoundé, receiving your parcel and warehouse pickup.",
+      store:
+        "The full Shopitech catalogue: networking, CCTV, computer equipment, cables and accessories, delivered in Douala and Yaoundé.",
+    },
     categoryDescription: (name: string): string =>
-      `Shop ${name} at the best price on Shopitech. Fast delivery and secure payment.`,
+      `Shop ${name} at the best price on Shopitech. Delivery in Douala and Yaoundé, pay by Mobile Money or cash on delivery.`,
     brandDescription: (name: string): string =>
-      `Discover all ${name} products on Shopitech. Fast delivery and secure payment.`,
+      `Discover all ${name} products on Shopitech. Delivery in Douala and Yaoundé, pay by Mobile Money or cash on delivery.`,
     productDescriptionFallback: (name: string): string =>
       `${name} available on Shopitech, at the best price, with fast delivery and secure payment.`,
   },

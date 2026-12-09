@@ -852,10 +852,43 @@ const fr = {
   // to reuse as-is (products) — see generateMetadata in the relevant
   // app/[lang]/**/page.tsx files.
   seo: {
+    // Facts only (checked against lib/legal/*): delivery in Douala and
+    // Yaoundé, payment by Mobile Money, card or cash on delivery. Update
+    // these if delivery zones or payment methods change.
+    homeTitle: "Shopitech : réseau, vidéosurveillance et informatique au Cameroun",
+    homeDescription:
+      "Routeurs WiFi, caméras de surveillance, switches, câbles et accessoires informatiques. Livraison à Douala et Yaoundé, paiement Mobile Money ou à la livraison.",
+    homeHeading: "Shopitech, matériel réseau, vidéosurveillance et informatique au Cameroun",
+    pageNumber: (page: number): string => `Page ${page}`,
+    // Product share card (products/[id]/opengraph-image.tsx). No price on
+    // purpose: WhatsApp/Facebook cache previews for days.
+    shareCard: {
+      delivery: "Livraison à Douala et Yaoundé",
+      payment: "Mobile Money ou à la livraison",
+    },
+    pageDescriptions: {
+      about:
+        "Shopitech, boutique en ligne de iTech Services SARL à Douala : matériel réseau, vidéosurveillance, informatique et accessoires.",
+      help: "Une question sur une commande, la livraison, le paiement ou un retour ? Trouvez la réponse ou contactez le service client Shopitech.",
+      howToBuy:
+        "Comment commander sur Shopitech : choisir vos produits, valider le panier, puis payer par Mobile Money, carte bancaire ou en espèces à la livraison.",
+      termsOfSale:
+        "Conditions générales d'achat de Shopitech : commande, prix, paiement, livraison, retours et remboursements.",
+      termsOfUse: "Conditions générales d'utilisation du site Shopitech : accès au service, compte client et règles d'utilisation.",
+      deliveryFees:
+        "Frais et délais de livraison Shopitech à Douala et Yaoundé, et retrait en entrepôt : tout savoir avant de commander.",
+      privacy: "Comment Shopitech collecte, utilise et protège vos données personnelles, et comment exercer vos droits.",
+      returns:
+        "Politique de retour Shopitech : conditions, délais et démarches pour retourner un produit et obtenir un échange ou un remboursement.",
+      allAboutDelivery:
+        "Tout sur la livraison Shopitech : délais à Douala et Yaoundé, réception de votre colis et retrait en entrepôt.",
+      store:
+        "Tout le catalogue Shopitech : matériel réseau, vidéosurveillance, informatique, câbles et accessoires, livrés à Douala et Yaoundé.",
+    },
     categoryDescription: (name: string): string =>
-      `Achetez ${name} au meilleur prix sur Shopitech. Livraison rapide et paiement sécurisé.`,
+      `Achetez ${name} au meilleur prix sur Shopitech. Livraison à Douala et Yaoundé, paiement Mobile Money ou à la livraison.`,
     brandDescription: (name: string): string =>
-      `Découvrez tous les produits ${name} sur Shopitech. Livraison rapide et paiement sécurisé.`,
+      `Découvrez tous les produits ${name} sur Shopitech. Livraison à Douala et Yaoundé, paiement Mobile Money ou à la livraison.`,
     productDescriptionFallback: (name: string): string =>
       `${name} disponible sur Shopitech, au meilleur prix, avec livraison rapide et paiement sécurisé.`,
   },

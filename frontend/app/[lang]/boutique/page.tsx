@@ -3,7 +3,7 @@ import StorePage from "@/components/StorePage/StorePage";
 import { getProducts } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { canonicalAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -14,10 +14,12 @@ export async function generateMetadata({
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
   const dict = getDictionary(resolvedLang);
 
-  return {
+  return pageMetadata({
+    lang: resolvedLang,
+    path: "boutique",
     title: dict.store.title,
-    alternates: canonicalAlternates(resolvedLang, "boutique"),
-  };
+    description: dict.seo.pageDescriptions.store,
+  });
 }
 
 // Reached from the mobile bottom nav's new "store" slot (see BottomNav.tsx).

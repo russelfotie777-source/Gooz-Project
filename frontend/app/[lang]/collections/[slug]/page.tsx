@@ -4,7 +4,7 @@ import CollectionPage from "@/components/CollectionPage/CollectionPage";
 import { COLLECTIONS, findCollection } from "@/lib/collections";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { canonicalAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 // The pages behind the homepage's "Voir tout" links — see lib/collections.ts.
 
@@ -23,13 +23,14 @@ export async function generateMetadata({
   if (!collection) return {};
 
   const copy = getDictionary(resolvedLang).collections[collection.key];
-  return {
+  return pageMetadata({
+    lang: resolvedLang,
+    path: `collections/${collection.slug}`,
     title: copy.title,
     description: copy.description,
-    alternates: canonicalAlternates(resolvedLang, `collections/${collection.slug}`),
     // Personalized per browser — nothing meaningful for a crawler to index.
     robots: collection.personal ? { index: false, follow: true } : undefined,
-  };
+  });
 }
 
 // No ?page= here: collections are one continuous, infinitely-loading list

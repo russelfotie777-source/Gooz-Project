@@ -3,17 +3,13 @@ import BrandsIndexPage from "@/components/BrandsIndexPage/BrandsIndexPage";
 import { getBrands } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
-import { canonicalAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
   const copy = getDictionary(resolvedLang).brandsIndex;
-  return {
-    title: copy.title,
-    description: copy.description,
-    alternates: canonicalAlternates(resolvedLang, "marques"),
-  };
+  return pageMetadata({ lang: resolvedLang, path: "marques", title: copy.title, description: copy.description });
 }
 
 // "Voir tout" behind the homepage's brands strip.

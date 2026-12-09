@@ -212,7 +212,11 @@ export default function HeroBanner({ banners }: HeroBannerProps) {
             <>
               <div className={styles.scrim} aria-hidden="true" />
               <div className={styles.content}>
-                <h1 className={styles.title}>{banner.title}</h1>
+                {/* h2, not h1: this slide changes every few seconds and also
+                    renders on category pages (via HeroSection), where the
+                    category name is the page's one h1. The homepage's own h1
+                    lives in HomePage. */}
+                <h2 className={styles.title}>{banner.title}</h2>
                 {banner.description && <p className={styles.description}>{banner.description}</p>}
                 {banner.link_type === "product" && banner.product ? (
                   <LocaleLink href={productPath(banner.product)} className={styles.cta}>
@@ -248,9 +252,9 @@ export default function HeroBanner({ banners }: HeroBannerProps) {
         ) : (
           <>
             <div className={styles.content}>
-              <h1 className={styles.title}>
+              <p className={styles.title}>
                 Shop<span className={styles.titleAccent}>itech</span>
-              </h1>
+              </p>
               <p className={styles.subtitle}>{dict.home.heroFallbackSubtitle}</p>
               <p className={styles.description}>{dict.home.heroFallbackDescription}</p>
               {/* Same-page anchor, not a route — this fallback renders inside
