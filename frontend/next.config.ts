@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import legacyRedirects from "./lib/legacy-redirects.json";
 
 // Derived from the same env var lib/api.ts uses (NEXT_PUBLIC_API_URL) so
 // next/image is allowed to optimize product/banner/category/brand photos
@@ -93,6 +94,25 @@ const nextConfig: NextConfig = {
   // standalone build (Dockerfile) would ship without them.
   outputFileTracingIncludes: {
     "/[[]lang[]]/products/**": ["./assets/fonts/**/*"],
+  },
+  // One-time domain migration: shopitech.cm used to run an entirely
+  // different site (WordPress/WooCommerce) with its own URL scheme
+  // (/produit/{slug}/, /categorie-produit/{slug}/, /panier/, /mon-compte/,
+  // ...). Those URLs are years-indexed in Google and may still be bookmarked
+  // or shared — serving a 404 for all of them on cutover would both lose
+  // that accumulated SEO ranking and break any link still in circulation.
+  // lib/legacy-redirects.json maps each old URL (matched to its closest
+  // equivalent product/category by name, or to the matching static page) to
+  // its new /fr/... destination; 301 (permanent) so search engines transfer
+  // the old pages' authority to the new ones instead of re-ranking from
+  // zero. The few old URLs with no confident match, plus the old blog/tag/
+  // author pages (demo filler content, never real editorial content — see
+  // the migration notes), fall back to the shop listing or homepage rather
+  // than a dead link. This block — and the whole file — can be deleted once
+  // shopitech.cm's search traffic has fully settled on the new URLs (watch
+  // Search Console's Coverage report; a few months is typical).
+  async redirects() {
+    return legacyRedirects;
   },
   experimental: {
     // Lets BottomNav's <ViewTransition name="bottom-nav-..."> wrappers

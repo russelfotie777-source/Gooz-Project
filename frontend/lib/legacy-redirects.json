@@ -1,0 +1,3872 @@
+[
+  {
+    "source": "/produit/chargeur-laptop-adaptable-pc-dell-19-5v-4-62a",
+    "destination": "/fr/products/189-chargeur-laptop-adaptable-pc-dell-195v-462a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-laptop-adaptable-pc-dell-19-5v-4-62a/",
+    "destination": "/fr/products/189-chargeur-laptop-adaptable-pc-dell-195v-462a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/ensemble-clavier-et-souris-wireless-km-w02",
+    "destination": "/fr/products/174-ensemble-clavier-et-souris-wireless-km-w02",
+    "permanent": true
+  },
+  {
+    "source": "/produit/ensemble-clavier-et-souris-wireless-km-w02/",
+    "destination": "/fr/products/174-ensemble-clavier-et-souris-wireless-km-w02",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-optique-sans-fil-logitech-m220-logitech",
+    "destination": "/fr/products/162-souris-optique-sans-fil-logitech-m220-logitech",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-optique-sans-fil-logitech-m220-logitech/",
+    "destination": "/fr/products/162-souris-optique-sans-fil-logitech-m220-logitech",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-filaire-optique-m080",
+    "destination": "/fr/products/161-souris-usb-filaire-optique-m080",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-filaire-optique-m080/",
+    "destination": "/fr/products/161-souris-usb-filaire-optique-m080",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-sans-fil-logitech-silent-plus-m330",
+    "destination": "/fr/products/160-souris-usb-sans-fil-logitech-silent-plus-m330",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-sans-fil-logitech-silent-plus-m330/",
+    "destination": "/fr/products/160-souris-usb-sans-fil-logitech-silent-plus-m330",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-wireless-hp-s1000",
+    "destination": "/fr/products/159-souris-usb-wireless-hp-s1000",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-wireless-hp-s1000/",
+    "destination": "/fr/products/159-souris-usb-wireless-hp-s1000",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-wireless-logitech-m170",
+    "destination": "/fr/products/197-souris-usb-wireless-logitech-m170",
+    "permanent": true
+  },
+  {
+    "source": "/produit/souris-usb-wireless-logitech-m170/",
+    "destination": "/fr/products/197-souris-usb-wireless-logitech-m170",
+    "permanent": true
+  },
+  {
+    "source": "/produit/ensemble-clavier-et-souris-lumineux-filaire-gt100",
+    "destination": "/fr/products/173-ensemble-clavier-et-souris-lumineux-filaire-gt100",
+    "permanent": true
+  },
+  {
+    "source": "/produit/ensemble-clavier-et-souris-lumineux-filaire-gt100/",
+    "destination": "/fr/products/173-ensemble-clavier-et-souris-lumineux-filaire-gt100",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-03-0-flash-drive-16-go",
+    "destination": "/fr/products/152-cle-usb-hp-2030-flash-drive-16-go",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-03-0-flash-drive-16-go/",
+    "destination": "/fr/products/152-cle-usb-hp-2030-flash-drive-16-go",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-32-go",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-32-go/",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-64-go",
+    "destination": "/fr/products/154-cle-usb-hp-2030-flash-drive-64-go",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-64-go/",
+    "destination": "/fr/products/154-cle-usb-hp-2030-flash-drive-64-go",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-128-gb",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-128-gb/",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-128-go",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-128-go/",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-256-go",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-hp-2-0-3-0-flash-drive-256-go/",
+    "destination": "/fr/products/192-cle-usb-hp-2030-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-imation-4go-noir-flash-original",
+    "destination": "/fr/products/155-cle-usb-imation-4go-noir-flash-original",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-imation-4go-noir-flash-original/",
+    "destination": "/fr/products/155-cle-usb-imation-4go-noir-flash-original",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-imation-8go-noir-flash-original",
+    "destination": "/fr/products/155-cle-usb-imation-4go-noir-flash-original",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-imation-8go-noir-flash-original/",
+    "destination": "/fr/products/155-cle-usb-imation-4go-noir-flash-original",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-imation-16go-noir-flash-original",
+    "destination": "/fr/products/155-cle-usb-imation-4go-noir-flash-original",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-imation-16go-noir-flash-original/",
+    "destination": "/fr/products/155-cle-usb-imation-4go-noir-flash-original",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-4go",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-4go/",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-8go",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-8go/",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-16go",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-16go/",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-32go",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-32go/",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-64go",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-usb-sandisk-ultra-luxe-flash-drive-64go/",
+    "destination": "/fr/products/193-cle-usb-sandisk-ultra-luxe-flash-drive",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-hdmi-fedus-90-degres-4k-male-vers-femelle-connecteur-hdmi",
+    "destination": "/fr/products/136-adaptateur-hdmi-fedus-90-degres-4k-male-vers-femelle-connecteur-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-hdmi-fedus-90-degres-4k-male-vers-femelle-connecteur-hdmi/",
+    "destination": "/fr/products/136-adaptateur-hdmi-fedus-90-degres-4k-male-vers-femelle-connecteur-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/produit/coupleur-adaptateur-hdmi-femelle-vers-femelle",
+    "destination": "/fr/products/170-coupleur-adaptateur-hdmi-femelle-vers-femelle",
+    "permanent": true
+  },
+  {
+    "source": "/produit/coupleur-adaptateur-hdmi-femelle-vers-femelle/",
+    "destination": "/fr/products/170-coupleur-adaptateur-hdmi-femelle-vers-femelle",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-vga-pour-hdmi",
+    "destination": "/fr/products/137-adaptateur-vga-pour-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-vga-pour-hdmi/",
+    "destination": "/fr/products/137-adaptateur-vga-pour-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-vga-pour-hdmi-avec-audio",
+    "destination": "/fr/products/106-adaptateur-vga-pour-hdmi-avec-audio",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-vga-pour-hdmi-avec-audio/",
+    "destination": "/fr/products/106-adaptateur-vga-pour-hdmi-avec-audio",
+    "permanent": true
+  },
+  {
+    "source": "/produit/soudeuse-a-fibre-optique-ai-6a-fusion-splacer",
+    "destination": "/fr/products/204-soudeuse-a-fibre-optique-ai-6-splacer",
+    "permanent": true
+  },
+  {
+    "source": "/produit/soudeuse-a-fibre-optique-ai-6a-fusion-splacer/",
+    "destination": "/fr/products/204-soudeuse-a-fibre-optique-ai-6-splacer",
+    "permanent": true
+  },
+  {
+    "source": "/produit/soudeuse-a-fibre-optique-ai-9-splacer",
+    "destination": "/fr/products/204-soudeuse-a-fibre-optique-ai-6-splacer",
+    "permanent": true
+  },
+  {
+    "source": "/produit/soudeuse-a-fibre-optique-ai-9-splacer/",
+    "destination": "/fr/products/204-soudeuse-a-fibre-optique-ai-6-splacer",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a/",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-10a",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-10a/",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-15a",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-15a/",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-20a",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-20a/",
+    "destination": "/fr/products/176-alimentation-ac-dc-power-supply-pour-systeme-de-cameras-analogique-12v-5a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-sans-interruption-12-v-2-a-pour-wifi-routeur-modem-camera-de-securite-mini-ups-protection-de-batterie-de-secours-prise-ue-power-outer",
+    "destination": "/fr/products/140-alimentation-sans-interruption-12-v-2-a-pour-wifi-routeur-modem-camera-de-securite-mini-ups-protection-de-batterie-de-secours-prise-uepower-outer",
+    "permanent": true
+  },
+  {
+    "source": "/produit/alimentation-sans-interruption-12-v-2-a-pour-wifi-routeur-modem-camera-de-securite-mini-ups-protection-de-batterie-de-secours-prise-ue-power-outer/",
+    "destination": "/fr/products/140-alimentation-sans-interruption-12-v-2-a-pour-wifi-routeur-modem-camera-de-securite-mini-ups-protection-de-batterie-de-secours-prise-uepower-outer",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-power-supply-avec-coffre-10a-et-9ch",
+    "destination": "/fr/products/177-boite-dalimentation-cctv-12v-10a-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-power-supply-avec-coffre-10a-et-9ch/",
+    "destination": "/fr/products/177-boite-dalimentation-cctv-12v-10a-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-12v-10a-power-supply-avec-coffre",
+    "destination": "/fr/products/177-boite-dalimentation-cctv-12v-10a-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-12v-10a-power-supply-avec-coffre/",
+    "destination": "/fr/products/177-boite-dalimentation-cctv-12v-10a-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-12v-20a-18ch-power-supply-avec-coffre",
+    "destination": "/fr/products/141-boite-dalimentation-cctv-12v-30a-18ch-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-12v-20a-18ch-power-supply-avec-coffre/",
+    "destination": "/fr/products/141-boite-dalimentation-cctv-12v-30a-18ch-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-12v-30a-18ch-power-supply-avec-coffre",
+    "destination": "/fr/products/141-boite-dalimentation-cctv-12v-30a-18ch-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boite-dalimentation-cctv-12v-30a-18ch-power-supply-avec-coffre/",
+    "destination": "/fr/products/141-boite-dalimentation-cctv-12v-30a-18ch-power-supply-avec-coffre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/bouton-poussoir-metallique",
+    "destination": "/fr/products/143-bouton-poussoir-metallique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/bouton-poussoir-metallique/",
+    "destination": "/fr/products/143-bouton-poussoir-metallique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/bouton-poussoir-plastique-avec-pictogramme-montage-encastre",
+    "destination": "/fr/products/178-bouton-poussoir-plastique-avec-pictogramme-montage-encastre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/bouton-poussoir-plastique-avec-pictogramme-montage-encastre/",
+    "destination": "/fr/products/178-bouton-poussoir-plastique-avec-pictogramme-montage-encastre",
+    "permanent": true
+  },
+  {
+    "source": "/produit/bouton-de-sortie-sans-contact-12v-24v-capteur-infrarouge-sans-contact-interrupteur-de-deverrouillage-de-porte-controle-dacces-bouton-de-sortie-de-porte",
+    "destination": "/fr/products/142-bouton-de-sortie-sans-contact-12v-24v-capteur-infrarouge-sans-contact-interrupteur-de-deverrouillage-de-porte-controle-dacces-bouton-de-sortie-de-porte",
+    "permanent": true
+  },
+  {
+    "source": "/produit/bouton-de-sortie-sans-contact-12v-24v-capteur-infrarouge-sans-contact-interrupteur-de-deverrouillage-de-porte-controle-dacces-bouton-de-sortie-de-porte/",
+    "destination": "/fr/products/142-bouton-de-sortie-sans-contact-12v-24v-capteur-infrarouge-sans-contact-interrupteur-de-deverrouillage-de-porte-controle-dacces-bouton-de-sortie-de-porte",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-audio-av-jack-haute-qualite",
+    "destination": "/fr/products/144-cable-audio-av-jack-haute-qualite",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-audio-av-jack-haute-qualite/",
+    "destination": "/fr/products/144-cable-audio-av-jack-haute-qualite",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-av-ofc-audio-videos-male-male-1-5m",
+    "destination": "/fr/products/145-cable-av-ofc-audio-videos-male-male-15m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-av-ofc-audio-videos-male-male-1-5m/",
+    "destination": "/fr/products/145-cable-av-ofc-audio-videos-male-male-15m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-av-ofc-audio-videos-male-male-3m",
+    "destination": "/fr/products/145-cable-av-ofc-audio-videos-male-male-15m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-av-ofc-audio-videos-male-male-3m/",
+    "destination": "/fr/products/145-cable-av-ofc-audio-videos-male-male-15m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-4k-30m-haute-vitesse",
+    "destination": "/fr/products/179-cable-hdmi-4k-30m-haute-vitesse",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-4k-30m-haute-vitesse/",
+    "destination": "/fr/products/179-cable-hdmi-4k-30m-haute-vitesse",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-4k-40m-haute-vitesse",
+    "destination": "/fr/products/179-cable-hdmi-4k-30m-haute-vitesse",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-4k-40m-haute-vitesse/",
+    "destination": "/fr/products/179-cable-hdmi-4k-30m-haute-vitesse",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-4k-50m-haute-vitesse",
+    "destination": "/fr/products/179-cable-hdmi-4k-30m-haute-vitesse",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-4k-50m-haute-vitesse/",
+    "destination": "/fr/products/179-cable-hdmi-4k-30m-haute-vitesse",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-1-5m",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-1-5m/",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-3m",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-3m/",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-5m",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-5m/",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-10m",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-10m/",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-20m",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-blinder-rouge-noir-20m/",
+    "destination": "/fr/products/180-cable-hdmi-blinder-rouge-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-1-5m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-1-5m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-1-5m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-1-5m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-3m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-3m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-5m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-5m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-10m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-10m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-15m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-15m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-25m",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-classique-noir-25m/",
+    "destination": "/fr/products/108-cable-hdmi-classique-noir",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-fibre-optique-highspeed-4k-uhd2-0-30m",
+    "destination": "/fr/products/181-cable-hdmi-fibre-optique-highspeed-4k-uhd20",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-fibre-optique-highspeed-4k-uhd2-0-30m/",
+    "destination": "/fr/products/181-cable-hdmi-fibre-optique-highspeed-4k-uhd20",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-fibre-optique-highspeed-4k-uhd2-0-40m",
+    "destination": "/fr/products/181-cable-hdmi-fibre-optique-highspeed-4k-uhd20",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-fibre-optique-highspeed-4k-uhd2-0-40m/",
+    "destination": "/fr/products/181-cable-hdmi-fibre-optique-highspeed-4k-uhd20",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-fibre-optique-highspeed-4k-uhd2-0-50m",
+    "destination": "/fr/products/181-cable-hdmi-fibre-optique-highspeed-4k-uhd20",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-hdmi-fibre-optique-highspeed-4k-uhd2-0-50m/",
+    "destination": "/fr/products/181-cable-hdmi-fibre-optique-highspeed-4k-uhd20",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-1-5m",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-1-5m/",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-3m",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-3m/",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-5m",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-5m/",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-10m",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-10m/",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-20m",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-optique-audio-20m/",
+    "destination": "/fr/products/146-cable-optique-audio-10m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-1-5m-male-male-blindage-optimal",
+    "destination": "/fr/products/147-cable-vga-5m-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-1-5m-male-male-blindage-optimal/",
+    "destination": "/fr/products/147-cable-vga-5m-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-3m-male-male-blindage-optimal",
+    "destination": "/fr/products/182-cable-vga-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-3m-male-male-blindage-optimal/",
+    "destination": "/fr/products/182-cable-vga-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-5m-male-male-blindage-optimal",
+    "destination": "/fr/products/147-cable-vga-5m-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-5m-male-male-blindage-optimal/",
+    "destination": "/fr/products/147-cable-vga-5m-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-10m-male-male-blindage-optimal",
+    "destination": "/fr/products/182-cable-vga-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-vga-10m-male-male-blindage-optimal/",
+    "destination": "/fr/products/182-cable-vga-male-male-blindage-optimal",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-video-display-to-hdmi",
+    "destination": "/fr/products/184-cable-video-display-to-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-video-display-to-hdmi/",
+    "destination": "/fr/products/184-cable-video-display-to-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-de-capture-video-4k-usb-2-0-plaque-denregistrement-de-jeu-diffusion-en-direct-avec-boucle-de-microphone-audio-pour-enregistrement-de-camera-ps4-ps5-switch",
+    "destination": "/fr/products/183-carte-de-capture-video-4k-usb-20-plaque-denregistrement-de-jeu-diffusion-en-direct-avec-boucle-de-microphone-audio-pour-enregistrement-de-camera-ps4-ps5-switch",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-de-capture-video-4k-usb-2-0-plaque-denregistrement-de-jeu-diffusion-en-direct-avec-boucle-de-microphone-audio-pour-enregistrement-de-camera-ps4-ps5-switch/",
+    "destination": "/fr/products/183-carte-de-capture-video-4k-usb-20-plaque-denregistrement-de-jeu-diffusion-en-direct-avec-boucle-de-microphone-audio-pour-enregistrement-de-camera-ps4-ps5-switch",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-magnetique-rfid-adapte-aux-controleurs-dacces",
+    "destination": "/fr/products/149-carte-magnetique-rfid-adapte-aux-controleurs-dacces",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-magnetique-rfid-adapte-aux-controleurs-dacces/",
+    "destination": "/fr/products/149-carte-magnetique-rfid-adapte-aux-controleurs-dacces",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-samsung-evo-plus-256-go",
+    "destination": "/fr/products/88-carte-memoire-samsung-evo-plus-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-samsung-evo-plus-256-go/",
+    "destination": "/fr/products/88-carte-memoire-samsung-evo-plus-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-samsung-evo-plus-512gb",
+    "destination": "/fr/products/88-carte-memoire-samsung-evo-plus-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-samsung-evo-plus-512gb/",
+    "destination": "/fr/products/88-carte-memoire-samsung-evo-plus-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-samsung-evo-plus-1to",
+    "destination": "/fr/products/88-carte-memoire-samsung-evo-plus-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-samsung-evo-plus-1to/",
+    "destination": "/fr/products/88-carte-memoire-samsung-evo-plus-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-sandisk-extreme-pro-256g",
+    "destination": "/fr/products/87-carte-memoire-sandisk-extreme-pro-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-sandisk-extreme-pro-256g/",
+    "destination": "/fr/products/87-carte-memoire-sandisk-extreme-pro-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-sandisk-extreme-pro-512gb",
+    "destination": "/fr/products/87-carte-memoire-sandisk-extreme-pro-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-sandisk-extreme-pro-512gb/",
+    "destination": "/fr/products/87-carte-memoire-sandisk-extreme-pro-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-sandisk-extreme-pro-1to",
+    "destination": "/fr/products/87-carte-memoire-sandisk-extreme-pro-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/carte-memoire-sandisk-extreme-pro-1to/",
+    "destination": "/fr/products/87-carte-memoire-sandisk-extreme-pro-microsdxc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-ordinateur-portable-pour-dell-19-5v-3-34a",
+    "destination": "/fr/products/185-chargeur-ordinateur-portable-pour-dell-195v-334a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-ordinateur-portable-pour-dell-19-5v-3-34a/",
+    "destination": "/fr/products/185-chargeur-ordinateur-portable-pour-dell-195v-334a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dalimentation-laptop-dorigine-lenovo-bout-carre-20v-4-5a",
+    "destination": "/fr/products/186-chargeur-dalimentation-laptop-dorigine-lenovo-bout-carre-20v-45a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dalimentation-laptop-dorigine-lenovo-bout-carre-20v-4-5a/",
+    "destination": "/fr/products/186-chargeur-dalimentation-laptop-dorigine-lenovo-bout-carre-20v-45a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dalimentation-laptop-dorigine-lenovo-bout-rond-20v-4-5a",
+    "destination": "/fr/products/186-chargeur-dalimentation-laptop-dorigine-lenovo-bout-carre-20v-45a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dalimentation-laptop-dorigine-lenovo-bout-rond-20v-4-5a/",
+    "destination": "/fr/products/186-chargeur-dalimentation-laptop-dorigine-lenovo-bout-carre-20v-45a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dordinateur-portable-asus-19v3-42a",
+    "destination": "/fr/products/188-chargeur-dordinateur-portable-asus-19v3-42a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dordinateur-portable-asus-19v3-42a/",
+    "destination": "/fr/products/188-chargeur-dordinateur-portable-asus-19v3-42a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dordinateur-portable-hp-90w-19v-4-74a",
+    "destination": "/fr/products/190-chargeur-dordinateur-portable-hp-90w-19v-474a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-dordinateur-portable-hp-90w-19v-4-74a/",
+    "destination": "/fr/products/190-chargeur-dordinateur-portable-hp-90w-19v-474a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-laptop-samsung-19v-3-16a",
+    "destination": "/fr/products/151-chargeur-laptop-samsung-19v-316a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-laptop-samsung-19v-3-16a/",
+    "destination": "/fr/products/151-chargeur-laptop-samsung-19v-316a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-ordinateur-portable-type-c-65w",
+    "destination": "/fr/products/191-chargeur-ordinateur-portable-type-c-65w",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-ordinateur-portable-type-c-65w/",
+    "destination": "/fr/products/191-chargeur-ordinateur-portable-type-c-65w",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-pour-ordinateur-portable-65w-19-5v3-33a-pour-hp",
+    "destination": "/fr/products/185-chargeur-ordinateur-portable-pour-dell-195v-334a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/chargeur-pour-ordinateur-portable-65w-19-5v3-33a-pour-hp/",
+    "destination": "/fr/products/185-chargeur-ordinateur-portable-pour-dell-195v-334a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-wifi-pix-link-usb-lv-uw10",
+    "destination": "/fr/products/194-cle-wifi-pix-link-usb-lv-uw10",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cle-wifi-pix-link-usb-lv-uw10/",
+    "destination": "/fr/products/194-cle-wifi-pix-link-usb-lv-uw10",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm/",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-5x250mm",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-5x250mm/",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-5x300mm",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-5x300mm/",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-8x300mm",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/collier-attache-en-plastique-nylon-cable-tie-blanc-8x300mm/",
+    "destination": "/fr/products/168-collier-attache-en-plastique-nylon-cable-tie-blanc-4x200mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-hdmi-3x1-switch-avec-controle-generique-telecommande",
+    "destination": "/fr/products/195-commutateur-hdmi-5x1-switch-avec-controle-generiquetelecommande",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-hdmi-3x1-switch-avec-controle-generique-telecommande/",
+    "destination": "/fr/products/195-commutateur-hdmi-5x1-switch-avec-controle-generiquetelecommande",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-hdmi-5x1-switch-avec-controle-generique-telecommande",
+    "destination": "/fr/products/195-commutateur-hdmi-5x1-switch-avec-controle-generiquetelecommande",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-hdmi-5x1-switch-avec-controle-generique-telecommande/",
+    "destination": "/fr/products/195-commutateur-hdmi-5x1-switch-avec-controle-generiquetelecommande",
+    "permanent": true
+  },
+  {
+    "source": "/produit/controle-dacces-biometrique-zkteco-f18",
+    "destination": "/fr/products/169-controle-dacces-biometrique-zkteco-f18",
+    "permanent": true
+  },
+  {
+    "source": "/produit/controle-dacces-biometrique-zkteco-f18/",
+    "destination": "/fr/products/169-controle-dacces-biometrique-zkteco-f18",
+    "permanent": true
+  },
+  {
+    "source": "/produit/extender-4k-60m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "destination": "/fr/products/196-extender-4k-120m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "permanent": true
+  },
+  {
+    "source": "/produit/extender-4k-60m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension/",
+    "destination": "/fr/products/196-extender-4k-120m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "permanent": true
+  },
+  {
+    "source": "/produit/extender-4k-120m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "destination": "/fr/products/175-extender-4k-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "permanent": true
+  },
+  {
+    "source": "/produit/extender-4k-120m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension/",
+    "destination": "/fr/products/175-extender-4k-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "permanent": true
+  },
+  {
+    "source": "/produit/extender-4k-200m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "destination": "/fr/products/196-extender-4k-120m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "permanent": true
+  },
+  {
+    "source": "/produit/extender-4k-200m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension/",
+    "destination": "/fr/products/196-extender-4k-120m-hdmi-par-rj45-ethernet-cat5e-cat6-cable-convertisseur-tx-rx-support-usb-souris-clavier-extension",
+    "permanent": true
+  },
+  {
+    "source": "/produit/telephone-ip-grandstream-grp2601p",
+    "destination": "/fr/products/198-telephone-ip-grandstream-grp2601p",
+    "permanent": true
+  },
+  {
+    "source": "/produit/telephone-ip-grandstream-grp2601p/",
+    "destination": "/fr/products/198-telephone-ip-grandstream-grp2601p",
+    "permanent": true
+  },
+  {
+    "source": "/produit/telephone-ip-grandstream-gxp1625",
+    "destination": "/fr/products/156-telephone-ip-grandstream-gxp1625",
+    "permanent": true
+  },
+  {
+    "source": "/produit/telephone-ip-grandstream-gxp1625/",
+    "destination": "/fr/products/156-telephone-ip-grandstream-gxp1625",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hdmi-extender-wireless-kvm-200m",
+    "destination": "/fr/products/167-hdmi-extender-wireless-kvm-200m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hdmi-extender-wireless-kvm-200m/",
+    "destination": "/fr/products/167-hdmi-extender-wireless-kvm-200m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-duplex-ftth-2-ports-lc-apc-prise-murale-ip54-interieur-abs-pc-lc-apc-deplex-box",
+    "destination": "/fr/products/48-boitier-de-distribution-fibre-lc-apc-duplex",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-duplex-ftth-2-ports-lc-apc-prise-murale-ip54-interieur-abs-pc-lc-apc-deplex-box/",
+    "destination": "/fr/products/48-boitier-de-distribution-fibre-lc-apc-duplex",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-duplex-ftth-2-ports-lc-apc-prise-murale-ip54-interieur-abs-pc-lc-apc-deplex-box",
+    "destination": "/fr/products/48-boitier-de-distribution-fibre-lc-apc-duplex",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-duplex-ftth-2-ports-lc-apc-prise-murale-ip54-interieur-abs-pc-lc-apc-deplex-box/",
+    "destination": "/fr/products/48-boitier-de-distribution-fibre-lc-apc-duplex",
+    "permanent": true
+  },
+  {
+    "source": "/produit/sc-firber-small-box-deplex-boitier-dacces-fibre-optique-avec-1-port-adaptateur-duplex-sc-2-epissures",
+    "destination": "/fr/products/47-boitier-de-distribution-fibre-sc-duplex",
+    "permanent": true
+  },
+  {
+    "source": "/produit/sc-firber-small-box-deplex-boitier-dacces-fibre-optique-avec-1-port-adaptateur-duplex-sc-2-epissures/",
+    "destination": "/fr/products/47-boitier-de-distribution-fibre-sc-duplex",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mini-optical-power-meter-fpm-50s",
+    "destination": "/fr/products/165-mini-optical-power-meter-fpm-50s",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mini-optical-power-meter-fpm-50s/",
+    "destination": "/fr/products/165-mini-optical-power-meter-fpm-50s",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repeteur-routeur-ap-pix-link-12000-m-dual-band-wifi-lv-ac35s",
+    "destination": "/fr/products/337-repeteur-routeur-point-dacces-wifi-pix-link-lv-ac35s-ac1200-double-bande-shp00311",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repeteur-routeur-ap-pix-link-12000-m-dual-band-wifi-lv-ac35s/",
+    "destination": "/fr/products/337-repeteur-routeur-point-dacces-wifi-pix-link-lv-ac35s-ac1200-double-bande-shp00311",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-tapo-c200-camera-de-video-surveillance-wifi-panoramique-et-inclinable-indoor-1080p-2mp",
+    "destination": "/fr/products/31-camera-wifi-interieure-tp-link-tapo-c200-pantilt-full-hd-1080p",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-tapo-c200-camera-de-video-surveillance-wifi-panoramique-et-inclinable-indoor-1080p-2mp/",
+    "destination": "/fr/products/31-camera-wifi-interieure-tp-link-tapo-c200-pantilt-full-hd-1080p",
+    "permanent": true
+  },
+  {
+    "source": "/produit/telephone-analogique-panasonic-kx-t7705x",
+    "destination": "/fr/products/86-telephone-fixe-panasonic-kx-tsc8308cid",
+    "permanent": true
+  },
+  {
+    "source": "/produit/telephone-analogique-panasonic-kx-t7705x/",
+    "destination": "/fr/products/86-telephone-fixe-panasonic-kx-tsc8308cid",
+    "permanent": true
+  },
+  {
+    "source": "/produit/smart-lock-f-21-finger-print-bluetooth",
+    "destination": "/fr/products/259-serrure-connectee-smart-lock-f-21-empreinte-digitale-bluetooth-shp00100",
+    "permanent": true
+  },
+  {
+    "source": "/produit/smart-lock-f-21-finger-print-bluetooth/",
+    "destination": "/fr/products/259-serrure-connectee-smart-lock-f-21-empreinte-digitale-bluetooth-shp00100",
+    "permanent": true
+  },
+  {
+    "source": "/produit/serrure-intelligente-smart-lock-f18-controle-dacces",
+    "destination": "/fr/products/312-serrure-connectee-smart-lock-f18-bluetooth-empreinte-digitale-et-carte-magnetique-shp00236",
+    "permanent": true
+  },
+  {
+    "source": "/produit/serrure-intelligente-smart-lock-f18-controle-dacces/",
+    "destination": "/fr/products/312-serrure-connectee-smart-lock-f18-bluetooth-empreinte-digitale-et-carte-magnetique-shp00236",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wi-fi-4g-5g-300-mbps-avec-carte-sim-lte-cpe-avec-ports-lan",
+    "destination": "/fr/products/255-routeur-wifi-4g-lte-cpe-300-mbps-avec-carte-sim-shp00094",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wi-fi-4g-5g-300-mbps-avec-carte-sim-lte-cpe-avec-ports-lan/",
+    "destination": "/fr/products/255-routeur-wifi-4g-lte-cpe-300-mbps-avec-carte-sim-shp00094",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-pix-link-wifi-lv-wr08q-4-antennes",
+    "destination": "/fr/products/251-routeur-wifi-pix-link-lv-wr08q-300-mbps-4-antennes-shp00080",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-pix-link-wifi-lv-wr08q-4-antennes/",
+    "destination": "/fr/products/251-routeur-wifi-pix-link-lv-wr08q-300-mbps-4-antennes-shp00080",
+    "permanent": true
+  },
+  {
+    "source": "/produit/router-tp-link-tl-wr940n-wifi-n-450mbps",
+    "destination": "/fr/products/264-routeur-wifi-tp-link-tl-wr940n-n-450-mbps-shp00107",
+    "permanent": true
+  },
+  {
+    "source": "/produit/router-tp-link-tl-wr940n-wifi-n-450mbps/",
+    "destination": "/fr/products/264-routeur-wifi-tp-link-tl-wr940n-n-450-mbps-shp00107",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-tp-link-tl-wr841n-300-mbps-configuration-facile",
+    "destination": "/fr/products/263-routeur-wifi-tp-link-tl-wr841n-n-300-mbps-shp00106",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-tp-link-tl-wr841n-300-mbps-configuration-facile/",
+    "destination": "/fr/products/263-routeur-wifi-tp-link-tl-wr841n-n-300-mbps-shp00106",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-routeur-tp-link-tl-mr100-4g-lte-wifi-n-300-mbps",
+    "destination": "/fr/products/263-routeur-wifi-tp-link-tl-wr841n-n-300-mbps-shp00106",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-routeur-tp-link-tl-mr100-4g-lte-wifi-n-300-mbps/",
+    "destination": "/fr/products/263-routeur-wifi-tp-link-tl-wr841n-n-300-mbps-shp00106",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wifi-tp-link-archer-ac1200-c64",
+    "destination": "/fr/products/232-routeur-wifi-tp-link-archer-c64-ac1200-shp00024",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wifi-tp-link-archer-ac1200-c64/",
+    "destination": "/fr/products/232-routeur-wifi-tp-link-archer-c64-ac1200-shp00024",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-tp-link-ac1200-cz5-wireless-dual-band-4-antennes",
+    "destination": "/fr/products/234-routeur-tp-link-ac1200-cz5-wireless-dual-band-4-antennes-shp00032",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-tp-link-ac1200-cz5-wireless-dual-band-4-antennes/",
+    "destination": "/fr/products/234-routeur-tp-link-ac1200-cz5-wireless-dual-band-4-antennes-shp00032",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-pix-link-lv-wr21q-300mbps-wireless-n",
+    "destination": "/fr/products/252-routeur-wifi-pix-link-lv-wr21q-wireless-n-300-mbps-shp00081",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-pix-link-lv-wr21q-300mbps-wireless-n/",
+    "destination": "/fr/products/252-routeur-wifi-pix-link-lv-wr21q-wireless-n-300-mbps-shp00081",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-200r-tool",
+    "destination": "/fr/products/76-pince-a-denuder-reseau-200r",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-200r-tool/",
+    "destination": "/fr/products/76-pince-a-denuder-reseau-200r",
+    "permanent": true
+  },
+  {
+    "source": "/produit/scotch-noir-electrique",
+    "destination": "/fr/products/163-scotch-noir-electrique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/scotch-noir-electrique/",
+    "destination": "/fr/products/163-scotch-noir-electrique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-poe-8ports-5mp-1hdd-tiandy-tc-r3108",
+    "destination": "/fr/products/172-enregistreur-video-reseau-nvr-poe-8ports-5mp-1hdd-tiandy-tc-r3108",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-poe-8ports-5mp-1hdd-tiandy-tc-r3108/",
+    "destination": "/fr/products/172-enregistreur-video-reseau-nvr-poe-8ports-5mp-1hdd-tiandy-tc-r3108",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-poe-4ports-5mp-1hdd-tiandy-tc-r3104",
+    "destination": "/fr/products/172-enregistreur-video-reseau-nvr-poe-8ports-5mp-1hdd-tiandy-tc-r3108",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-poe-4ports-5mp-1hdd-tiandy-tc-r3104/",
+    "destination": "/fr/products/172-enregistreur-video-reseau-nvr-poe-8ports-5mp-1hdd-tiandy-tc-r3108",
+    "permanent": true
+  },
+  {
+    "source": "/produit/point-dacces-wifi-6-ax1800-tp-link-eap610-indoor",
+    "destination": "/fr/products/376-point-dacces-wifi-6-ax1800-tp-link-eap610-indoor-shp00213",
+    "permanent": true
+  },
+  {
+    "source": "/produit/point-dacces-wifi-6-ax1800-tp-link-eap610-indoor/",
+    "destination": "/fr/products/376-point-dacces-wifi-6-ax1800-tp-link-eap610-indoor-shp00213",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-4u-530-240-400",
+    "destination": "/fr/products/220-armoire-rack-reseau-baie-de-brassage-4u-530x240x400mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-4u-530-240-400/",
+    "destination": "/fr/products/220-armoire-rack-reseau-baie-de-brassage-4u-530x240x400mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-6u-530-300-400",
+    "destination": "/fr/products/219-armoire-rack-reseau-baie-de-brassage-6u-530x300x400mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-6u-530-300-400/",
+    "destination": "/fr/products/219-armoire-rack-reseau-baie-de-brassage-6u-530x300x400mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-9u-530-450-400",
+    "destination": "/fr/products/218-armoire-rack-reseau-baie-de-brassage-9u-530x450x400mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-9u-530-450-400/",
+    "destination": "/fr/products/218-armoire-rack-reseau-baie-de-brassage-9u-530x450x400mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-15u-600-600-1200",
+    "destination": "/fr/products/304-passe-cables-rackable-pour-baie-informatique-shp00209",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-15u-600-600-1200/",
+    "destination": "/fr/products/304-passe-cables-rackable-pour-baie-informatique-shp00209",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-24u-600-1200-600",
+    "destination": "/fr/products/217-armoire-rack-reseau-baie-de-brassage-24u-600x1200x600mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-informatique-24u-600-1200-600/",
+    "destination": "/fr/products/217-armoire-rack-reseau-baie-de-brassage-24u-600x1200x600mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-hikvision-bullet-2mp-ds-2cd1021go-1",
+    "destination": "/fr/products/235-camera-ip-bullet-hikvision-2mp-shp00049",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-hikvision-bullet-2mp-ds-2cd1021go-1/",
+    "destination": "/fr/products/235-camera-ip-bullet-hikvision-2mp-shp00049",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-bullet-hikvision-2mp-colorvu-ds-2cd1027g2h-liu",
+    "destination": "/fr/products/334-camera-ip-bullet-hikvision-2mp-colorvu-shp00306",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-bullet-hikvision-2mp-colorvu-ds-2cd1027g2h-liu/",
+    "destination": "/fr/products/334-camera-ip-bullet-hikvision-2mp-colorvu-shp00306",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-ip-bullet-hybride-intelligente-a-lumiere-fixe-4mp-ds-2cd1043g2-liu",
+    "destination": "/fr/products/335-camera-ip-bullet-hikvision-4mp-smart-hybrid-light-shp00307",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-ip-bullet-hybride-intelligente-a-lumiere-fixe-4mp-ds-2cd1043g2-liu/",
+    "destination": "/fr/products/335-camera-ip-bullet-hikvision-4mp-smart-hybrid-light-shp00307",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-ip-dome-hybride-intelligente-4mp-colorvu-ds-2cd1347g2h-liu",
+    "destination": "/fr/products/236-camera-ip-hikvision-dome-4mp-shp00052",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-ip-dome-hybride-intelligente-4mp-colorvu-ds-2cd1347g2h-liu/",
+    "destination": "/fr/products/236-camera-ip-hikvision-dome-4mp-shp00052",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-analogique-bullet-2mp-ds-2ce16d0t-exipf",
+    "destination": "/fr/products/235-camera-ip-bullet-hikvision-2mp-shp00049",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-analogique-bullet-2mp-ds-2ce16d0t-exipf/",
+    "destination": "/fr/products/235-camera-ip-bullet-hikvision-2mp-shp00049",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-analogique-dome-2-mp-ds-2ce76d0t-exipf",
+    "destination": "/fr/products/148-camera-hikvision-analogique-smart-hybrid-light-3k5mp-ds-2ce76k0t-exlpf",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-analogique-dome-2-mp-ds-2ce76d0t-exipf/",
+    "destination": "/fr/products/148-camera-hikvision-analogique-smart-hybrid-light-3k5mp-ds-2ce76k0t-exlpf",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-analogique-smart-hybrid-light-3k-5mp-ds-2ce76k0t-exlpf",
+    "destination": "/fr/products/148-camera-hikvision-analogique-smart-hybrid-light-3k5mp-ds-2ce76k0t-exlpf",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-analogique-smart-hybrid-light-3k-5mp-ds-2ce76k0t-exlpf/",
+    "destination": "/fr/products/148-camera-hikvision-analogique-smart-hybrid-light-3k5mp-ds-2ce76k0t-exlpf",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-022-tool",
+    "destination": "/fr/products/77-outil-reseau-022",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-022-tool/",
+    "destination": "/fr/products/77-outil-reseau-022",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-sans-fil-tenda-n300-f3-avec-3-antennes-haute-puissance",
+    "destination": "/fr/products/9-routeur-wifi-tenda-f3-n300-simple-bande-4-ports",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-sans-fil-tenda-n300-f3-avec-3-antennes-haute-puissance/",
+    "destination": "/fr/products/9-routeur-wifi-tenda-f3-n300-simple-bande-4-ports",
+    "permanent": true
+  },
+  {
+    "source": "/produit/imprimante-de-recu-et-ticket-de-caisse-xprinter",
+    "destination": "/fr/products/340-imprimante-de-tickets-de-caisse-thermique-xprinter-shp00316",
+    "permanent": true
+  },
+  {
+    "source": "/produit/imprimante-de-recu-et-ticket-de-caisse-xprinter/",
+    "destination": "/fr/products/340-imprimante-de-tickets-de-caisse-thermique-xprinter-shp00316",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-jpetr-single-port",
+    "destination": "/fr/products/72-testeur-de-cable-reseau-jpetr-port-unique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-jpetr-single-port/",
+    "destination": "/fr/products/72-testeur-de-cable-reseau-jpetr-port-unique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/interphone-portable-bf-a5h-talkie-walkie-gmrs-5km-baofeng",
+    "destination": "/fr/products/8-talkie-walkie-baofeng-bf-a5h-radio-bibande-uhfvhf",
+    "permanent": true
+  },
+  {
+    "source": "/produit/interphone-portable-bf-a5h-talkie-walkie-gmrs-5km-baofeng/",
+    "destination": "/fr/products/8-talkie-walkie-baofeng-bf-a5h-radio-bibande-uhfvhf",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-modele-248",
+    "destination": "/fr/products/74-testeur-de-cable-reseau-248",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-modele-248/",
+    "destination": "/fr/products/74-testeur-de-cable-reseau-248",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-315-tool",
+    "destination": "/fr/products/76-pince-a-denuder-reseau-200r",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-315-tool/",
+    "destination": "/fr/products/76-pince-a-denuder-reseau-200r",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-200r-tool",
+    "destination": "/fr/products/76-pince-a-denuder-reseau-200r",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pince-a-sertir-200r-tool/",
+    "destination": "/fr/products/76-pince-a-denuder-reseau-200r",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-4k-1u-a-16-canaux-ds-7616ni-q2",
+    "destination": "/fr/products/396-enregistreur-video-reseau-nvr-hikvision-16-canaux-poe-shp00061ypoe",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-4k-1u-a-16-canaux-ds-7616ni-q2/",
+    "destination": "/fr/products/396-enregistreur-video-reseau-nvr-hikvision-16-canaux-poe-shp00061ypoe",
+    "permanent": true
+  },
+  {
+    "source": "/produit/nvr-4-canaux-poe-2mp-ds-7104ni-q1-4p-m",
+    "destination": "/fr/products/272-enregistreur-video-reseau-nvr-hikvision-poe-4-canaux-2mp-shp00124",
+    "permanent": true
+  },
+  {
+    "source": "/produit/nvr-4-canaux-poe-2mp-ds-7104ni-q1-4p-m/",
+    "destination": "/fr/products/272-enregistreur-video-reseau-nvr-hikvision-poe-4-canaux-2mp-shp00124",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-5mp-8-canaux-720p-1u-ds-7208hghi-m1",
+    "destination": "/fr/products/398-dvr-hikvision-8ch-5mp-shp00060k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-5mp-8-canaux-720p-1u-ds-7208hghi-m1/",
+    "destination": "/fr/products/398-dvr-hikvision-8ch-5mp-shp00060k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-h-265-4-canaux-2mp-ds-7204hghi-m1",
+    "destination": "/fr/products/292-dvr-hikvision-4-canaux-2mp-turbo-hd-shp00182",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-h-265-4-canaux-2mp-ds-7204hghi-m1/",
+    "destination": "/fr/products/292-dvr-hikvision-4-canaux-2mp-turbo-hd-shp00182",
+    "permanent": true
+  },
+  {
+    "source": "/produit/dvr-acusense-16-canaux-5mp-1u-h-265-ids-7216hqhi-m1",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/dvr-acusense-16-canaux-5mp-1u-h-265-ids-7216hqhi-m1/",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-16-canaux-h-265-5mp-720p-1u-ds-7216hghi-m1",
+    "destination": "/fr/products/242-enregistreur-video-reseau-nvr-hikvision-16-canaux-shp00061",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-16-canaux-h-265-5mp-720p-1u-ds-7216hghi-m1/",
+    "destination": "/fr/products/242-enregistreur-video-reseau-nvr-hikvision-16-canaux-shp00061",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-hikvision-acusense-8-canaux-1080p-1u-h-265",
+    "destination": "/fr/products/25-enregistreur-nvr-tiandy-tc-r3104-4-canaux-poe-h265",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-hikvision-acusense-8-canaux-1080p-1u-h-265/",
+    "destination": "/fr/products/25-enregistreur-nvr-tiandy-tc-r3104-4-canaux-poe-h265",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-4k-acusense-serie-k-32-canaux-1u-ds-7632nxi-k2",
+    "destination": "/fr/products/271-enregistreur-video-reseau-nvr-hikvision-32-canaux-non-poe-shp00123",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-nvr-4k-acusense-serie-k-32-canaux-1u-ds-7632nxi-k2/",
+    "destination": "/fr/products/271-enregistreur-video-reseau-nvr-hikvision-32-canaux-non-poe-shp00123",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-acusense-8-canaux-1080p-1u-h-265",
+    "destination": "/fr/products/25-enregistreur-nvr-tiandy-tc-r3104-4-canaux-poe-h265",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-acusense-8-canaux-1080p-1u-h-265/",
+    "destination": "/fr/products/25-enregistreur-nvr-tiandy-tc-r3104-4-canaux-poe-h265",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-usb-tp-link-bluetooth-4-0-nano-ub400",
+    "destination": "/fr/products/109-adaptateur-usb-bluetooth-40-nano-tp-link-ub400",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-usb-tp-link-bluetooth-4-0-nano-ub400/",
+    "destination": "/fr/products/109-adaptateur-usb-bluetooth-40-nano-tp-link-ub400",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-tl-sg1210p-10-port-gigabit-8-port-poe",
+    "destination": "/fr/products/249-switch-tp-link-ls1016g-16-ports-gigabit-shp00078",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-tl-sg1210p-10-port-gigabit-8-port-poe/",
+    "destination": "/fr/products/249-switch-tp-link-ls1016g-16-ports-gigabit-shp00078",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-tl-sg108-8-port-10-100-1000mbps",
+    "destination": "/fr/products/317-switch-tp-link-ls1008-8-ports-10100-mbps-shp00259",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-tl-sg108-8-port-10-100-1000mbps/",
+    "destination": "/fr/products/317-switch-tp-link-ls1008-8-ports-10100-mbps-shp00259",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tl-sf1016d-16-ports-tp-link",
+    "destination": "/fr/products/249-switch-tp-link-ls1016g-16-ports-gigabit-shp00078",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tl-sf1016d-16-ports-tp-link/",
+    "destination": "/fr/products/249-switch-tp-link-ls1016g-16-ports-gigabit-shp00078",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-poe-non-gere-a-24-ports-10-100-mbps-2-ports-gigabit",
+    "destination": "/fr/products/353-switch-poe-tp-link-tl-sl1226p-24-ports-10100-mbps-2-ports-gigabit-shp00349",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-poe-non-gere-a-24-ports-10-100-mbps-2-ports-gigabit/",
+    "destination": "/fr/products/353-switch-poe-tp-link-tl-sl1226p-24-ports-10100-mbps-2-ports-gigabit-shp00349",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tapo-p100-mini-prise-connectee-wi-fi-intelligente-tp-link",
+    "destination": "/fr/products/94-prise-connectee-tp-link-tapo-p100",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tapo-p100-mini-prise-connectee-wi-fi-intelligente-tp-link/",
+    "destination": "/fr/products/94-prise-connectee-tp-link-tapo-p100",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-ls1016g-16-ports-gigabit",
+    "destination": "/fr/products/249-switch-tp-link-ls1016g-16-ports-gigabit-shp00078",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-ls1016g-16-ports-gigabit/",
+    "destination": "/fr/products/249-switch-tp-link-ls1016g-16-ports-gigabit-shp00078",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-ls1008g-8-ports-gigabit",
+    "destination": "/fr/products/32-switch-gigabit-tp-link-ls1008g-8-ports-non-manage",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-ls1008g-8-ports-gigabit/",
+    "destination": "/fr/products/32-switch-gigabit-tp-link-ls1008g-8-ports-non-manage",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-omada-eap225-outdoor-point-dacces-wifi-5-ac1200-exterieur-ip65-1-port-ethernet-gigabit-support-poe-poe",
+    "destination": "/fr/products/28-point-dacces-exterieur-tp-link-eap225-outdoor-ac1200-double-bande",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-omada-eap225-outdoor-point-dacces-wifi-5-ac1200-exterieur-ip65-1-port-ethernet-gigabit-support-poe-poe/",
+    "destination": "/fr/products/28-point-dacces-exterieur-tp-link-eap225-outdoor-ac1200-double-bande",
+    "permanent": true
+  },
+  {
+    "source": "/produit/station-cpe210-wifi-exterieure-2-4-ghz-300-mbps-9-dbi-antenne-integree",
+    "destination": "/fr/products/389-tp-link-cpe510-exterieur-5-ghz-300-mbps-13-dbi-shp00368",
+    "permanent": true
+  },
+  {
+    "source": "/produit/station-cpe210-wifi-exterieure-2-4-ghz-300-mbps-9-dbi-antenne-integree/",
+    "destination": "/fr/products/389-tp-link-cpe510-exterieur-5-ghz-300-mbps-13-dbi-shp00368",
+    "permanent": true
+  },
+  {
+    "source": "/produit/antenne-cpe-outdoor-300-mbps-5-ghz-23-dbi",
+    "destination": "/fr/products/389-tp-link-cpe510-exterieur-5-ghz-300-mbps-13-dbi-shp00368",
+    "permanent": true
+  },
+  {
+    "source": "/produit/antenne-cpe-outdoor-300-mbps-5-ghz-23-dbi/",
+    "destination": "/fr/products/389-tp-link-cpe510-exterieur-5-ghz-300-mbps-13-dbi-shp00368",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-reseau-rj45-non-blinde-lot-de-100",
+    "destination": "/fr/products/65-connecteur-rj45-reseau",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-reseau-rj45-non-blinde-lot-de-100/",
+    "destination": "/fr/products/65-connecteur-rj45-reseau",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-rj45-cat6-stp-blinde-lot-de-100",
+    "destination": "/fr/products/68-cache-connecteur-rj45-boot-cat6",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-rj45-cat6-stp-blinde-lot-de-100/",
+    "destination": "/fr/products/68-cache-connecteur-rj45-boot-cat6",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteurs-bnc-male",
+    "destination": "/fr/products/67-connecteur-bnc-paire",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteurs-bnc-male/",
+    "destination": "/fr/products/67-connecteur-bnc-paire",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteurs-rj45-categorie-7",
+    "destination": "/fr/products/65-connecteur-rj45-reseau",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteurs-rj45-categorie-7/",
+    "destination": "/fr/products/65-connecteur-rj45-reseau",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchon-de-protection-pour-connecteur-rj45-paquet-de-100-colleur-gris",
+    "destination": "/fr/products/299-manchon-de-protection-pour-connecteur-rj45-shp00199",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchon-de-protection-pour-connecteur-rj45-paquet-de-100-colleur-gris/",
+    "destination": "/fr/products/299-manchon-de-protection-pour-connecteur-rj45-shp00199",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchon-de-protection-pour-connecteur-rj45-paquet-de-100-colleur-bleu",
+    "destination": "/fr/products/299-manchon-de-protection-pour-connecteur-rj45-shp00199",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchon-de-protection-pour-connecteur-rj45-paquet-de-100-colleur-bleu/",
+    "destination": "/fr/products/299-manchon-de-protection-pour-connecteur-rj45-shp00199",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchon-de-protection-pour-connecteur-rj45-paquet-de-100-colleur-jaune",
+    "destination": "/fr/products/299-manchon-de-protection-pour-connecteur-rj45-shp00199",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchon-de-protection-pour-connecteur-rj45-paquet-de-100-colleur-jaune/",
+    "destination": "/fr/products/299-manchon-de-protection-pour-connecteur-rj45-shp00199",
+    "permanent": true
+  },
+  {
+    "source": "/produit/compteuse-de-billets-ub-2108-avec-detecteur-de-faux-billets-integre-uv-mg",
+    "destination": "/fr/products/291-compteuse-de-billets-et-detecteur-de-faux-billets-ub-2108-uvmg-shp00174",
+    "permanent": true
+  },
+  {
+    "source": "/produit/compteuse-de-billets-ub-2108-avec-detecteur-de-faux-billets-integre-uv-mg/",
+    "destination": "/fr/products/291-compteuse-de-billets-et-detecteur-de-faux-billets-ub-2108-uvmg-shp00174",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dintercom-4-wire-hd-tvi-video-kit-model-t-708c",
+    "destination": "/fr/products/382-systeme-dintercom-video-4-wire-hd-tvi-model-t-908c-shp00293",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dintercom-4-wire-hd-tvi-video-kit-model-t-708c/",
+    "destination": "/fr/products/382-systeme-dintercom-video-4-wire-hd-tvi-model-t-908c-shp00293",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dintercom-video-4-wire-hd-tvi-model-t-908c",
+    "destination": "/fr/products/382-systeme-dintercom-video-4-wire-hd-tvi-model-t-908c-shp00293",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dintercom-video-4-wire-hd-tvi-model-t-908c/",
+    "destination": "/fr/products/382-systeme-dintercom-video-4-wire-hd-tvi-model-t-908c-shp00293",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-multiviewer-quadruple-hdmi-4x1",
+    "destination": "/fr/products/85-multi-viewer-hdmi-4x1-quad",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-multiviewer-quadruple-hdmi-4x1/",
+    "destination": "/fr/products/85-multi-viewer-hdmi-4x1-quad",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-quadruple-multiviewer-8-x-1-hdmi-4k",
+    "destination": "/fr/products/240-commutateur-switch-hdmi-4k-avec-telecommande-generique-shp00030",
+    "permanent": true
+  },
+  {
+    "source": "/produit/commutateur-quadruple-multiviewer-8-x-1-hdmi-4k/",
+    "destination": "/fr/products/240-commutateur-switch-hdmi-4k-avec-telecommande-generique-shp00030",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptor-sunpower-96-watt-charger-universal-output-voltage-12-24-volt",
+    "destination": "/fr/products/133-chargeur-universel-multi-embouts-pour-ordinateur-portable",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptor-sunpower-96-watt-charger-universal-output-voltage-12-24-volt/",
+    "destination": "/fr/products/133-chargeur-universel-multi-embouts-pour-ordinateur-portable",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-usb-de-type-c-4-en-1-vers-double-4k-hd-compatible-avec-port-de-charge-usb-c-support-daffichage-a-double-ecran",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-usb-de-type-c-4-en-1-vers-double-4k-hd-compatible-avec-port-de-charge-usb-c-support-daffichage-a-double-ecran/",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-usb-c-8-en-1-station-daccueil-multiport-avec-port-ethernet-rj45-4k-hd-port-de-charge-usb-3-0-pd-et-lecteur-de-cartes-sd-tf-compatible-avec-chromebook-et-matebook",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-usb-c-8-en-1-station-daccueil-multiport-avec-port-ethernet-rj45-4k-hd-port-de-charge-usb-3-0-pd-et-lecteur-de-cartes-sd-tf-compatible-avec-chromebook-et-matebook/",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-usb-c-11-en-1-avec-station-daccueil-multiport-compatible-hdmi-4k-ports-usb-3-0-rj45-sd-tf-vga-et-pd-pour-ordinateurs-portables-macbook-et-ipad",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-usb-c-11-en-1-avec-station-daccueil-multiport-compatible-hdmi-4k-ports-usb-3-0-rj45-sd-tf-vga-et-pd-pour-ordinateurs-portables-macbook-et-ipad/",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-11-en-1-type-c-avec-usb-3-0-compatible-4k",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-11-en-1-type-c-avec-usb-3-0-compatible-4k/",
+    "destination": "/fr/products/325-hub-usb-c-11-en-1-avec-usb-30-compatible-4k-shp00281",
+    "permanent": true
+  },
+  {
+    "source": "/produit/injecteur-poe-12v-adaptateur-pour-alimentation-camera-ip-et-equipements-reseau",
+    "destination": "/fr/products/357-injecteur-poe-ubiquiti-48v-pour-cameras-ip-et-equipements-reseau-shp00358",
+    "permanent": true
+  },
+  {
+    "source": "/produit/injecteur-poe-12v-adaptateur-pour-alimentation-camera-ip-et-equipements-reseau/",
+    "destination": "/fr/products/357-injecteur-poe-ubiquiti-48v-pour-cameras-ip-et-equipements-reseau-shp00358",
+    "permanent": true
+  },
+  {
+    "source": "/produit/point-dacces-tp-link-eap610-outdoor-ax1800",
+    "destination": "/fr/products/376-point-dacces-wifi-6-ax1800-tp-link-eap610-indoor-shp00213",
+    "permanent": true
+  },
+  {
+    "source": "/produit/point-dacces-tp-link-eap610-outdoor-ax1800/",
+    "destination": "/fr/products/376-point-dacces-wifi-6-ax1800-tp-link-eap610-indoor-shp00213",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repeteur-wifi-tp-link-tl-wa850re-n300-amplificateur-point-dacces",
+    "destination": "/fr/products/320-repeteur-wifi-tp-link-tl-wa850re-n300-avec-port-ethernet-shp00263",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repeteur-wifi-tp-link-tl-wa850re-n300-amplificateur-point-dacces/",
+    "destination": "/fr/products/320-repeteur-wifi-tp-link-tl-wa850re-n300-avec-port-ethernet-shp00263",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ptz-hikvision-tendemvu-4mp-ds-2de4425iw-de",
+    "destination": "/fr/products/383-camera-ptz-hikvision-tendemvu-4mp-shp00309",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ptz-hikvision-tendemvu-4mp-ds-2de4425iw-de/",
+    "destination": "/fr/products/383-camera-ptz-hikvision-tendemvu-4mp-shp00309",
+    "permanent": true
+  },
+  {
+    "source": "/produit/transformateur-12v-5a-dc-60w-alimentation-110v-240v-haute-qualite",
+    "destination": "/fr/products/321-transformateur-dalimentation-12v-5a-dc-110-240v-shp00267",
+    "permanent": true
+  },
+  {
+    "source": "/produit/transformateur-12v-5a-dc-60w-alimentation-110v-240v-haute-qualite/",
+    "destination": "/fr/products/321-transformateur-dalimentation-12v-5a-dc-110-240v-shp00267",
+    "permanent": true
+  },
+  {
+    "source": "/produit/emetteur-recepteur-video-passif-bnc-hd-solix-8-mp-via-cable-utp-rj45-cat6-pour-cameras-de-securite-cctv-ahdtvicvicvbs-balun-bnc-pair-one",
+    "destination": "/fr/products/171-emetteur-recepteur-video-passif-bnc-hd-solix-8-mp-via-cable-utp-rj45-cat6-pour-cameras-de-securite-cctv-ahdtvicvicvbsbalun-bnc-pair-one",
+    "permanent": true
+  },
+  {
+    "source": "/produit/emetteur-recepteur-video-passif-bnc-hd-solix-8-mp-via-cable-utp-rj45-cat6-pour-cameras-de-securite-cctv-ahdtvicvicvbs-balun-bnc-pair-one/",
+    "destination": "/fr/products/171-emetteur-recepteur-video-passif-bnc-hd-solix-8-mp-via-cable-utp-rj45-cat6-pour-cameras-de-securite-cctv-ahdtvicvicvbsbalun-bnc-pair-one",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-5v-2a-gros-bout-5-5-2-5-power-adapter",
+    "destination": "/fr/products/123-adaptateur-secteur-acdc-5v-2a-gros-embout",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-5v-2a-gros-bout-5-5-2-5-power-adapter/",
+    "destination": "/fr/products/123-adaptateur-secteur-acdc-5v-2a-gros-embout",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-12v-2a-gros-bout-5-5-2-5mm-power-adapter",
+    "destination": "/fr/products/274-adaptateur-secteur-acdc-12v-2a-gros-bout-shp00128",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-12v-2a-gros-bout-5-5-2-5mm-power-adapter/",
+    "destination": "/fr/products/274-adaptateur-secteur-acdc-12v-2a-gros-bout-shp00128",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-12v-2a-4-0-1-7mm-power-adapter",
+    "destination": "/fr/products/274-adaptateur-secteur-acdc-12v-2a-gros-bout-shp00128",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-12v-2a-4-0-1-7mm-power-adapter/",
+    "destination": "/fr/products/274-adaptateur-secteur-acdc-12v-2a-gros-bout-shp00128",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-5v-2a-petit-bout-4-0-1-7-power-adapter",
+    "destination": "/fr/products/276-adaptateur-secteur-acdc-5v-2a-40x17-mm-petit-bout-shp00130",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-5v-2a-petit-bout-4-0-1-7-power-adapter/",
+    "destination": "/fr/products/276-adaptateur-secteur-acdc-5v-2a-40x17-mm-petit-bout-shp00130",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ptz-hikvision-tendemvu-colorvu-4mp-ds-2se4c425mwg-e",
+    "destination": "/fr/products/383-camera-ptz-hikvision-tendemvu-4mp-shp00309",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ptz-hikvision-tendemvu-colorvu-4mp-ds-2se4c425mwg-e/",
+    "destination": "/fr/products/383-camera-ptz-hikvision-tendemvu-4mp-shp00309",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-9-v-2-a-petit-bout-4-0-1-7mm-power-adapter",
+    "destination": "/fr/products/277-adaptateur-secteur-acdc-9v-2a-petit-bout-shp00132",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-9-v-2-a-petit-bout-4-0-1-7mm-power-adapter/",
+    "destination": "/fr/products/277-adaptateur-secteur-acdc-9v-2a-petit-bout-shp00132",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-9v-2a-gros-bout-power-adapter",
+    "destination": "/fr/products/278-adaptateur-secteur-acdc-9v-2a-gros-bout-shp00133",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-secteur-ac-dc-9v-2a-gros-bout-power-adapter/",
+    "destination": "/fr/products/278-adaptateur-secteur-acdc-9v-2a-gros-bout-shp00133",
+    "permanent": true
+  },
+  {
+    "source": "/produit/support-pour-ordinateur-portable-stand-reglable-pour-laptop",
+    "destination": "/fr/products/185-chargeur-ordinateur-portable-pour-dell-195v-334a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/support-pour-ordinateur-portable-stand-reglable-pour-laptop/",
+    "destination": "/fr/products/185-chargeur-ordinateur-portable-pour-dell-195v-334a",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-coaxial-rg59-100m-cable-video-pour-camera-de-surveillance",
+    "destination": "/fr/products/328-rouleau-de-cable-coaxial-rg59-alimentation-kx6-pour-videosurveillance-shp00288",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-coaxial-rg59-100m-cable-video-pour-camera-de-surveillance/",
+    "destination": "/fr/products/328-rouleau-de-cable-coaxial-rg59-alimentation-kx6-pour-videosurveillance-shp00288",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-ponenlie-manganese",
+    "destination": "/fr/products/319-pile-ponenlie-manganese",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-ponenlie-manganese/",
+    "destination": "/fr/products/319-pile-ponenlie-manganese",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mini-bouton-poussoir-interrupteur-panneau-tactile-en-acier",
+    "destination": "/fr/products/143-bouton-poussoir-metallique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mini-bouton-poussoir-interrupteur-panneau-tactile-en-acier/",
+    "destination": "/fr/products/143-bouton-poussoir-metallique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchons-de-protection-fibre-optique-60mm-tube-thermoretractable-pour-epissure",
+    "destination": "/fr/products/45-manchon-thermoretractable-fibre-optique-60mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/manchons-de-protection-fibre-optique-60mm-tube-thermoretractable-pour-epissure/",
+    "destination": "/fr/products/45-manchon-thermoretractable-fibre-optique-60mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-cpe510-exterieur-5ghz-300mbps-point-dacces-wifi-longue-portee-13dbi",
+    "destination": "/fr/products/27-point-dacces-exterieur-tp-link-cpe710-5ghz-867mbps-23dbi-longue-portee",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-cpe510-exterieur-5ghz-300mbps-point-dacces-wifi-longue-portee-13dbi/",
+    "destination": "/fr/products/27-point-dacces-exterieur-tp-link-cpe710-5ghz-867mbps-23dbi-longue-portee",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-de-cable-dextension-usb-sur-rj45-jusqua-45-7-m",
+    "destination": "/fr/products/338-extension-usb-20-sur-cable-rj45-dtech-jusqua-60-m-shp00313",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-de-cable-dextension-usb-sur-rj45-jusqua-45-7-m/",
+    "destination": "/fr/products/338-extension-usb-20-sur-cable-rj45-dtech-jusqua-60-m-shp00313",
+    "permanent": true
+  },
+  {
+    "source": "/produit/antenne-ubiquiti-nanostation-m2",
+    "destination": "/fr/products/112-antenne-exterieure-ubiquiti-nanostation-m2",
+    "permanent": true
+  },
+  {
+    "source": "/produit/antenne-ubiquiti-nanostation-m2/",
+    "destination": "/fr/products/112-antenne-exterieure-ubiquiti-nanostation-m2",
+    "permanent": true
+  },
+  {
+    "source": "/produit/lot-de-2-convertisseurs-de-media-ethernet-gigabit-monomode-sc-10-100-1000-mbps-bidirectionnels-emetteur-recepteur-ethernet-fibre-sc-unique-portee-jusqua-20-km-port-rj-45-10-1000base-tx-vers-1000base-fx-1310-nm",
+    "destination": "/fr/products/208-fiber-mini-adapter",
+    "permanent": true
+  },
+  {
+    "source": "/produit/lot-de-2-convertisseurs-de-media-ethernet-gigabit-monomode-sc-10-100-1000-mbps-bidirectionnels-emetteur-recepteur-ethernet-fibre-sc-unique-portee-jusqua-20-km-port-rj-45-10-1000base-tx-vers-1000base-fx-1310-nm/",
+    "destination": "/fr/products/208-fiber-mini-adapter",
+    "permanent": true
+  },
+  {
+    "source": "/produit/convertisseur-de-media-gigabit-ethernet-10-100-1000base-tx-vers-1000base-fx-convertisseur-de-media-fibre-multimode-vers-ethernet-sfp-vers-rj45-monitor-network-fiber-transceiver",
+    "destination": "/fr/products/208-fiber-mini-adapter",
+    "permanent": true
+  },
+  {
+    "source": "/produit/convertisseur-de-media-gigabit-ethernet-10-100-1000base-tx-vers-1000base-fx-convertisseur-de-media-fibre-multimode-vers-ethernet-sfp-vers-rj45-monitor-network-fiber-transceiver/",
+    "destination": "/fr/products/208-fiber-mini-adapter",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-cuanen-super-lr6-hight-energy-aa-1-5v",
+    "destination": "/fr/products/164-pile-cuanen-super-lr6-hight-energy-aa-15v",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-cuanen-super-lr6-hight-energy-aa-1-5v/",
+    "destination": "/fr/products/164-pile-cuanen-super-lr6-hight-energy-aa-15v",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-energizer-max-aa4",
+    "destination": "/fr/products/253-piles-energizer-max-aa-lot-de-4-shp00092",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-energizer-max-aa4/",
+    "destination": "/fr/products/253-piles-energizer-max-aa-lot-de-4-shp00092",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-jakarta-power-moyen-aa",
+    "destination": "/fr/products/254-pile-alcaline-jakarta-power-aa-lr6-15-v-shp00093",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pile-jakarta-power-moyen-aa/",
+    "destination": "/fr/products/254-pile-alcaline-jakarta-power-aa-lr6-15-v-shp00093",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-5-ports-pix-link-10100-mbps-lv-sw05",
+    "destination": "/fr/products/3-switch-reseau-pix-link-lv-sw05-5-ports-fast-ethernet",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-5-ports-pix-link-10100-mbps-lv-sw05/",
+    "destination": "/fr/products/3-switch-reseau-pix-link-lv-sw05-5-ports-fast-ethernet",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-5-ports-pix-link-lv-gs05s-10-100-1000-mbps",
+    "destination": "/fr/products/250-switch-pix-link-lv-gs05s-5-ports-gigabit-shp00079",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-5-ports-pix-link-lv-gs05s-10-100-1000-mbps/",
+    "destination": "/fr/products/250-switch-pix-link-lv-gs05s-5-ports-gigabit-shp00079",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-12-4k-1-entree-2-sorties",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-12-4k-1-entree-2-sorties/",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-cpe710-outdoor-5ghz-ac867-point-dacces-wifi-longue-portee-23dbi",
+    "destination": "/fr/products/27-point-dacces-exterieur-tp-link-cpe710-5ghz-867mbps-23dbi-longue-portee",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tp-link-cpe710-outdoor-5ghz-ac867-point-dacces-wifi-longue-portee-23dbi/",
+    "destination": "/fr/products/27-point-dacces-exterieur-tp-link-cpe710-5ghz-867mbps-23dbi-longue-portee",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-14-4k-1-entree-4sorties",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-14-4k-1-entree-4sorties/",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-wifi-usb-uax04-wifi-6-double-antennes-haute-performance",
+    "destination": "/fr/products/110-adaptateur-wifi-usb-pix-link-uax04-wifi6-double-antennes",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-wifi-usb-uax04-wifi-6-double-antennes-haute-performance/",
+    "destination": "/fr/products/110-adaptateur-wifi-usb-pix-link-uax04-wifi6-double-antennes",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-reseau-cat6a-305m-jaune-bobine-bois-cable-ethernet-indoor",
+    "destination": "/fr/products/57-cable-reseau-cat6a-interieur-jaune-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-reseau-cat6a-305m-jaune-bobine-bois-cable-ethernet-indoor/",
+    "destination": "/fr/products/57-cable-reseau-cat6a-interieur-jaune-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-18-4k-1-entree-8sorties",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-18-4k-1-entree-8sorties/",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-116-4k-1-entree-16sorties",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/hub-splitter-hdmi-116-4k-1-entree-16sorties/",
+    "destination": "/fr/products/258-splitter-hdmi-4k-shp00099",
+    "permanent": true
+  },
+  {
+    "source": "/produit/ticker-autocollant-de-clavier-francais",
+    "destination": "/fr/products/261-stickers-de-clavier-multilingues-francaisanglaischinoisarabe-shp00103",
+    "permanent": true
+  },
+  {
+    "source": "/produit/ticker-autocollant-de-clavier-francais/",
+    "destination": "/fr/products/261-stickers-de-clavier-multilingues-francaisanglaischinoisarabe-shp00103",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-cable-reseau-cat6a-outdoor-noir-500m-cable-ethernet-exterieur-haute-performance",
+    "destination": "/fr/products/58-cable-reseau-cat6a-exterieur-500m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-cable-reseau-cat6a-outdoor-noir-500m-cable-ethernet-exterieur-haute-performance/",
+    "destination": "/fr/products/58-cable-reseau-cat6a-exterieur-500m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-cable-reseau-cat7-outdoor-500m-gris-cable-ethernet-blinde-haute-vitesse",
+    "destination": "/fr/products/59-cable-reseau-cat7-gris-interieur",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-cable-reseau-cat7-outdoor-500m-gris-cable-ethernet-blinde-haute-vitesse/",
+    "destination": "/fr/products/59-cable-reseau-cat7-gris-interieur",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-wifi-pro-4g-5g-ph319-e-avec-ecran-lcd-routeur-sim-haut-debit",
+    "destination": "/fr/products/301-modem-wifi-pro-4g5g-ph319-e-avec-ecran-lcd-shp00204",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-wifi-pro-4g-5g-ph319-e-avec-ecran-lcd-routeur-sim-haut-debit/",
+    "destination": "/fr/products/301-modem-wifi-pro-4g5g-ph319-e-avec-ecran-lcd-shp00204",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-multifonctionnel-lan-rj45-leather",
+    "destination": "/fr/products/71-testeur-de-cable-reseau-rj45-avec-etui",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-multifonctionnel-lan-rj45-leather/",
+    "destination": "/fr/products/71-testeur-de-cable-reseau-rj45-avec-etui",
+    "permanent": true
+  },
+  {
+    "source": "/produit/notebook-power-adapter-multi-sortie-chargeur-universel-pour-ordinateur-portable",
+    "destination": "/fr/products/133-chargeur-universel-multi-embouts-pour-ordinateur-portable",
+    "permanent": true
+  },
+  {
+    "source": "/produit/notebook-power-adapter-multi-sortie-chargeur-universel-pour-ordinateur-portable/",
+    "destination": "/fr/products/133-chargeur-universel-multi-embouts-pour-ordinateur-portable",
+    "permanent": true
+  },
+  {
+    "source": "/produit/optical-power-meter-testeur-de-puissance-fibre-optique-haute-precision",
+    "destination": "/fr/products/302-mesureur-de-puissance-optique-optical-power-meter-shp00207",
+    "permanent": true
+  },
+  {
+    "source": "/produit/optical-power-meter-testeur-de-puissance-fibre-optique-haute-precision/",
+    "destination": "/fr/products/302-mesureur-de-puissance-optique-optical-power-meter-shp00207",
+    "permanent": true
+  },
+  {
+    "source": "/produit/apc-pm5-fr-rallonge-electrique-multiprise-5-prises-blanc",
+    "destination": "/fr/products/279-multiprise-apc-pm5-fr-5-prises-parafoudre-blanche-shp00136",
+    "permanent": true
+  },
+  {
+    "source": "/produit/apc-pm5-fr-rallonge-electrique-multiprise-5-prises-blanc/",
+    "destination": "/fr/products/279-multiprise-apc-pm5-fr-5-prises-parafoudre-blanche-shp00136",
+    "permanent": true
+  },
+  {
+    "source": "/produit/controle-dacces-biometrique-k1t804a-pro-hikvision-terminal-dempreintes-digitales",
+    "destination": "/fr/products/244-terminal-dempreintes-digitales-hikvision-k1t804a-pro-series-controle-dacces-shp00063",
+    "permanent": true
+  },
+  {
+    "source": "/produit/controle-dacces-biometrique-k1t804a-pro-hikvision-terminal-dempreintes-digitales/",
+    "destination": "/fr/products/244-terminal-dempreintes-digitales-hikvision-k1t804a-pro-series-controle-dacces-shp00063",
+    "permanent": true
+  },
+  {
+    "source": "/produit/scanner-de-codes-barres-portable-1d-2d-qr-lecteur-de-codes-barres-sans-fil-2-4-g-et-filaire-usb",
+    "destination": "/fr/products/331-lecteur-de-code-barres-filaire-laser-usb-longue-portee-shp00303",
+    "permanent": true
+  },
+  {
+    "source": "/produit/scanner-de-codes-barres-portable-1d-2d-qr-lecteur-de-codes-barres-sans-fil-2-4-g-et-filaire-usb/",
+    "destination": "/fr/products/331-lecteur-de-code-barres-filaire-laser-usb-longue-portee-shp00303",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-fdb-ftth-16-curs-16c-pour-exterieur-et-interieur-terminal-dacces-optique",
+    "destination": "/fr/products/200-fiber-tool-kit-sleeper-5g",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-fdb-ftth-16-curs-16c-pour-exterieur-et-interieur-terminal-dacces-optique/",
+    "destination": "/fr/products/200-fiber-tool-kit-sleeper-5g",
+    "permanent": true
+  },
+  {
+    "source": "/produit/smart-box-tv-android-m98-m9-4k-ultra-hd-5g-set-top-box-multimedia",
+    "destination": "/fr/products/113-smart-box-tv-android-m98-m9",
+    "permanent": true
+  },
+  {
+    "source": "/produit/smart-box-tv-android-m98-m9-4k-ultra-hd-5g-set-top-box-multimedia/",
+    "destination": "/fr/products/113-smart-box-tv-android-m98-m9",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-fdb-ftth-8-curs-pour-exterieur-et-interieur-terminal-dacces-optique",
+    "destination": "/fr/products/200-fiber-tool-kit-sleeper-5g",
+    "permanent": true
+  },
+  {
+    "source": "/produit/boitier-de-terminaison-fibre-optique-fdb-ftth-8-curs-pour-exterieur-et-interieur-terminal-dacces-optique/",
+    "destination": "/fr/products/200-fiber-tool-kit-sleeper-5g",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-reseau-m726-testeur-rj45-rj11-pour-diagnostic-reseau",
+    "destination": "/fr/products/73-testeur-de-cable-reseau-m726",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-reseau-m726-testeur-rj45-rj11-pour-diagnostic-reseau/",
+    "destination": "/fr/products/73-testeur-de-cable-reseau-m726",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-coaxial-rg59-305m-cable-video-pour-camera-de-surveillance",
+    "destination": "/fr/products/328-rouleau-de-cable-coaxial-rg59-alimentation-kx6-pour-videosurveillance-shp00288",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-coaxial-rg59-305m-cable-video-pour-camera-de-surveillance/",
+    "destination": "/fr/products/328-rouleau-de-cable-coaxial-rg59-alimentation-kx6-pour-videosurveillance-shp00288",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-dextension-dalimentation-male-femelle",
+    "destination": "/fr/products/66-connecteur-dc-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-dextension-dalimentation-male-femelle/",
+    "destination": "/fr/products/66-connecteur-dc-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-dalimentation-radio",
+    "destination": "/fr/products/117-cordon-dalimentation-figure-8-vers-prise-europe",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-dalimentation-radio/",
+    "destination": "/fr/products/117-cordon-dalimentation-figure-8-vers-prise-europe",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-dalimentation-pour-pc-ecran-imprimante-tv-cordon-dalimentation-secteur",
+    "destination": "/fr/products/385-cable-dalimentation-pour-pc-ecran-imprimante-tv-cordon-dalimentation-secteur-avec-fusible-13-a-250-v-shp00330",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-dalimentation-pour-pc-ecran-imprimante-tv-cordon-dalimentation-secteur/",
+    "destination": "/fr/products/385-cable-dalimentation-pour-pc-ecran-imprimante-tv-cordon-dalimentation-secteur-avec-fusible-13-a-250-v-shp00330",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rallonge-c13-8-voies-pour-centre-de-donnees-avec-interrupteur-de-coupure-cable-de-1-8m-et-prise-dentree-c20-pdu-horizontale-pdu-8-port-c13",
+    "destination": "/fr/products/377-prises-pdu-8-voies-avec-unite-de-distribution-dalimentation-a-prise-europeenne-horizontale-18-m-shp00217",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rallonge-c13-8-voies-pour-centre-de-donnees-avec-interrupteur-de-coupure-cable-de-1-8m-et-prise-dentree-c20-pdu-horizontale-pdu-8-port-c13/",
+    "destination": "/fr/products/377-prises-pdu-8-voies-avec-unite-de-distribution-dalimentation-a-prise-europeenne-horizontale-18-m-shp00217",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prises-pdu-8-voies-avec-unite-de-distribution-dalimentation-a-prise-europeenne-horizontale-1-8-m",
+    "destination": "/fr/products/377-prises-pdu-8-voies-avec-unite-de-distribution-dalimentation-a-prise-europeenne-horizontale-18-m-shp00217",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prises-pdu-8-voies-avec-unite-de-distribution-dalimentation-a-prise-europeenne-horizontale-1-8-m/",
+    "destination": "/fr/products/377-prises-pdu-8-voies-avec-unite-de-distribution-dalimentation-a-prise-europeenne-horizontale-18-m-shp00217",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-telephonique-de-bureau-ike-pabx-8ports-standard-telephonique-professionnel",
+    "destination": "/fr/products/157-systeme-telephonique-de-bureau-ike-pabx-16ports-standard-telephonique-professionnel",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-telephonique-de-bureau-ike-pabx-8ports-standard-telephonique-professionnel/",
+    "destination": "/fr/products/157-systeme-telephonique-de-bureau-ike-pabx-16ports-standard-telephonique-professionnel",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rallonge-electrique-rackable-8-ports-americaines-pdu",
+    "destination": "/fr/products/82-pdu-rackable-8-ports-c13",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rallonge-electrique-rackable-8-ports-americaines-pdu/",
+    "destination": "/fr/products/82-pdu-rackable-8-ports-c13",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-par-induction-cable-traker",
+    "destination": "/fr/products/69-traceur-de-cable-reseau-cable-tracker",
+    "permanent": true
+  },
+  {
+    "source": "/produit/testeur-de-cable-par-induction-cable-traker/",
+    "destination": "/fr/products/69-traceur-de-cable-reseau-cable-tracker",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-dalimentation-de-1-5-m-chargeurs-dordinateurs-portables-scanners-et-imprimantes",
+    "destination": "/fr/products/116-cable-dalimentation-trefle-mickey-vers-prise-europe",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-dalimentation-de-1-5-m-chargeurs-dordinateurs-portables-scanners-et-imprimantes/",
+    "destination": "/fr/products/116-cable-dalimentation-trefle-mickey-vers-prise-europe",
+    "permanent": true
+  },
+  {
+    "source": "/produit/detecteur-de-mouvement-sans-fil-a-capteur-pir-type-1527-pour-systeme-dalarme-de-securite-domestique",
+    "destination": "/fr/products/294-detecteur-de-mouvement-pir-sans-fil-ev1527-433-mhz-pour-alarme-shp00184",
+    "permanent": true
+  },
+  {
+    "source": "/produit/detecteur-de-mouvement-sans-fil-a-capteur-pir-type-1527-pour-systeme-dalarme-de-securite-domestique/",
+    "destination": "/fr/products/294-detecteur-de-mouvement-pir-sans-fil-ev1527-433-mhz-pour-alarme-shp00184",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-telephonique-de-bureau-ike-pabx-16ports-standard-telephonique-professionnel",
+    "destination": "/fr/products/157-systeme-telephonique-de-bureau-ike-pabx-16ports-standard-telephonique-professionnel",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-telephonique-de-bureau-ike-pabx-16ports-standard-telephonique-professionnel/",
+    "destination": "/fr/products/157-systeme-telephonique-de-bureau-ike-pabx-16ports-standard-telephonique-professionnel",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-500gb-western-digital-blue-hdd",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-500gb-western-digital-blue-hdd/",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-tl-sg108-8-ports-gigabit-boitier-metal-haute-performance",
+    "destination": "/fr/products/318-switch-gigabit-tp-link-tl-sg108-8-ports-boitier-metal-shp00261",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-tp-link-tl-sg108-8-ports-gigabit-boitier-metal-haute-performance/",
+    "destination": "/fr/products/318-switch-gigabit-tp-link-tl-sg108-8-ports-boitier-metal-shp00261",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-reseau-rj45-cat6-ethernet-haute-vitesse-patchcord-3m",
+    "destination": "/fr/products/53-cable-reseau-cat6-sftp-exterieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-reseau-rj45-cat6-ethernet-haute-vitesse-patchcord-3m/",
+    "destination": "/fr/products/53-cable-reseau-cat6-sftp-exterieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-1to-western-digital-wd-purple-hdd",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-1to-western-digital-wd-purple-hdd/",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/embase-keystone-cat6a-utp-rj45-bleu-haute-performance",
+    "destination": "/fr/products/269-keystone-rj45-cat6a-utp-embase-bleue-shp00116",
+    "permanent": true
+  },
+  {
+    "source": "/produit/embase-keystone-cat6a-utp-rj45-bleu-haute-performance/",
+    "destination": "/fr/products/269-keystone-rj45-cat6a-utp-embase-bleue-shp00116",
+    "permanent": true
+  },
+  {
+    "source": "/produit/embase-keystone-rj45-cat6a-utp-bleue-module-reseau-haute-vitesse",
+    "destination": "/fr/products/269-keystone-rj45-cat6a-utp-embase-bleue-shp00116",
+    "permanent": true
+  },
+  {
+    "source": "/produit/embase-keystone-rj45-cat6a-utp-bleue-module-reseau-haute-vitesse/",
+    "destination": "/fr/products/269-keystone-rj45-cat6a-utp-embase-bleue-shp00116",
+    "permanent": true
+  },
+  {
+    "source": "/produit/patch-panel-cat6-24-ports-hltd-panneau-de-brassage-reseau-rj45",
+    "destination": "/fr/products/207-fiber-cable-management",
+    "permanent": true
+  },
+  {
+    "source": "/produit/patch-panel-cat6-24-ports-hltd-panneau-de-brassage-reseau-rj45/",
+    "destination": "/fr/products/207-fiber-cable-management",
+    "permanent": true
+  },
+  {
+    "source": "/produit/capture-video-hdmi-en-streaming-en-direct-4k-avec-entree-micro-et-sortie-audio-stereo-pour-acquisition-full-hd-1080p-60fps-diffusion-en-direct",
+    "destination": "/fr/products/183-carte-de-capture-video-4k-usb-20-plaque-denregistrement-de-jeu-diffusion-en-direct-avec-boucle-de-microphone-audio-pour-enregistrement-de-camera-ps4-ps5-switch",
+    "permanent": true
+  },
+  {
+    "source": "/produit/capture-video-hdmi-en-streaming-en-direct-4k-avec-entree-micro-et-sortie-audio-stereo-pour-acquisition-full-hd-1080p-60fps-diffusion-en-direct/",
+    "destination": "/fr/products/183-carte-de-capture-video-4k-usb-20-plaque-denregistrement-de-jeu-diffusion-en-direct-avec-boucle-de-microphone-audio-pour-enregistrement-de-camera-ps4-ps5-switch",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wifi-tenda-ac1200-ac5-v3-0-double-bande-867-mbps-haute-performance",
+    "destination": "/fr/products/333-routeur-wifi-tenda-ac5-v30-ac1200-double-bande-blanc-shp00305",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wifi-tenda-ac1200-ac5-v3-0-double-bande-867-mbps-haute-performance/",
+    "destination": "/fr/products/333-routeur-wifi-tenda-ac5-v30-ac1200-double-bande-blanc-shp00305",
+    "permanent": true
+  },
+  {
+    "source": "/produit/fiber-patchcord-lc-upc-sc-upc-sm-duplex-2m-cable-fibre-optique",
+    "destination": "/fr/products/41-patchcord-fibre-optique-2m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/fiber-patchcord-lc-upc-sc-upc-sm-duplex-2m-cable-fibre-optique/",
+    "destination": "/fr/products/41-patchcord-fibre-optique-2m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/terminal-de-controle-dacces-facial-hikvision-ds-k1t342mfwx-e1-face-recognition",
+    "destination": "/fr/products/243-terminal-de-controle-dacces-a-reconnaissance-faciale-hikvision-ds-k1t342mfwx-e1-shp00062",
+    "permanent": true
+  },
+  {
+    "source": "/produit/terminal-de-controle-dacces-facial-hikvision-ds-k1t342mfwx-e1-face-recognition/",
+    "destination": "/fr/products/243-terminal-de-controle-dacces-a-reconnaissance-faciale-hikvision-ds-k1t342mfwx-e1-shp00062",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-2to-western-digital-wd-purple-hdd",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-2to-western-digital-wd-purple-hdd/",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-4to-western-digital-wd-purple-hdd",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/disque-dur-4to-western-digital-wd-purple-hdd/",
+    "destination": "/fr/products/293-disque-dur-externe-western-digital-shp00183",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wifi-tenda-ac10-v5-ac1200-gigabit-double-bande-mu-mimo",
+    "destination": "/fr/products/1-routeur-wifi-tenda-ac6-double-bande-ac1200-mu-mimo",
+    "permanent": true
+  },
+  {
+    "source": "/produit/routeur-wifi-tenda-ac10-v5-ac1200-gigabit-double-bande-mu-mimo/",
+    "destination": "/fr/products/1-routeur-wifi-tenda-ac6-double-bande-ac1200-mu-mimo",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-de-brassage-42u-600-2000-800",
+    "destination": "/fr/products/216-armoire-rack-reseau-baie-de-brassage-42u-600x2000x800mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/baie-de-brassage-42u-600-2000-800/",
+    "destination": "/fr/products/216-armoire-rack-reseau-baie-de-brassage-42u-600x2000x800mm",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-cat6-sftp-305m-outdoor-lan-cable",
+    "destination": "/fr/products/53-cable-reseau-cat6-sftp-exterieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-cat6-sftp-305m-outdoor-lan-cable/",
+    "destination": "/fr/products/53-cable-reseau-cat6-sftp-exterieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-cable-cat6-utp-blue-color-indoor-305m",
+    "destination": "/fr/products/56-cable-reseau-cat6-utp-bleu-interieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-cable-cat6-utp-blue-color-indoor-305m/",
+    "destination": "/fr/products/56-cable-reseau-cat6-utp-bleu-interieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repeteur-wifi-pix-link-wr56t-1200mbps-amplificateur-signal-6-antennes",
+    "destination": "/fr/products/266-repeteur-wifi-pix-link-wr56t-1200-mbps-double-bande-6-antennes-shp00112",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repeteur-wifi-pix-link-wr56t-1200mbps-amplificateur-signal-6-antennes/",
+    "destination": "/fr/products/266-repeteur-wifi-pix-link-wr56t-1200-mbps-double-bande-6-antennes-shp00112",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-reseau-rj45-cat7-fiche-cristal-blinde-connecteur-modulaire-ftp",
+    "destination": "/fr/products/280-keystone-rj45-cat6a-ftp-blinde-shp00146",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-reseau-rj45-cat7-fiche-cristal-blinde-connecteur-modulaire-ftp/",
+    "destination": "/fr/products/280-keystone-rj45-cat6a-ftp-blinde-shp00146",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-dalimentation-injecteur-poe-24v-0-5-a-dc-24w-pour-ordinateur-de-bureau-adaptateur-ethernet-pour-videosurveillance-adaptateur-ac-dc-accessoires",
+    "destination": "/fr/products/379-connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera-shp00276",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-dalimentation-injecteur-poe-24v-0-5-a-dc-24w-pour-ordinateur-de-bureau-adaptateur-ethernet-pour-videosurveillance-adaptateur-ac-dc-accessoires/",
+    "destination": "/fr/products/379-connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera-shp00276",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-dalimentation-injecteur-poe-48v-1a-dc-24w-pour-ordinateur-de-bureau-adaptateur-ethernet-pour-videosurveillance-adaptateur-ac-dc-accessoires",
+    "destination": "/fr/products/379-connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera-shp00276",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-dalimentation-injecteur-poe-48v-1a-dc-24w-pour-ordinateur-de-bureau-adaptateur-ethernet-pour-videosurveillance-adaptateur-ac-dc-accessoires/",
+    "destination": "/fr/products/379-connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera-shp00276",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mini-dc-ups-poe-432e-onduleur-courant-continu-10000mah-poe",
+    "destination": "/fr/products/300-mini-onduleur-dc-ups-poe-432e-10000-mah-avec-sortie-poe-shp00200",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mini-dc-ups-poe-432e-onduleur-courant-continu-10000mah-poe/",
+    "destination": "/fr/products/300-mini-onduleur-dc-ups-poe-432e-10000-mah-avec-sortie-poe-shp00200",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dalarme-antivol-wifi-intelligent-euronet-pour-la-securite-de-votre-domicile-avec-detecteur-de-mouvement-et-systeme-gsm-integre",
+    "destination": "/fr/products/314-systeme-dalarme-antivol-wifi-gsm-euronet-avec-detecteur-de-mouvement-shp00241",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dalarme-antivol-wifi-intelligent-euronet-pour-la-securite-de-votre-domicile-avec-detecteur-de-mouvement-et-systeme-gsm-integre/",
+    "destination": "/fr/products/314-systeme-dalarme-antivol-wifi-gsm-euronet-avec-detecteur-de-mouvement-shp00241",
+    "permanent": true
+  },
+  {
+    "source": "/produit/module-sfp-ge-lxsm1310-optique-emetteur-recepteur",
+    "destination": "/fr/products/363-module-sfp-ge-lxsm1310-optique-emetteur-recepteur-shp00205",
+    "permanent": true
+  },
+  {
+    "source": "/produit/module-sfp-ge-lxsm1310-optique-emetteur-recepteur/",
+    "destination": "/fr/products/363-module-sfp-ge-lxsm1310-optique-emetteur-recepteur-shp00205",
+    "permanent": true
+  },
+  {
+    "source": "/produit/clavier-filaire-azerty-hp-k1600",
+    "destination": "/fr/products/7-clavier-filaire-hp-k1600-ergonomique-et-silencieux",
+    "permanent": true
+  },
+  {
+    "source": "/produit/clavier-filaire-azerty-hp-k1600/",
+    "destination": "/fr/products/7-clavier-filaire-hp-k1600-ergonomique-et-silencieux",
+    "permanent": true
+  },
+  {
+    "source": "/produit/grandstream-ucm6301-ip-pbx",
+    "destination": "/fr/products/295-ipbx-grandstream-ucm6301-shp00189",
+    "permanent": true
+  },
+  {
+    "source": "/produit/grandstream-ucm6301-ip-pbx/",
+    "destination": "/fr/products/295-ipbx-grandstream-ucm6301-shp00189",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pix-link-ax1800-point-dacces-wifi-6-double-bande-gigabit-plafond",
+    "destination": "/fr/products/24-routeur-wifi-6-tenda-tx3-ax1800-double-bande-gigabit",
+    "permanent": true
+  },
+  {
+    "source": "/produit/pix-link-ax1800-point-dacces-wifi-6-double-bande-gigabit-plafond/",
+    "destination": "/fr/products/24-routeur-wifi-6-tenda-tx3-ax1800-double-bande-gigabit",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-wifi-pro-lte-cat6-4g-5g-ph314-e-lcd",
+    "destination": "/fr/products/375-modem-wifi-pro-lte-cat6-4g5g-ph314-e-lcd-shp00197",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-wifi-pro-lte-cat6-4g-5g-ph314-e-lcd/",
+    "destination": "/fr/products/375-modem-wifi-pro-lte-cat6-4g5g-ph314-e-lcd-shp00197",
+    "permanent": true
+  },
+  {
+    "source": "/produit/support-de-television-mural-pour-led-lcd-oled-tv-a-ecran-plat-14-42",
+    "destination": "/fr/products/313-support-tv-mural-pour-ecran-plat-led-lcd-oled-14-a-42-pouces-shp00238",
+    "permanent": true
+  },
+  {
+    "source": "/produit/support-de-television-mural-pour-led-lcd-oled-tv-a-ecran-plat-14-42/",
+    "destination": "/fr/products/313-support-tv-mural-pour-ecran-plat-led-lcd-oled-14-a-42-pouces-shp00238",
+    "permanent": true
+  },
+  {
+    "source": "/produit/support-de-television-mural-pour-led-lcd-oled-tv-a-ecran-plat-26-62",
+    "destination": "/fr/products/313-support-tv-mural-pour-ecran-plat-led-lcd-oled-14-a-42-pouces-shp00238",
+    "permanent": true
+  },
+  {
+    "source": "/produit/support-de-television-mural-pour-led-lcd-oled-tv-a-ecran-plat-26-62/",
+    "destination": "/fr/products/313-support-tv-mural-pour-ecran-plat-led-lcd-oled-14-a-42-pouces-shp00238",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera",
+    "destination": "/fr/products/379-connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera-shp00276",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera/",
+    "destination": "/fr/products/379-connecteur-dc-femelle-pour-led-ou-systeme-de-surveillance-cctv-videosurveillance-camera-shp00276",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-de-cable-optique-monomode-sc-upc-sc-upc-2m",
+    "destination": "/fr/products/211-pdx-fiber-patch-cord",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-de-cable-optique-monomode-sc-upc-sc-upc-2m/",
+    "destination": "/fr/products/211-pdx-fiber-patch-cord",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repartiteur-plc-fibre-optique-sans-blocage-1x-8-monomode-sc-apc-splitter",
+    "destination": "/fr/products/43-splitter-plc-fibre-optique-sc-apc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repartiteur-plc-fibre-optique-sans-blocage-1x-8-monomode-sc-apc-splitter/",
+    "destination": "/fr/products/43-splitter-plc-fibre-optique-sc-apc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repartiteur-de-fibre-optique-monomode-1-16-apc-upc-plc-1x16-splitter",
+    "destination": "/fr/products/43-splitter-plc-fibre-optique-sc-apc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/repartiteur-de-fibre-optique-monomode-1-16-apc-upc-plc-1x16-splitter/",
+    "destination": "/fr/products/43-splitter-plc-fibre-optique-sc-apc",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-de-brassage-sc-apc-sc-upc-2m",
+    "destination": "/fr/products/70-cordon-de-brassage-patchcord-cat6",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cordon-de-brassage-sc-apc-sc-upc-2m/",
+    "destination": "/fr/products/70-cordon-de-brassage-patchcord-cat6",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-internet-fibre-optique-sc-apc-vers-sc-apc-2-m",
+    "destination": "/fr/products/297-jarretiere-optique-scapc-scupc-monomode-2-m-shp00192",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-internet-fibre-optique-sc-apc-vers-sc-apc-2-m/",
+    "destination": "/fr/products/297-jarretiere-optique-scapc-scupc-monomode-2-m-shp00192",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-cat5e-uutp-grey-indoor-305m",
+    "destination": "/fr/products/358-rouleau-de-cable-reseau-cat5e-ftp-exterieur-noir-305-m-shp00361",
+    "permanent": true
+  },
+  {
+    "source": "/produit/rouleau-de-cable-cat5e-uutp-grey-indoor-305m/",
+    "destination": "/fr/products/358-rouleau-de-cable-reseau-cat5e-ftp-exterieur-noir-305-m-shp00361",
+    "permanent": true
+  },
+  {
+    "source": "/produit/kit-dinterphone-video-ip-hikvision-ip-video-intercom-kit-603",
+    "destination": "/fr/products/6-kit-interphone-video-hikvision-ds-kis603-pc-wifi-ecran-7-pouces",
+    "permanent": true
+  },
+  {
+    "source": "/produit/kit-dinterphone-video-ip-hikvision-ip-video-intercom-kit-603/",
+    "destination": "/fr/products/6-kit-interphone-video-hikvision-ds-kis603-pc-wifi-ecran-7-pouces",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-hikvision-nvr-8ch-non-poe-ds-7108ni-q1",
+    "destination": "/fr/products/241-enregistreur-video-reseau-nvr-hikvision-8-canaux-4mp-shp00059",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-hikvision-nvr-8ch-non-poe-ds-7108ni-q1/",
+    "destination": "/fr/products/241-enregistreur-video-reseau-nvr-hikvision-8-canaux-4mp-shp00059",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-hikvision-nvr-1u-8-canaux-8-poe-ds-7108ni-q1-8p-m",
+    "destination": "/fr/products/395-enregistreur-video-reseau-hikvision-nvr-8ch-poe-2mp-shp00059ypoe2mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-video-reseau-hikvision-nvr-1u-8-canaux-8-poe-ds-7108ni-q1-8p-m/",
+    "destination": "/fr/products/395-enregistreur-video-reseau-hikvision-nvr-8ch-poe-2mp-shp00059ypoe2mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-dalimentation-dc-male",
+    "destination": "/fr/products/66-connecteur-dc-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/produit/connecteur-dalimentation-dc-male/",
+    "destination": "/fr/products/66-connecteur-dc-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dinterphone-video-hd-4-fils-ds-kis213-ecran-lcd-tft-7-pouces-microphone-et-haut-parleur-omnidirectionnels-integres-etancheite-ip65-resolution-1280-x-720-a-60-images-s-noir-et-blanc",
+    "destination": "/fr/products/245-interphone-video-hd-4-fils-hikvision-ds-kis213-ecran-7-pouces-ip65-shp00065",
+    "permanent": true
+  },
+  {
+    "source": "/produit/systeme-dinterphone-video-hd-4-fils-ds-kis213-ecran-lcd-tft-7-pouces-microphone-et-haut-parleur-omnidirectionnels-integres-etancheite-ip65-resolution-1280-x-720-a-60-images-s-noir-et-blanc/",
+    "destination": "/fr/products/245-interphone-video-hd-4-fils-hikvision-ds-kis213-ecran-7-pouces-ip65-shp00065",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-acusense-4-canaux-1080p-1u-h-265-ids-7204hqhi-m1-s",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-acusense-4-canaux-1080p-1u-h-265-ids-7204hqhi-m1-s/",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-acusense-8-canaux-1080p-1u-h-265-ids-7208hqhi-m1-s",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-acusense-8-canaux-1080p-1u-h-265-ids-7208hqhi-m1-s/",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/dvr-acusense-16-canaux-1080p-1u-h-265-ids-7216hqhi-m1-xt",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/dvr-acusense-16-canaux-1080p-1u-h-265-ids-7216hqhi-m1-xt/",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-acusense16-canaux-1080p-1u-h-265-ids-7216hqhi-m1-s",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/enregistreur-numerique-dvr-acusense16-canaux-1080p-1u-h-265-ids-7216hqhi-m1-s/",
+    "destination": "/fr/products/390-dvr-hikvision-4-canaux-5mp-turbo-hd-shp00182k5mp",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-pour-systeme-de-reseau-ethernet-couleur-blanche",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-pour-systeme-de-reseau-ethernet-couleur-blanche/",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-pour-systeme-de-reseau-ethernet-couleur-gris",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-pour-systeme-de-reseau-ethernet-couleur-gris/",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-1-port-couleurs-blanche",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-1-port-couleurs-blanche/",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-1-port-couleur-grise",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/prise-murale-cat5e-et-cat6-2ports-rj45-1-port-couleur-grise/",
+    "destination": "/fr/products/308-prise-murale-rj45-cat5e-cat6-grise-shp00216",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-bullet-fixe-hybride-intelligente-3k-colorvu-ds-2ce10kf0t-lpfs",
+    "destination": "/fr/products/336-camera-ip-bullet-hikvision-colorvu-4mp-shp00308",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-bullet-fixe-hybride-intelligente-3k-colorvu-ds-2ce10kf0t-lpfs/",
+    "destination": "/fr/products/336-camera-ip-bullet-hikvision-colorvu-4mp-shp00308",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-bullet-hikvision-smart-hybride-3k-5mp-ds-2ce16k0t-exlpf",
+    "destination": "/fr/products/237-camera-bullet-colorvu-hikvision-3k5mp-ahd-analogique-shp00053",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-bullet-hikvision-smart-hybride-3k-5mp-ds-2ce16k0t-exlpf/",
+    "destination": "/fr/products/237-camera-bullet-colorvu-hikvision-3k5mp-ahd-analogique-shp00053",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-dome-colorvu-3k-5mp-ahd-analogique-ds-2ce70kf0t-lpfs",
+    "destination": "/fr/products/237-camera-bullet-colorvu-hikvision-3k5mp-ahd-analogique-shp00053",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-hikvision-dome-colorvu-3k-5mp-ahd-analogique-ds-2ce70kf0t-lpfs/",
+    "destination": "/fr/products/237-camera-bullet-colorvu-hikvision-3k5mp-ahd-analogique-shp00053",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-hikvision-dome-2mp-colorvu-ds-2cd1327g2h-liu",
+    "destination": "/fr/products/334-camera-ip-bullet-hikvision-2mp-colorvu-shp00306",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-hikvision-dome-2mp-colorvu-ds-2cd1327g2h-liu/",
+    "destination": "/fr/products/334-camera-ip-bullet-hikvision-2mp-colorvu-shp00306",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-wifi-4g-pro-ph318-e-led",
+    "destination": "/fr/products/375-modem-wifi-pro-lte-cat6-4g5g-ph314-e-lcd-shp00197",
+    "permanent": true
+  },
+  {
+    "source": "/produit/modem-wifi-4g-pro-ph318-e-led/",
+    "destination": "/fr/products/375-modem-wifi-pro-lte-cat6-4g5g-ph314-e-lcd-shp00197",
+    "permanent": true
+  },
+  {
+    "source": "/produit/dtech-rj45-femelle-cat5-cat5e-cat6-usb-2-0-cable-dextension-lan-sur-adaptateur-ethernet-rallonge-usb",
+    "destination": "/fr/products/338-extension-usb-20-sur-cable-rj45-dtech-jusqua-60-m-shp00313",
+    "permanent": true
+  },
+  {
+    "source": "/produit/dtech-rj45-femelle-cat5-cat5e-cat6-usb-2-0-cable-dextension-lan-sur-adaptateur-ethernet-rallonge-usb/",
+    "destination": "/fr/products/338-extension-usb-20-sur-cable-rj45-dtech-jusqua-60-m-shp00313",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-poe-4-ports-4x-10-100-mbps-poe-port",
+    "destination": "/fr/products/329-switch-smart-poe-4-ports-1001000-mbps-shp00291",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-poe-4-ports-4x-10-100-mbps-poe-port/",
+    "destination": "/fr/products/329-switch-smart-poe-4-ports-1001000-mbps-shp00291",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-poe-4-ports-gigabit-4x-10-100-1000mbps-poe-port",
+    "destination": "/fr/products/311-switch-smart-poe-gigabit-16-ports-shp00233",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-poe-4-ports-gigabit-4x-10-100-1000mbps-poe-port/",
+    "destination": "/fr/products/311-switch-smart-poe-gigabit-16-ports-shp00233",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-8-ports-poe-gigabit-ethernet-1000-mbps-2-ports-uplink-1000-mbps",
+    "destination": "/fr/products/311-switch-smart-poe-gigabit-16-ports-shp00233",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-8-ports-poe-gigabit-ethernet-1000-mbps-2-ports-uplink-1000-mbps/",
+    "destination": "/fr/products/311-switch-smart-poe-gigabit-16-ports-shp00233",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-8-ports-poe-ethernet-100-mbps-2-ports-uplink-100-mbps",
+    "destination": "/fr/products/353-switch-poe-tp-link-tl-sl1226p-24-ports-10100-mbps-2-ports-gigabit-shp00349",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-8-ports-poe-ethernet-100-mbps-2-ports-uplink-100-mbps/",
+    "destination": "/fr/products/353-switch-poe-tp-link-tl-sl1226p-24-ports-10100-mbps-2-ports-gigabit-shp00349",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-16-ports-poe-ethernet-100-mbps-2-ports-uplink-100-mbps",
+    "destination": "/fr/products/353-switch-poe-tp-link-tl-sl1226p-24-ports-10100-mbps-2-ports-gigabit-shp00349",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-16-ports-poe-ethernet-100-mbps-2-ports-uplink-100-mbps/",
+    "destination": "/fr/products/353-switch-poe-tp-link-tl-sl1226p-24-ports-10100-mbps-2-ports-gigabit-shp00349",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-16-ports-poe-ethernet-gigabit-10-100-1000-mbps-2-ports-uplink-1000-mbps",
+    "destination": "/fr/products/311-switch-smart-poe-gigabit-16-ports-shp00233",
+    "permanent": true
+  },
+  {
+    "source": "/produit/switch-smart-16-ports-poe-ethernet-gigabit-10-100-1000-mbps-2-ports-uplink-1000-mbps/",
+    "destination": "/fr/products/311-switch-smart-poe-gigabit-16-ports-shp00233",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-bullet-fixe-hybride-intelligente-colorvu-4mp-ds-2cd1047g2h-liu",
+    "destination": "/fr/products/336-camera-ip-bullet-hikvision-colorvu-4mp-shp00308",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-bullet-fixe-hybride-intelligente-colorvu-4mp-ds-2cd1047g2h-liu/",
+    "destination": "/fr/products/336-camera-ip-bullet-hikvision-colorvu-4mp-shp00308",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-reseau-rj45-cat6-ethernet-haute-vitesse-patchcord-2m",
+    "destination": "/fr/products/284-cable-reseau-rj45-patch-cordon-de-brassage-shp00152",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-reseau-rj45-cat6-ethernet-haute-vitesse-patchcord-2m/",
+    "destination": "/fr/products/284-cable-reseau-rj45-patch-cordon-de-brassage-shp00152",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-reseau-rj45-cat6-ethernet-haute-vitesse-patchcord-5m",
+    "destination": "/fr/products/53-cable-reseau-cat6-sftp-exterieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cable-reseau-rj45-cat6-ethernet-haute-vitesse-patchcord-5m/",
+    "destination": "/fr/products/53-cable-reseau-cat6-sftp-exterieur-305m",
+    "permanent": true
+  },
+  {
+    "source": "/produit/interphone-video-sans-fil-deverrouille-les-portes-fonctionnement-sans-fil-1-cameras-et-3-moniteurs-fonction-denregistrement-video-w-868c",
+    "destination": "/fr/products/374-interphone-video-sans-fil-deverrouille-les-portes-fonctionnement-sans-fil-1-cameras-et-3-moniteurs-fonction-denregistrement-video-w-868c-shp00191",
+    "permanent": true
+  },
+  {
+    "source": "/produit/interphone-video-sans-fil-deverrouille-les-portes-fonctionnement-sans-fil-1-cameras-et-3-moniteurs-fonction-denregistrement-video-w-868c/",
+    "destination": "/fr/products/374-interphone-video-sans-fil-deverrouille-les-portes-fonctionnement-sans-fil-1-cameras-et-3-moniteurs-fonction-denregistrement-video-w-868c-shp00191",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-dalimentation-injecteur-poe-ubiquiti-48v-adaptateur-pour-alimentation-camera-ip-et-equipements-reseau",
+    "destination": "/fr/products/357-injecteur-poe-ubiquiti-48v-pour-cameras-ip-et-equipements-reseau-shp00358",
+    "permanent": true
+  },
+  {
+    "source": "/produit/adaptateur-dalimentation-injecteur-poe-ubiquiti-48v-adaptateur-pour-alimentation-camera-ip-et-equipements-reseau/",
+    "destination": "/fr/products/357-injecteur-poe-ubiquiti-48v-pour-cameras-ip-et-equipements-reseau-shp00358",
+    "permanent": true
+  },
+  {
+    "source": "/produit/panneau-de-brassage-cat6-48-port-utp-patchpanel",
+    "destination": "/fr/products/207-fiber-cable-management",
+    "permanent": true
+  },
+  {
+    "source": "/produit/panneau-de-brassage-cat6-48-port-utp-patchpanel/",
+    "destination": "/fr/products/207-fiber-cable-management",
+    "permanent": true
+  },
+  {
+    "source": "/produit/full-color-starlight-kit-8-cameras-videosurveillance-5mp-hd-colorvu",
+    "destination": "/fr/products/380-full-color-starlight-kit-4-cameras-videosurveillance-5mp-hd-colorvu-shp00280",
+    "permanent": true
+  },
+  {
+    "source": "/produit/full-color-starlight-kit-8-cameras-videosurveillance-5mp-hd-colorvu/",
+    "destination": "/fr/products/380-full-color-starlight-kit-4-cameras-videosurveillance-5mp-hd-colorvu-shp00280",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mousse-nettoyante-universelle-pour-ordinateurs-et-ecrans-fh-hb016",
+    "destination": "/fr/products/246-mousse-nettoyante-universelle-handboss-fh-hb016-pour-ordinateurs-et-ecrans-650-ml-shp00070",
+    "permanent": true
+  },
+  {
+    "source": "/produit/mousse-nettoyante-universelle-pour-ordinateurs-et-ecrans-fh-hb016/",
+    "destination": "/fr/products/246-mousse-nettoyante-universelle-handboss-fh-hb016-pour-ordinateurs-et-ecrans-650-ml-shp00070",
+    "permanent": true
+  },
+  {
+    "source": "/produit/full-color-starlight-kit-4-cameras-video-surveillance-5mp-hd-colorvu",
+    "destination": "/fr/products/380-full-color-starlight-kit-4-cameras-videosurveillance-5mp-hd-colorvu-shp00280",
+    "permanent": true
+  },
+  {
+    "source": "/produit/full-color-starlight-kit-4-cameras-video-surveillance-5mp-hd-colorvu/",
+    "destination": "/fr/products/380-full-color-starlight-kit-4-cameras-videosurveillance-5mp-hd-colorvu-shp00280",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-hikvision-dome-2mp-ds-2cd1321g0-i",
+    "destination": "/fr/products/235-camera-ip-bullet-hikvision-2mp-shp00049",
+    "permanent": true
+  },
+  {
+    "source": "/produit/camera-ip-hikvision-dome-2mp-ds-2cd1321g0-i/",
+    "destination": "/fr/products/235-camera-ip-bullet-hikvision-2mp-shp00049",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cpe-exterieur-sans-fil-tenda-o9-5-ghz-11ac-23-dbi-gigabit",
+    "destination": "/fr/products/12-cpe-exterieur-tenda-o9-wifi-5ghz-gigabit-longue-portee-25km",
+    "permanent": true
+  },
+  {
+    "source": "/produit/cpe-exterieur-sans-fil-tenda-o9-5-ghz-11ac-23-dbi-gigabit/",
+    "destination": "/fr/products/12-cpe-exterieur-tenda-o9-wifi-5ghz-gigabit-longue-portee-25km",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tenda-os3-outdoor-access-point-outdoor-cpe-5ghz-12dbi-11ac-867mbps-passive-poe",
+    "destination": "/fr/products/27-point-dacces-exterieur-tp-link-cpe710-5ghz-867mbps-23dbi-longue-portee",
+    "permanent": true
+  },
+  {
+    "source": "/produit/tenda-os3-outdoor-access-point-outdoor-cpe-5ghz-12dbi-11ac-867mbps-passive-poe/",
+    "destination": "/fr/products/27-point-dacces-exterieur-tp-link-cpe710-5ghz-867mbps-23dbi-longue-portee",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/accessoire-hdmi",
+    "destination": "/fr/categories/cables-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/accessoire-hdmi/",
+    "destination": "/fr/categories/cables-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/adaptateur",
+    "destination": "/fr/categories/connecteurs-adaptateurs-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/adaptateur/",
+    "destination": "/fr/categories/connecteurs-adaptateurs-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/antenne",
+    "destination": "/fr/categories/points-d-acces-wifi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/antenne/",
+    "destination": "/fr/categories/points-d-acces-wifi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/baie-informatique",
+    "destination": "/fr/categories/baies-informatiques-racks",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/baie-informatique/",
+    "destination": "/fr/categories/baies-informatiques-racks",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/bloc-alimentation",
+    "destination": "/fr/categories/blocs-d-alimentation-onduleurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/bloc-alimentation/",
+    "destination": "/fr/categories/blocs-d-alimentation-onduleurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/box-tv-intelligente",
+    "destination": "/fr/categories/box-tv-multimedia",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/box-tv-intelligente/",
+    "destination": "/fr/categories/box-tv-multimedia",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-audio",
+    "destination": "/fr/categories/cables-audio-video",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-audio/",
+    "destination": "/fr/categories/cables-audio-video",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-hdmi",
+    "destination": "/fr/categories/cables-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-hdmi/",
+    "destination": "/fr/categories/cables-hdmi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-optique",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-optique/",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-video",
+    "destination": "/fr/categories/cables-audio-video",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-video/",
+    "destination": "/fr/categories/cables-audio-video",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-dalimentation",
+    "destination": "/fr/categories/cables-d-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-dalimentation/",
+    "destination": "/fr/categories/cables-d-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/carte-memoire",
+    "destination": "/fr/categories/cartes-memoire",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/carte-memoire/",
+    "destination": "/fr/categories/cartes-memoire",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/chargeurs",
+    "destination": "/fr/categories/chargeurs-ordinateur-portable",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/chargeurs/",
+    "destination": "/fr/categories/chargeurs-ordinateur-portable",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/claviers",
+    "destination": "/fr/categories/claviers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/claviers/",
+    "destination": "/fr/categories/claviers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cle-usb",
+    "destination": "/fr/categories/cles-usb-stockage",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cle-usb/",
+    "destination": "/fr/categories/cles-usb-stockage",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/connecteurs",
+    "destination": "/fr/categories/connecteurs-adaptateurs-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/connecteurs/",
+    "destination": "/fr/categories/connecteurs-adaptateurs-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/controleurs-dacces",
+    "destination": "/fr/categories/controle-d-acces-interphonie",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/controleurs-dacces/",
+    "destination": "/fr/categories/controle-d-acces-interphonie",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/dvr",
+    "destination": "/fr/categories/enregistreurs-nvr-dvr",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/dvr/",
+    "destination": "/fr/categories/enregistreurs-nvr-dvr",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/detecteur-de-mouvements",
+    "destination": "/fr/categories/alarmes-detecteurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/detecteur-de-mouvements/",
+    "destination": "/fr/categories/alarmes-detecteurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/disque-dur",
+    "destination": "/fr/categories/disques-durs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/disque-dur/",
+    "destination": "/fr/categories/disques-durs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/emetteur",
+    "destination": "/fr/categories/extenders-convertisseurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/emetteur/",
+    "destination": "/fr/categories/extenders-convertisseurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/fusionneuse",
+    "destination": "/fr/categories/materiels-et-accessoires-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/fusionneuse/",
+    "destination": "/fr/categories/materiels-et-accessoires-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/generateur",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/generateur/",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/hub",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/hub/",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/hub-usb",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/hub-usb/",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/imprimante",
+    "destination": "/fr/categories/materiel-de-caisse",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/imprimante/",
+    "destination": "/fr/categories/materiel-de-caisse",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/injecteur",
+    "destination": "/fr/categories/injecteurs-poe",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/injecteur/",
+    "destination": "/fr/categories/injecteurs-poe",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/interphone",
+    "destination": "/fr/categories/controle-d-acces-interphonie",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/interphone/",
+    "destination": "/fr/categories/controle-d-acces-interphonie",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/lecteur-de-codes-barres",
+    "destination": "/fr/categories/materiel-de-caisse",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/lecteur-de-codes-barres/",
+    "destination": "/fr/categories/materiel-de-caisse",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/manchon",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/manchon/",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/modem",
+    "destination": "/fr/categories/modems-4g-5g",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/modem/",
+    "destination": "/fr/categories/modems-4g-5g",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/multiviewer",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/multiviewer/",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/media",
+    "destination": "/fr/categories/extenders-convertisseurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/media/",
+    "destination": "/fr/categories/extenders-convertisseurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/nvr",
+    "destination": "/fr/categories/enregistreurs-nvr-dvr",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/nvr/",
+    "destination": "/fr/categories/enregistreurs-nvr-dvr",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/non-classe",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/non-classe/",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/patch",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/patch/",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/pile",
+    "destination": "/fr/categories/piles-batteries",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/pile/",
+    "destination": "/fr/categories/piles-batteries",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/pince-a-sertir",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/pince-a-sertir/",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/point-dacces",
+    "destination": "/fr/categories/points-d-acces-wifi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/point-dacces/",
+    "destination": "/fr/categories/points-d-acces-wifi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/prise-connectee",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/prise-connectee/",
+    "destination": "/fr/categories/accessoires-informatiques-divers",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/rj45",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/rj45/",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/rallonge",
+    "destination": "/fr/categories/cables-d-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/rallonge/",
+    "destination": "/fr/categories/cables-d-alimentation",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/recepteur",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/recepteur/",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/rouleau-de-cable",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/rouleau-de-cable/",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/routeur",
+    "destination": "/fr/categories/routeurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/routeur/",
+    "destination": "/fr/categories/routeurs",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/splitter",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/splitter/",
+    "destination": "/fr/categories/fibre-optique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/souris",
+    "destination": "/fr/categories/souris",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/souris/",
+    "destination": "/fr/categories/souris",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/support-pc",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/support-pc/",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/switch",
+    "destination": "/fr/categories/switches-reseau",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/switch/",
+    "destination": "/fr/categories/switches-reseau",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/testeur",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/testeur/",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/telephone-ip",
+    "destination": "/fr/categories/telephonie-ip",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/telephone-ip/",
+    "destination": "/fr/categories/telephonie-ip",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cameras",
+    "destination": "/fr/categories/cameras-de-videosurveillance",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cameras/",
+    "destination": "/fr/categories/cameras-de-videosurveillance",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-vga",
+    "destination": "/fr/categories/cables-vga",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/cable-vga/",
+    "destination": "/fr/categories/cables-vga",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/repeteur",
+    "destination": "/fr/categories/repeteurs-amplificateurs-wifi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/repeteur/",
+    "destination": "/fr/categories/repeteurs-amplificateurs-wifi",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/pince",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/pince/",
+    "destination": "/fr/categories/cables-reseau-rj45",
+    "permanent": true
+  },
+  {
+    "source": "/my-account",
+    "destination": "/fr/compte",
+    "permanent": true
+  },
+  {
+    "source": "/my-account/",
+    "destination": "/fr/compte",
+    "permanent": true
+  },
+  {
+    "source": "/mon-compte",
+    "destination": "/fr/compte",
+    "permanent": true
+  },
+  {
+    "source": "/mon-compte/",
+    "destination": "/fr/compte",
+    "permanent": true
+  },
+  {
+    "source": "/faq",
+    "destination": "/fr/aide",
+    "permanent": true
+  },
+  {
+    "source": "/faq/",
+    "destination": "/fr/aide",
+    "permanent": true
+  },
+  {
+    "source": "/commander",
+    "destination": "/fr/comment-acheter",
+    "permanent": true
+  },
+  {
+    "source": "/commander/",
+    "destination": "/fr/comment-acheter",
+    "permanent": true
+  },
+  {
+    "source": "/registration",
+    "destination": "/fr/inscription",
+    "permanent": true
+  },
+  {
+    "source": "/registration/",
+    "destination": "/fr/inscription",
+    "permanent": true
+  },
+  {
+    "source": "/panier",
+    "destination": "/fr/cart",
+    "permanent": true
+  },
+  {
+    "source": "/panier/",
+    "destination": "/fr/cart",
+    "permanent": true
+  },
+  {
+    "source": "/contactez-nous",
+    "destination": "/fr/aide",
+    "permanent": true
+  },
+  {
+    "source": "/contactez-nous/",
+    "destination": "/fr/aide",
+    "permanent": true
+  },
+  {
+    "source": "/a-propos",
+    "destination": "/fr/a-propos",
+    "permanent": true
+  },
+  {
+    "source": "/a-propos/",
+    "destination": "/fr/a-propos",
+    "permanent": true
+  },
+  {
+    "source": "/meilleures-ventes",
+    "destination": "/fr/collections/populaires",
+    "permanent": true
+  },
+  {
+    "source": "/meilleures-ventes/",
+    "destination": "/fr/collections/populaires",
+    "permanent": true
+  },
+  {
+    "source": "/promotion",
+    "destination": "/fr/collections/promotions",
+    "permanent": true
+  },
+  {
+    "source": "/promotion/",
+    "destination": "/fr/collections/promotions",
+    "permanent": true
+  },
+  {
+    "source": "/garantie-et-support-client",
+    "destination": "/fr/aide",
+    "permanent": true
+  },
+  {
+    "source": "/garantie-et-support-client/",
+    "destination": "/fr/aide",
+    "permanent": true
+  },
+  {
+    "source": "/boutique",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/boutique/",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/shop",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/shop/",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/actualite",
+    "destination": "/fr",
+    "permanent": true
+  },
+  {
+    "source": "/actualite/:path*",
+    "destination": "/fr",
+    "permanent": true
+  },
+  {
+    "source": "/etiquette-produit/:path*",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/author/:path*",
+    "destination": "/fr",
+    "permanent": true
+  },
+  {
+    "source": "/shop",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/shop/",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/produit/:path*",
+    "destination": "/fr/boutique",
+    "permanent": true
+  },
+  {
+    "source": "/categorie-produit/:path*",
+    "destination": "/fr/boutique",
+    "permanent": true
+  }
+]
