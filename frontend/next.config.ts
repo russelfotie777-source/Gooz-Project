@@ -55,7 +55,27 @@ if (mediaUrl) {
   });
 }
 
+// See app/robots.ts for the full reasoning — this deploy and the eventual
+// production domain share the same build artifact, so indexing is gated by
+// an env var rather than a host check. The header is a second layer on top
+// of robots.txt/sitemap.xml: it's what actually stops a crawler that follows
+// a link to a page (from an external site, a shared chat link, etc.)
+// without ever reading robots.txt first.
+const allowIndexing = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
+
 const nextConfig: NextConfig = {
+  ...(allowIndexing
+    ? {}
+    : {
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+            },
+          ];
+        },
+      }),
   images: {
     // Next 16's built-in SSRF guard refuses to fetch an optimized image
     // from any host resolving to a private/loopback IP regardless of

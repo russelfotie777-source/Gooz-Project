@@ -28,7 +28,23 @@ const AI_USER_AGENTS = [
   "CCBot",
 ];
 
+// Flips the whole site from "crawlable" to "blocked" with one env var,
+// baked in at build time like every other NEXT_PUBLIC_* value. Needed
+// because beta.shopitech.cm and the eventual production domain
+// (shopitech.cm) run the exact same codebase — there's no code-level way to
+// tell them apart at request time without a host check, and a host check
+// would silently stop working the day beta becomes an alias/redirect
+// instead of a second deployment. Set to "true" only in the env file used
+// to build the production deploy; left unset (or "false") everywhere else,
+// including the current beta deploy, so Google never indexes two copies of
+// the same catalogue under two domains.
+const ALLOW_INDEXING = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
+
 export default function robots(): MetadataRoute.Robots {
+  if (!ALLOW_INDEXING) {
+    return { rules: [{ userAgent: "*", disallow: "/" }] };
+  }
+
   return {
     rules: [
       { userAgent: "*", allow: "/" },

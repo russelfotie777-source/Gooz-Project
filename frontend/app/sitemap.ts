@@ -53,6 +53,16 @@ async function allActiveProducts() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Same switch as app/robots.ts — while this deploy isn't the canonical
+  // production domain (beta.shopitech.cm today), skip even generating a
+  // sitemap: robots.ts already disallows everything, so a populated sitemap
+  // here would just be dead weight (or, worse, something a crawler that
+  // ignores robots.txt could still use to discover and index the whole
+  // catalogue under the wrong domain).
+  if (process.env.NEXT_PUBLIC_ALLOW_INDEXING !== "true") {
+    return [];
+  }
+
   const [categories, brands, products] = await Promise.all([getCategories(), getBrands(), allActiveProducts()]);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.flatMap((path) =>
