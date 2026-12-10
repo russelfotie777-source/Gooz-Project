@@ -7,14 +7,30 @@ import { formatPrice } from "@/lib/pricing";
 import CheckoutMobileShell from "./CheckoutMobileShell";
 import { useCheckout } from "./CheckoutContext";
 import styles from "./CheckoutDeliveryStep.module.css";
+// Same field look as step 1 (the ville/quartier selects used to live there).
+import fieldStyles from "./CheckoutAddressStep.module.css";
 
 const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
 
 export default function CheckoutDeliveryStep() {
   const dict = useDictionary();
   const router = useLocaleRouter();
-  const { isAddressComplete, items, deliveryMethod, setDeliveryMethod, deliveryFee, deliveryStatus, warehouse } =
-    useCheckout();
+  const {
+    isAddressComplete,
+    items,
+    deliveryMethod,
+    setDeliveryMethod,
+    isDeliveryReady,
+    deliveryFee,
+    deliveryStatus,
+    warehouse,
+    form,
+    setForm,
+    cities,
+    neighborhoods: allNeighborhoods,
+  } = useCheckout();
+
+  const neighborhoods = form.cityId ? allNeighborhoods.filter((n) => n.city_id === Number(form.cityId)) : [];
 
   // Reaching this step directly (typed URL, browser back/forward) without a
   // completed address used to just show the delivery form anyway — nothing
@@ -32,7 +48,7 @@ export default function CheckoutDeliveryStep() {
     <CheckoutMobileShell
       step={2}
       continueLabel={dict.checkout.continueButton}
-      continueDisabled={!deliveryMethod}
+      continueDisabled={!isDeliveryReady}
       onContinue={() => router.push("/checkout/paiement")}
     >
       <div>
@@ -86,13 +102,15 @@ export default function CheckoutDeliveryStep() {
             <p className={styles.methodFee}>
               {dict.checkout.fee}{" "}
               <span className={styles.methodFeeValue}>
-                {deliveryMethod === "domicile" && deliveryStatus === "loading"
-                  ? dict.checkout.calculating
-                  : deliveryMethod === "domicile" && deliveryStatus === "error"
-                    ? dict.checkout.unavailable
-                    : deliveryMethod === "domicile"
-                      ? formatPrice(deliveryFee)
-                      : "—"}
+                {deliveryMethod === "domicile" && !form.neighborhoodId
+                  ? dict.checkout.feeAfterQuartier
+                  : deliveryMethod === "domicile" && deliveryStatus === "loading"
+                    ? dict.checkout.calculating
+                    : deliveryMethod === "domicile" && deliveryStatus === "error"
+                      ? dict.checkout.unavailable
+                      : deliveryMethod === "domicile"
+                        ? formatPrice(deliveryFee)
+                        : "—"}
               </span>
             </p>
           </button>
@@ -118,6 +136,66 @@ export default function CheckoutDeliveryStep() {
           </button>
         </div>
       </div>
+
+      {/* Only for home delivery: pickup never shows (or requires) these. */}
+      {deliveryMethod === "domicile" && (
+        <div className={fieldStyles.card}>
+          <h2 className={fieldStyles.title}>{dict.checkout.deliveryAreaTitle}</h2>
+
+          <label className={fieldStyles.field}>
+            <span className={fieldStyles.label}>
+              <span className={fieldStyles.required}>*</span>
+              {dict.checkout.villeLabel}
+            </span>
+            <div className={fieldStyles.inputBox}>
+              <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
+              <select
+                value={form.cityId}
+                onChange={(e) => setForm({ cityId: e.target.value, neighborhoodId: "" })}
+                className={fieldStyles.select}
+                required
+              >
+                <option value="">{dict.checkout.selectVille}</option>
+                {cities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <img src="/icon/product-detail/chevron-down.svg" alt="" className={fieldStyles.selectChevron} />
+            </div>
+          </label>
+
+          <label className={fieldStyles.field}>
+            <span className={fieldStyles.label}>
+              <span className={fieldStyles.required}>*</span>
+              {dict.checkout.quartierLabel}
+            </span>
+            <div className={fieldStyles.inputBox}>
+              <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
+              <select
+                value={form.neighborhoodId}
+                onChange={(e) => setForm({ neighborhoodId: e.target.value })}
+                disabled={!form.cityId}
+                className={fieldStyles.select}
+                required
+              >
+                <option value="">{dict.checkout.selectQuartier}</option>
+                {neighborhoods.map((n) => (
+                  <option key={n.id} value={n.id}>
+                    {n.name}
+                  </option>
+                ))}
+              </select>
+              <img src="/icon/product-detail/chevron-down.svg" alt="" className={fieldStyles.selectChevron} />
+            </div>
+          </label>
+
+          <p className={fieldStyles.note}>
+            <strong>{dict.checkout.requiredNoteLabel}</strong> {dict.checkout.requiredNoteText}
+          </p>
+        </div>
+      )}
     </CheckoutMobileShell>
   );
 }

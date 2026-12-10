@@ -46,6 +46,7 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
     isAddressComplete,
     deliveryMethod,
     setDeliveryMethod,
+    isDeliveryReady,
     deliveryFee,
     deliveryStatus,
     paymentMethod,
@@ -84,7 +85,9 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
 
   const step1Done = maxStepReached >= 2;
   const step2Done = maxStepReached >= 3;
-  const canPlaceOrder = step1Done && step2Done && isPaymentReady && !placing;
+  // isDeliveryReady too: step 2 can be reopened ("Modifier") and left with
+  // home delivery but no quartier after it was first validated.
+  const canPlaceOrder = step1Done && step2Done && isDeliveryReady && isPaymentReady && !placing;
 
   async function handlePlaceOrder(replacePending = false) {
     if (!replacePending && !canPlaceOrder) return;
@@ -119,7 +122,7 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
   }
 
   function handleValidateDelivery() {
-    if (!deliveryMethod) return;
+    if (!isDeliveryReady) return;
     setMaxStepReached(3);
     setActiveStep(3);
   }
@@ -314,49 +317,6 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
                     </label>
 
                     <label className={styles.field}>
-                      <span className={styles.label}>
-                        <span className={styles.required}>*</span>{dict.checkout.villeLabel}
-                      </span>
-                      <div className={styles.inputBox}>
-                        <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
-                        <select
-                          value={form.cityId}
-                          onChange={(e) => setForm({ cityId: e.target.value, neighborhoodId: "" })}
-                          className={styles.select}
-                        >
-                          <option value="">{dict.checkout.selectVille}</option>
-                          {cities.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </label>
-
-                    <label className={styles.field}>
-                      <span className={styles.label}>
-                        <span className={styles.required}>*</span>{dict.checkout.quartierLabel}
-                      </span>
-                      <div className={styles.inputBox}>
-                        <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
-                        <select
-                          value={form.neighborhoodId}
-                          onChange={(e) => setForm({ neighborhoodId: e.target.value })}
-                          disabled={!form.cityId}
-                          className={styles.select}
-                        >
-                          <option value="">{dict.checkout.selectQuartier}</option>
-                          {neighborhoods.map((n) => (
-                            <option key={n.id} value={n.id}>
-                              {n.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </label>
-
-                    <label className={styles.field}>
                       <span className={styles.label}>{dict.checkout.addressOptionalLabel}</span>
                       <div className={styles.inputBox}>
                         <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
@@ -444,10 +404,6 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
               {step1Done && activeStep !== 1 && (
                 <div className={styles.stepSummary}>
                   <span>{form.nomComplet}</span>
-                  <span>
-                    {cityName}
-                    {neighborhoodName ? `, ${neighborhoodName}` : ""}
-                  </span>
                   <span>{form.telephone}</span>
                 </div>
               )}
@@ -498,11 +454,13 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
                         <p className={styles.deliveryCardFee}>
                           {dict.checkout.fee}{" "}
                           <span>
-                            {deliveryMethod === "domicile" && deliveryStatus === "loading"
-                              ? dict.checkout.calculating
-                              : deliveryMethod === "domicile" && deliveryStatus === "error"
-                                ? dict.checkout.unavailable
-                                : `+ ${formatPrice(deliveryMethod === "domicile" ? deliveryFee : 0)}`}
+                            {deliveryMethod === "domicile" && !form.neighborhoodId
+                              ? dict.checkout.feeAfterQuartier
+                              : deliveryMethod === "domicile" && deliveryStatus === "loading"
+                                ? dict.checkout.calculating
+                                : deliveryMethod === "domicile" && deliveryStatus === "error"
+                                  ? dict.checkout.unavailable
+                                  : `+ ${formatPrice(deliveryMethod === "domicile" ? deliveryFee : 0)}`}
                           </span>
                         </p>
                       </div>
@@ -534,10 +492,61 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
                     </button>
                   </div>
 
+                  {/* Only for home delivery: pickup never shows (or requires) these. */}
+                  {deliveryMethod === "domicile" && (
+                    <>
+                      <p className={styles.subheading}>{dict.checkout.deliveryAreaTitle}</p>
+                      <div className={styles.formGrid}>
+                        <label className={styles.field}>
+                          <span className={styles.label}>
+                            <span className={styles.required}>*</span>{dict.checkout.villeLabel}
+                          </span>
+                          <div className={styles.inputBox}>
+                            <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
+                            <select
+                              value={form.cityId}
+                              onChange={(e) => setForm({ cityId: e.target.value, neighborhoodId: "" })}
+                              className={styles.select}
+                            >
+                              <option value="">{dict.checkout.selectVille}</option>
+                              {cities.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </label>
+
+                        <label className={styles.field}>
+                          <span className={styles.label}>
+                            <span className={styles.required}>*</span>{dict.checkout.quartierLabel}
+                          </span>
+                          <div className={styles.inputBox}>
+                            <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
+                            <select
+                              value={form.neighborhoodId}
+                              onChange={(e) => setForm({ neighborhoodId: e.target.value })}
+                              disabled={!form.cityId}
+                              className={styles.select}
+                            >
+                              <option value="">{dict.checkout.selectQuartier}</option>
+                              {neighborhoods.map((n) => (
+                                <option key={n.id} value={n.id}>
+                                  {n.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </label>
+                      </div>
+                    </>
+                  )}
+
                   <button
                     type="button"
                     className={styles.validateButton}
-                    disabled={!deliveryMethod}
+                    disabled={!isDeliveryReady}
                     onClick={handleValidateDelivery}
                   >
                     {dict.checkout.validateButton}
@@ -552,6 +561,12 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
                     {dict.checkout.deliveryModeLabel}{" "}
                     {deliveryMethod === "domicile" ? dict.checkout.homeDelivery : dict.checkout.pickupTitleMobile}
                   </span>
+                  {deliveryMethod === "domicile" && cityName && (
+                    <span>
+                      {cityName}
+                      {neighborhoodName ? `, ${neighborhoodName}` : ""}
+                    </span>
+                  )}
                 </div>
               )}
             </div>

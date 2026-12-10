@@ -10,19 +10,10 @@ import styles from "./CheckoutAddressStep.module.css";
 export default function CheckoutAddressStep() {
   const dict = useDictionary();
   const router = useLocaleRouter();
-  const {
-    form,
-    setForm,
-    isAddressComplete,
-    cities,
-    neighborhoods: allNeighborhoods,
-    savedAddresses,
-    applySavedAddress,
-  } = useCheckout();
-
-  const neighborhoods = form.cityId
-    ? allNeighborhoods.filter((n) => n.city_id === Number(form.cityId))
-    : [];
+  // Ville/quartier aren't asked here any more: they come at the delivery
+  // step, only for home delivery (CheckoutDeliveryStep). A saved address
+  // picked below still fills them in for that step.
+  const { form, setForm, isAddressComplete, savedAddresses, applySavedAddress } = useCheckout();
 
   return (
     <CheckoutMobileShell
@@ -158,51 +149,6 @@ export default function CheckoutAddressStep() {
               placeholder={dict.checkout.deliveryNotePlaceholder}
               className={styles.input}
             />
-          </div>
-        </label>
-
-        <label className={styles.field}>
-          <span className={styles.label}>
-            <span className={styles.required}>*</span>{dict.checkout.villeLabel}
-          </span>
-          <div className={styles.inputBox}>
-            <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
-            <select
-              value={form.cityId}
-              onChange={(e) => setForm({ cityId: e.target.value, neighborhoodId: "" })}
-              className={styles.select}
-            >
-              <option value="">{dict.checkout.selectVille}</option>
-              {cities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <img src="/icon/product-detail/chevron-down.svg" alt="" className={styles.selectChevron} />
-          </div>
-        </label>
-
-        <label className={styles.field}>
-          <span className={styles.label}>
-            <span className={styles.required}>*</span>{dict.checkout.quartierLabel}
-          </span>
-          <div className={styles.inputBox}>
-            <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
-            <select
-              value={form.neighborhoodId}
-              onChange={(e) => setForm({ neighborhoodId: e.target.value })}
-              disabled={!form.cityId}
-              className={styles.select}
-            >
-              <option value="">{dict.checkout.selectQuartier}</option>
-              {neighborhoods.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {n.name}
-                </option>
-              ))}
-            </select>
-            <img src="/icon/product-detail/chevron-down.svg" alt="" className={styles.selectChevron} />
           </div>
         </label>
 

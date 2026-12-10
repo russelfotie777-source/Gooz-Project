@@ -384,6 +384,9 @@ const fr = {
     homeDelivery: "Livraison à domicile",
     homeDeliveryHintMobile: "Nous vous livrons",
     homeDeliveryHintDesktop: "Nous vous livrons chez vous / nous expédions dans votre ville",
+    // Home delivery chosen, quartier not picked yet: no fee to show.
+    feeAfterQuartier: "selon le quartier",
+    deliveryAreaTitle: "Où souhaitez-vous être livré ?",
     pickupTitleMobile: "Retrait en agence",
     pickupTitleDesktop: "Retrait à Akwa",
     pickupHintDesktop: "Vous venez récuperer vos produit a akwa cogeni douche / A coté de Fokou douche",

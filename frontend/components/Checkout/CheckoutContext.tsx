@@ -104,8 +104,15 @@ interface CheckoutContextValue {
    *  address whose city/quartier text doesn't match any known one still
    *  fills the rest (name/phone/street), just not those two selects. */
   applySavedAddress: (addressId: number) => void;
+  /** Step 1 (contact details) is filled in correctly. Ville/quartier are not
+   *  part of it any more: they're asked at the delivery step, and only for
+   *  home delivery — see isDeliveryReady. */
   isAddressComplete: boolean;
   deliveryMethod: DeliveryMethod | null;
+  /** A delivery method is chosen and, for home delivery, a ville and quartier
+   *  too (they price the delivery and make up the shipping address). Pickup
+   *  needs neither. */
+  isDeliveryReady: boolean;
   setDeliveryMethod: (method: DeliveryMethod) => void;
   deliveryFee: number;
   deliveryStatus: "idle" | "loading" | "error";
@@ -300,30 +307,38 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
 
   function setDeliveryMethod(method: DeliveryMethod) {
     setDeliveryMethodState(method);
+  }
 
-    if (method === "agence") {
+  // The fee follows the quartier: it's now picked at the delivery step, after
+  // "Livraison à domicile" is chosen (it used to be known before, from step
+  // 1), and can change while that method stays selected. Pickup is free.
+  // `cancelled` drops the answer for a quartier the shopper has since
+  // changed, so a slow earlier response can't overwrite the current fee.
+  useEffect(() => {
+    if (deliveryMethod !== "domicile" || !form.neighborhoodId) {
       setDeliveryFee(0);
       setDeliveryStatus("idle");
       return;
     }
 
-    if (!form.neighborhoodId) {
-      setDeliveryFee(0);
-      setDeliveryStatus("idle");
-      return;
-    }
-
+    let cancelled = false;
     setDeliveryStatus("loading");
     getDeliveryEstimate(Number(form.neighborhoodId))
       .then((estimate) => {
+        if (cancelled) return;
         setDeliveryFee(estimate.delivery_fee);
         setDeliveryStatus("idle");
       })
       .catch(() => {
+        if (cancelled) return;
         setDeliveryFee(0);
         setDeliveryStatus("error");
       });
-  }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deliveryMethod, form.neighborhoodId]);
 
   function setCoupon(value: string) {
     setCouponState(value);
@@ -479,10 +494,11 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     form.nomComplet.trim() &&
       form.telephone.trim() &&
       isValidPhone(form.telephone) &&
-      form.cityId &&
-      form.neighborhoodId &&
       (!form.email.trim() || isValidEmail(form.email))
   );
+
+  const isDeliveryReady =
+    deliveryMethod === "agence" || (deliveryMethod === "domicile" && Boolean(form.cityId && form.neighborhoodId));
 
   const value = useMemo<CheckoutContextValue>(
     () => ({
@@ -499,6 +515,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       setForm,
       isAddressComplete,
       deliveryMethod,
+      isDeliveryReady,
       setDeliveryMethod,
       deliveryFee,
       deliveryStatus,
@@ -533,6 +550,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       form,
       isAddressComplete,
       deliveryMethod,
+      isDeliveryReady,
       deliveryFee,
       deliveryStatus,
       paymentMethod,

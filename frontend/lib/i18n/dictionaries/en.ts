@@ -376,6 +376,8 @@ const en: Dictionary = {
     homeDelivery: "Home delivery",
     homeDeliveryHintMobile: "We deliver to you",
     homeDeliveryHintDesktop: "We deliver to your home / we ship to your city",
+    feeAfterQuartier: "depends on the neighborhood",
+    deliveryAreaTitle: "Where should we deliver?",
     pickupTitleMobile: "Pick up in store",
     pickupTitleDesktop: "Pickup at Akwa",
     pickupHintDesktop: "Come pick up your items at Akwa Cogeni, next to Fokou Douche",
