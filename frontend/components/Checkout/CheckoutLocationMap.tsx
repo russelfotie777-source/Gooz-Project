@@ -1,21 +1,34 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useRef, useState } from "react";
-import type { Map as LeafletMap, Marker } from "leaflet";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Circle, Map as LeafletMap, Marker } from "leaflet";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import { useCheckout, type GeoPoint } from "./CheckoutContext";
 import styles from "./CheckoutLocationMap.module.css";
 
 // Where the map opens when nothing better is known: central Douala.
 const FALLBACK_CENTER: GeoPoint = { lat: 4.0511, lng: 9.7679 };
-// Beyond this, a GPS fix is too rough to trust blindly (indoors, on a
-// computer without GPS): the shopper is asked to check the pin.
-const APPROXIMATE_ACCURACY_M = 150;
+// Beyond this, a fix is too rough to trust blindly (indoors, or a computer
+// placed by its Wi-Fi network, often a few hundred metres off): the shopper
+// is asked to check the pin.
+const APPROXIMATE_ACCURACY_M = 50;
+// The first fix is often coarse (network-based) and the GPS chip sharpens it
+// over the next seconds: positions are followed until one is this precise,
+// or until LOCATE_WINDOW_MS has passed, keeping the most precise one.
+const GOOD_ACCURACY_M = 20;
+const LOCATE_WINDOW_MS = 12000;
 
 const PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.6 1 15.8 1 26.9 16 41 16 41s15-14.1 15-25.2C31 7.6 24.3 1 16 1z" fill="#ff8a00" stroke="#fff" stroke-width="2"/><circle cx="16" cy="15.5" r="5.5" fill="#fff"/></svg>`;
 
 type GeoState = { status: "idle" | "locating" | "denied" | "unavailable"; accuracy?: number };
+
+/** The closer the fix, the closer the map zooms in on it. */
+function zoomForAccuracy(accuracy: number): number {
+  if (accuracy <= 50) return 17;
+  if (accuracy <= 300) return 16;
+  return 15;
+}
 
 /**
  * For a home delivery whose quartier isn't in the list: the shopper shares
@@ -34,6 +47,13 @@ export default function CheckoutLocationMap() {
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
+  const accuracyCircleRef = useRef<Circle | null>(null);
+  const watchIdRef = useRef<number | null>(null);
+  const watchTimerRef = useRef<number | null>(null);
+  // The latest GPS fix, kept so it can be shown once the map exists: on a
+  // slow connection the shopper can tap "use my location" before Leaflet
+  // has loaded.
+  const lastFixRef = useRef<{ point: GeoPoint; accuracy: number } | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [geo, setGeo] = useState<GeoState>({ status: "idle" });
 
@@ -47,6 +67,48 @@ export default function CheckoutLocationMap() {
     if (warehouse) return { center: { lat: warehouse.latitude, lng: warehouse.longitude }, zoom: 13 };
     return { center: FALLBACK_CENTER, zoom: 13 };
   });
+
+  // Ends a running "use my location", leaving the pin where it is. Also
+  // called when the shopper moves the pin themselves, so a late GPS fix
+  // never pulls it back. The accuracy circle goes with it.
+  const stopLocating = useCallback((clearCircle: boolean) => {
+    if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current);
+    if (watchTimerRef.current !== null) window.clearTimeout(watchTimerRef.current);
+    watchIdRef.current = null;
+    watchTimerRef.current = null;
+    if (clearCircle) {
+      lastFixRef.current = null;
+      accuracyCircleRef.current?.remove();
+      accuracyCircleRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => stopLocating(true), [stopLocating]);
+
+  /**
+   * Centres the map on the latest fix, with a circle showing how far off it
+   * may be, so a rough one is obvious. A no-op until the map exists.
+   */
+  const showLastFix = useCallback(() => {
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    const fix = lastFixRef.current;
+    if (!L || !map || !fix) return;
+    const { point, accuracy } = fix;
+    map.setView([point.lat, point.lng], zoomForAccuracy(accuracy));
+    if (accuracyCircleRef.current) {
+      accuracyCircleRef.current.setLatLng([point.lat, point.lng]).setRadius(accuracy);
+      return;
+    }
+    accuracyCircleRef.current = L.circle([point.lat, point.lng], {
+      radius: accuracy,
+      color: "#ff8a00",
+      weight: 1,
+      fillColor: "#ff8a00",
+      fillOpacity: 0.12,
+      interactive: false,
+    }).addTo(map);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,6 +127,7 @@ export default function CheckoutLocationMap() {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
       map.on("click", (event) => {
+        stopLocating(true);
         setGeo({ status: "idle" });
         setPin({ lat: event.latlng.lat, lng: event.latlng.lng });
       });
@@ -75,6 +138,7 @@ export default function CheckoutLocationMap() {
       resizeObserver.observe(containerRef.current);
 
       mapRef.current = map;
+      showLastFix();
       setMapReady(true);
     });
 
@@ -84,8 +148,9 @@ export default function CheckoutLocationMap() {
       mapRef.current?.remove();
       mapRef.current = null;
       markerRef.current = null;
+      accuracyCircleRef.current = null;
     };
-  }, [initialView, setPin]);
+  }, [initialView, setPin, stopLocating, showLastFix]);
 
   // The marker follows the pin, whoever set it (tap, drag, GPS).
   useEffect(() => {
@@ -105,28 +170,55 @@ export default function CheckoutLocationMap() {
     }).addTo(map);
     marker.on("dragend", () => {
       const { lat, lng } = marker.getLatLng();
+      stopLocating(true);
       setGeo({ status: "idle" });
       setPin({ lat, lng });
     });
     markerRef.current = marker;
-  }, [mapReady, pin, setPin]);
+  }, [mapReady, pin, setPin, stopLocating]);
 
   function locate() {
     if (!("geolocation" in navigator)) {
       setGeo({ status: "unavailable" });
       return;
     }
+    stopLocating(true);
     setGeo({ status: "locating" });
-    navigator.geolocation.getCurrentPosition(
+    let bestAccuracy = Infinity;
+
+    const finish = () => {
+      stopLocating(false);
+      setGeo(
+        bestAccuracy === Infinity ? { status: "unavailable" } : { status: "idle", accuracy: bestAccuracy }
+      );
+    };
+
+    watchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
-        const point = { lat: position.coords.latitude, lng: position.coords.longitude };
+        const { latitude, longitude, accuracy } = position.coords;
+        if (accuracy >= bestAccuracy) return;
+        bestAccuracy = accuracy;
+
+        const point = { lat: latitude, lng: longitude };
         setPin(point);
-        mapRef.current?.setView([point.lat, point.lng], 17);
-        setGeo({ status: "idle", accuracy: position.coords.accuracy });
+        lastFixRef.current = { point, accuracy };
+        showLastFix();
+
+        if (accuracy <= GOOD_ACCURACY_M) finish();
+        else setGeo({ status: "locating", accuracy });
       },
-      (error) => setGeo({ status: error.code === error.PERMISSION_DENIED ? "denied" : "unavailable" }),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          stopLocating(true);
+          setGeo({ status: "denied" });
+        } else {
+          finish();
+        }
+      },
+      // maximumAge 0: never reuse a position cached from somewhere else.
+      { enableHighAccuracy: true, timeout: LOCATE_WINDOW_MS, maximumAge: 0 }
     );
+    watchTimerRef.current = window.setTimeout(finish, LOCATE_WINDOW_MS);
   }
 
   const notice =
@@ -134,7 +226,7 @@ export default function CheckoutLocationMap() {
       ? dict.checkout.locationDenied
       : geo.status === "unavailable"
         ? dict.checkout.locationUnavailable
-        : geo.accuracy !== undefined && geo.accuracy > APPROXIMATE_ACCURACY_M
+        : geo.status === "idle" && geo.accuracy !== undefined && geo.accuracy > APPROXIMATE_ACCURACY_M
           ? dict.checkout.locationApprox.replace("{meters}", String(Math.round(geo.accuracy)))
           : null;
 
@@ -151,7 +243,11 @@ export default function CheckoutLocationMap() {
             strokeLinecap="round"
           />
         </svg>
-        {geo.status === "locating" ? dict.checkout.locating : dict.checkout.useMyLocation}
+        {geo.status !== "locating"
+          ? dict.checkout.useMyLocation
+          : geo.accuracy === undefined
+            ? dict.checkout.locating
+            : dict.checkout.locationRefining.replace("{meters}", String(Math.round(geo.accuracy)))}
       </button>
 
       {notice && (

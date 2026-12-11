@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\OutOfDeliveryZoneException;
 use App\Http\Requests\Delivery\DeliveryEstimateRequest;
 use App\Models\Neighborhood;
 use App\Services\DeliveryFeeCalculator;
@@ -29,8 +28,6 @@ class DeliveryEstimateController extends Controller
                 (float) $neighborhood->longitude,
                 $itemCount
             );
-        } catch (OutOfDeliveryZoneException $e) {
-            return response()->json($e->toResponseArray(), 422);
         } catch (RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }

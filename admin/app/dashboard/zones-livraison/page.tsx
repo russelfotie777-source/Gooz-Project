@@ -162,8 +162,6 @@ export default function ZonesLivraisonPage() {
         Number(previewItems) || 0
       )
     : 0;
-  const previewOutOfZone =
-    maxDeliveryKm.trim() !== "" && (Number(previewDistance) || 0) > Number(maxDeliveryKm);
 
   return (
     <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
@@ -246,13 +244,13 @@ export default function ZonesLivraisonPage() {
           </Section>
 
           <Section
-            title="Zone desservie"
-            subtitle="Au-delà de cette distance de l'entrepôt le plus proche, la livraison à domicile est refusée"
+            title="Livraison par position GPS"
+            subtitle="Quand son quartier n'est pas dans la liste, le client peut se localiser sur une carte : la livraison n'est alors proposée qu'autour de Douala"
           >
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field
-                label="Distance maximale (km)"
-                hint="Laisser vide pour ne fixer aucune limite. Le client hors zone se voit proposer le retrait en agence ou WhatsApp. Attention : un quartier de la liste situé au-delà sera lui aussi refusé."
+                label="Rayon autour de Douala (km)"
+                hint="Au-delà, le client est invité à commander via WhatsApp. Les quartiers de la liste (y compris hors de Douala) restent toujours livrables. Laisser vide pour ne fixer aucune limite."
                 step="0.1"
                 required={false}
                 placeholder="Aucune limite"
@@ -288,15 +286,9 @@ export default function ZonesLivraisonPage() {
               </div>
               <div>
                 <p className="mb-1.5 text-sm text-white/70">Frais estimé</p>
-                {previewOutOfZone ? (
-                  <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm font-semibold text-red-300">
-                    Hors zone
-                  </div>
-                ) : (
-                  <div className="rounded-lg border border-brand-orange/30 bg-brand-orange/10 px-3 py-2.5 text-sm font-semibold text-brand-orange">
-                    {previewFee.toLocaleString("fr-FR")} XAF
-                  </div>
-                )}
+                <div className="rounded-lg border border-brand-orange/30 bg-brand-orange/10 px-3 py-2.5 text-sm font-semibold text-brand-orange">
+                  {previewFee.toLocaleString("fr-FR")} XAF
+                </div>
               </div>
             </div>
           </Section>

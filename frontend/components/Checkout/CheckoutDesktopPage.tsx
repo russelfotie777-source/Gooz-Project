@@ -52,6 +52,7 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
     locationMode,
     setLocationMode,
     pin,
+    quartierLookupPending,
     deliveryFee,
     deliveryStatus,
     paymentMethod,
@@ -566,8 +567,26 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
                           <label className={`${styles.field} ${styles.repereField}`}>
                             <span className={styles.label}>
                               <span className={styles.required}>*</span>
-                              {dict.checkout.repereLabel}
+                              {dict.checkout.quartierLabel}
                             </span>
+                            <div className={styles.inputBox}>
+                              <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
+                              <input
+                                type="text"
+                                value={form.gpsQuartier}
+                                onChange={(e) => setForm({ gpsQuartier: e.target.value })}
+                                placeholder={
+                                  quartierLookupPending ? dict.checkout.gpsQuartierLooking : dict.checkout.gpsQuartierPlaceholder
+                                }
+                                className={styles.input}
+                                maxLength={100}
+                                required
+                              />
+                            </div>
+                          </label>
+
+                          <label className={`${styles.field} ${styles.repereField}`}>
+                            <span className={styles.label}>{dict.checkout.repereLabel}</span>
                             <div className={styles.inputBox}>
                               <img src="/icon/checkout/field-address.svg" alt="" className={styles.inputIcon} />
                               <input
@@ -613,7 +632,7 @@ export default function CheckoutDesktopPage({ confirmedReference }: CheckoutDesk
                     {deliveryMethod === "domicile" ? dict.checkout.homeDelivery : dict.checkout.pickupTitleMobile}
                   </span>
                   {deliveryMethod === "domicile" && locationMode === "gps" && (
-                    <span>{form.repere.trim() || dict.checkout.pinnedLocation}</span>
+                    <span>{form.gpsQuartier.trim() || dict.checkout.pinnedLocation}</span>
                   )}
                   {deliveryMethod === "domicile" && locationMode === "list" && cityName && (
                     <span>

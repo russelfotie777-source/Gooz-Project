@@ -33,6 +33,7 @@ export default function CheckoutDeliveryStep() {
     locationMode,
     setLocationMode,
     pin,
+    quartierLookupPending,
   } = useCheckout();
 
   const neighborhoods = form.cityId ? allNeighborhoods.filter((n) => n.city_id === Number(form.cityId)) : [];
@@ -214,8 +215,26 @@ export default function CheckoutDeliveryStep() {
               <label className={fieldStyles.field}>
                 <span className={fieldStyles.label}>
                   <span className={fieldStyles.required}>*</span>
-                  {dict.checkout.repereLabel}
+                  {dict.checkout.quartierLabel}
                 </span>
+                <div className={fieldStyles.inputBox}>
+                  <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
+                  <input
+                    type="text"
+                    value={form.gpsQuartier}
+                    onChange={(e) => setForm({ gpsQuartier: e.target.value })}
+                    placeholder={
+                      quartierLookupPending ? dict.checkout.gpsQuartierLooking : dict.checkout.gpsQuartierPlaceholder
+                    }
+                    className={fieldStyles.input}
+                    maxLength={100}
+                    required
+                  />
+                </div>
+              </label>
+
+              <label className={fieldStyles.field}>
+                <span className={fieldStyles.label}>{dict.checkout.repereLabel}</span>
                 <div className={fieldStyles.inputBox}>
                   <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
                   <input
@@ -225,7 +244,6 @@ export default function CheckoutDeliveryStep() {
                     placeholder={dict.checkout.reperePlaceholder}
                     className={fieldStyles.input}
                     maxLength={200}
-                    required
                   />
                 </div>
               </label>

@@ -19,6 +19,7 @@ import {
   validateCoupon as apiValidateCoupon,
 } from "@/lib/api";
 import { getSession } from "@/lib/auth";
+import { reverseGeocode } from "@/lib/geocode";
 import { normalizePhone, isValidEmail, isValidMomoPhone, isValidPhone } from "@/lib/checkoutValidation";
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { persistCouponCode, readPersistedCouponCode } from "@/lib/coupon";
@@ -57,8 +58,11 @@ export interface CheckoutFormData {
   instructions: string;
   cityId: string;
   neighborhoodId: string;
-  /** Quartier + landmark typed by hand when the shopper locates themselves on
-   *  the map instead (locationMode "gps"): their quartier isn't in the list. */
+  /** When the shopper locates themselves on the map instead (locationMode
+   *  "gps", their quartier isn't in the list): the quartier where the pin is
+   *  — prefilled from the map (reverse geocoding), editable, required — and
+   *  an optional landmark. */
+  gpsQuartier: string;
   repere: string;
 }
 
@@ -95,6 +99,7 @@ const EMPTY_FORM: CheckoutFormData = {
   instructions: "",
   cityId: "",
   neighborhoodId: "",
+  gpsQuartier: "",
   repere: "",
 };
 
@@ -136,6 +141,8 @@ interface CheckoutContextValue {
   /** The point chosen on the map (locationMode "gps"), null until one is. */
   pin: GeoPoint | null;
   setPin: (point: GeoPoint) => void;
+  /** The pin's quartier is being looked up (to prefill form.gpsQuartier). */
+  quartierLookupPending: boolean;
   deliveryFee: number;
   deliveryStatus: DeliveryStatus;
   paymentMethod: PaymentMethod | null;
@@ -217,6 +224,9 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   );
   const [locationMode, setLocationMode] = useState<LocationMode>("list");
   const [pin, setPin] = useState<GeoPoint | null>(null);
+  // Reverse-geocoding answer for the pin (see the effect below), tagged
+  // with the pin it was for; its city goes into the shipping address.
+  const [pinPlace, setPinPlace] = useState<{ key: string; city: string | null } | null>(null);
   const [paymentChoice, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [paymentOptions, setPaymentOptions] = useState<PaymentOptions>(DEFAULT_PAYMENT_OPTIONS);
   // Card chosen, but the active aggregator doesn't take cards (options
@@ -394,6 +404,35 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const deliveryFee = currentQuote?.fee ?? 0;
   const deliveryStatus: DeliveryStatus = !deliveryKey ? "idle" : (currentQuote?.status ?? "loading");
 
+  // Prefills the quartier from where the pin is, each time it moves (GPS,
+  // tap, drag) — the shopper can still correct it. Debounced: pin moves can
+  // come in quick succession and Nominatim asks for at most ~1 request per
+  // second. A point OSM has no quartier for leaves the field as it was.
+  const pinKey = pinLat !== undefined && pinLng !== undefined ? `${pinLat},${pinLng}` : null;
+  useEffect(() => {
+    if (locationMode !== "gps" || !pinKey || pinLat === undefined || pinLng === undefined) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      reverseGeocode(pinLat, pinLng, lang, controller.signal)
+        .then((place) => {
+          setPinPlace({ key: pinKey, city: place.city });
+          if (place.quartier) setFormState((current) => ({ ...current, gpsQuartier: place.quartier! }));
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setPinPlace({ key: pinKey, city: null });
+        });
+    }, 600);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [locationMode, pinKey, pinLat, pinLng, lang]);
+
+  const quartierLookupPending = locationMode === "gps" && pinKey !== null && pinPlace?.key !== pinKey;
+  const pinCity = pinPlace && pinPlace.key === pinKey ? pinPlace.city : null;
+
   function setCoupon(value: string) {
     setCouponState(value);
     // Editing the code after a successful/failed check invalidates whatever
@@ -462,8 +501,11 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
         let place: { address: string; latitude: number; longitude: number };
         if (locationMode === "gps") {
           if (!pin) throw new Error(dict.checkout.invalidNeighborhood);
+          const repere = form.repere.trim();
           place = {
-            address: [form.adresse.trim(), form.repere.trim()].filter(Boolean).join(", "),
+            address:
+              [form.adresse.trim(), form.gpsQuartier.trim(), pinCity].filter(Boolean).join(", ") +
+              (repere ? ` (repère : ${repere})` : ""),
             latitude: pin.lat,
             longitude: pin.lng,
           };
@@ -567,7 +609,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   );
 
   const hasDeliveryPlace =
-    locationMode === "gps" ? Boolean(pin && form.repere.trim()) : Boolean(form.cityId && form.neighborhoodId);
+    locationMode === "gps" ? Boolean(pin && form.gpsQuartier.trim()) : Boolean(form.cityId && form.neighborhoodId);
   const isDeliveryReady =
     deliveryMethod === "agence" ||
     (deliveryMethod === "domicile" && hasDeliveryPlace && deliveryStatus !== "outOfZone");
@@ -593,6 +635,7 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       setLocationMode,
       pin,
       setPin,
+      quartierLookupPending,
       deliveryFee,
       deliveryStatus,
       paymentMethod,
@@ -629,6 +672,9 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       isDeliveryReady,
       locationMode,
       pin,
+      quartierLookupPending,
+      // Read by placeOrder (shipping address), not exposed itself.
+      pinCity,
       deliveryFee,
       deliveryStatus,
       paymentMethod,

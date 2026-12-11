@@ -29,9 +29,16 @@ return [
 
     'max_fee' => (float) env('DELIVERY_MAX_FEE', 5000),
 
-    // Furthest a home delivery may be from its nearest warehouse (km). Unset
-    // = no limit. Matters since the checkout accepts a shopper's own GPS
-    // position, not only a listed quartier.
-    'max_delivery_km' => env('DELIVERY_MAX_KM') !== null ? (float) env('DELIVERY_MAX_KM') : null,
+    // Home delivery to a shopper's own GPS position / map pin (their quartier
+    // isn't in the list) is only offered within max_delivery_km of this
+    // point: Douala. Listed quartiers, whatever their city, always are.
+    // max_delivery_km seeds DeliverySetting (the admin edits it there);
+    // 20 km covers Douala from Bonabéri to PK21 and Japoma, not Edéa.
+    'gps_zone' => [
+        'latitude' => (float) env('DELIVERY_GPS_ZONE_LATITUDE', 4.05),
+        'longitude' => (float) env('DELIVERY_GPS_ZONE_LONGITUDE', 9.75),
+    ],
+
+    'max_delivery_km' => (float) env('DELIVERY_MAX_KM', 20),
 
 ];

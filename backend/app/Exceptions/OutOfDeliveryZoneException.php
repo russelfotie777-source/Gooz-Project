@@ -5,11 +5,13 @@ namespace App\Exceptions;
 use RuntimeException;
 
 /**
- * A home delivery point further from every active warehouse than the
- * admin-set max_delivery_km (DeliverySetting). A RuntimeException like the
- * calculator's other refusal ("no active warehouse"), so callers that only
- * catch that keep refusing it; the ones that care tell the shopper the zone
- * isn't served yet rather than showing a generic error.
+ * A home delivery point (GPS position / map pin, not a listed quartier)
+ * outside the GPS delivery zone: further than the admin-set max_delivery_km
+ * (DeliverySetting) from config('delivery.gps_zone'), Douala. A
+ * RuntimeException like the calculator's other refusal ("no active
+ * warehouse"), so callers that only catch that keep refusing it; the ones
+ * that care tell the shopper the zone isn't served rather than showing a
+ * generic error.
  */
 class OutOfDeliveryZoneException extends RuntimeException
 {

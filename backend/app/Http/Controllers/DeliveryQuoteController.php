@@ -18,6 +18,7 @@ class DeliveryQuoteController extends Controller
         $itemCount = $cart?->items->sum('quantity') ?? 0;
 
         try {
+            $this->calculator->assertDeliverable($request->validated('latitude'), $request->validated('longitude'));
             $result = $this->calculator->calculate(
                 $request->validated('latitude'),
                 $request->validated('longitude'),

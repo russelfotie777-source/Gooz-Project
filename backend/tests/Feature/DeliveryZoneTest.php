@@ -16,14 +16,14 @@ use App\Models\Warehouse;
 use Tests\TestCase;
 
 /**
- * max_delivery_km (DeliverySetting): the checkout also accepts a shopper's
- * own GPS position when their quartier isn't listed, so a home delivery
- * point can be anywhere; past that radius from every active warehouse it is
- * refused, everywhere the fee is computed.
+ * GPS delivery zone: when their quartier isn't listed, a shopper can be
+ * delivered at their own GPS position / map pin, but only within
+ * max_delivery_km (DeliverySetting) of Douala (config delivery.gps_zone).
+ * Listed quartiers, whatever their city (Yaoundé too), always are.
  */
 class DeliveryZoneTest extends TestCase
 {
-    // Warehouse in Akwa (Douala); NEAR is ~2.5 km away, FAR is Yaoundé (~200 km).
+    // Warehouse in Akwa (Douala); NEAR is in Douala, FAR is Yaoundé (~200 km).
     private const NEAR = ['latitude' => 4.06, 'longitude' => 9.72];
 
     private const FAR = ['latitude' => 3.87, 'longitude' => 11.52];
@@ -96,15 +96,49 @@ class DeliveryZoneTest extends TestCase
             ->assertOk();
     }
 
-    public function test_neighborhood_estimate_beyond_the_radius_is_out_of_zone(): void
+    public function test_a_listed_quartier_outside_douala_is_still_priced(): void
     {
         $this->limitTo(30);
-        $city = City::create(['name' => 'Yaoundé']);
-        $neighborhood = Neighborhood::create(['city_id' => $city->id, 'name' => 'Bastos', ...self::FAR]);
+        $neighborhood = $this->listedYaoundeQuartier();
 
         $this->getJson('/api/v1/delivery/estimate?neighborhood_id='.$neighborhood->id)
-            ->assertStatus(422)
-            ->assertJsonPath('out_of_zone', true);
+            ->assertOk()
+            ->assertJsonStructure(['delivery_fee']);
+
+        // The same point sent as coordinates (as the checkout does) is
+        // recognized as that listed quartier, not a free GPS position.
+        $this->actingAs($this->userWithCart(), 'sanctum')
+            ->postJson('/api/v1/delivery/quote', self::FAR)
+            ->assertOk();
+    }
+
+    public function test_checkout_to_a_listed_quartier_outside_douala_succeeds(): void
+    {
+        $this->limitTo(30);
+        $this->listedYaoundeQuartier();
+
+        $this->actingAs($this->userWithCart(), 'sanctum')
+            ->postJson('/api/v1/checkout', [
+                'delivery_method' => 'livraison',
+                'shipping_phone' => '670000021',
+                'payment_method' => 'espèces',
+                'shipping_address' => 'Bastos, Yaoundé',
+                'shipping_latitude' => self::FAR['latitude'],
+                'shipping_longitude' => self::FAR['longitude'],
+            ])
+            ->assertCreated();
+    }
+
+    public function test_the_douala_zone_is_set_to_20_km_by_default(): void
+    {
+        $this->assertSame(20.0, DeliverySetting::current()->max_delivery_km);
+    }
+
+    private function listedYaoundeQuartier(): Neighborhood
+    {
+        $city = City::create(['name' => 'Yaoundé']);
+
+        return Neighborhood::create(['city_id' => $city->id, 'name' => 'Bastos', ...self::FAR]);
     }
 
     public function test_checkout_beyond_the_radius_is_refused_without_creating_an_order(): void

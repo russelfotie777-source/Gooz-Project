@@ -18,6 +18,22 @@ const API_BASE = "http://127.0.0.1:8001/api/v1";
 const PRODUCT_ID = 1;
 const VARIANT_ID = 1;
 
+// The map pin's quartier is looked up on OpenStreetMap's Nominatim — an
+// outside service these tests shouldn't depend on: answered here with what
+// it really returns for a point in Logpom, Douala.
+async function stubReverseGeocoding(page: Page) {
+  await page.route("https://nominatim.openstreetmap.org/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: JSON.stringify({
+        address: { suburb: "Logpom", town: "Makepe", city: "Douala V", municipality: "Communauté urbaine de Douala" },
+      }),
+    })
+  );
+}
+
 async function seedUserWithCartItem(page: Page, request: APIRequestContext) {
   const phone = `6${Date.now().toString().slice(-8)}`;
   const registerRes = await request.post(`${API_BASE}/register`, {
@@ -135,7 +151,8 @@ test.describe("checkout", () => {
   });
   test("a shopper whose quartier isn't listed can be delivered at their GPS position", async ({ page, request }) => {
     await seedUserWithCartItem(page, request);
-    // ~2.5 km from Entrepôt Akwa: within any sensible delivery radius.
+    await stubReverseGeocoding(page);
+    // In Douala: within the GPS delivery zone.
     await page.context().grantPermissions(["geolocation"]);
     await page.context().setGeolocation({ latitude: 4.06, longitude: 9.72, accuracy: 20 });
     await request.get("/fr/checkout", { timeout: 120_000 });
@@ -151,8 +168,8 @@ test.describe("checkout", () => {
     await page.getByRole("button", { name: "Livraison à domicile" }).click();
     await page.getByRole("button", { name: "Mon quartier n'est pas dans la liste" }).click();
 
-    // No ville/quartier selects in this mode — a map, a GPS button and a
-    // required quartier/landmark field instead.
+    // No ville/quartier selects in this mode — a map, a GPS button, the
+    // quartier (prefilled from the pin) and an optional landmark instead.
     await expect(page.locator("select")).toHaveCount(0);
     await expect(page.getByTestId("delivery-map")).toBeVisible();
     const validate = page.getByRole("button", { name: "Valider" });
@@ -161,11 +178,10 @@ test.describe("checkout", () => {
     await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
     // Real POST /delivery/quote from that exact point.
     await expect(page.getByText(/\+ [\d\s]+ FCFA/)).toBeVisible({ timeout: 15_000 });
-    // Located, but the landmark is still missing.
-    await expect(validate).toBeDisabled();
-
-    await page.getByPlaceholder("Ex : Logpom, derrière la pharmacie du carrefour").fill("Logpom, derrière la pharmacie");
+    // The quartier is prefilled from where the pin is; the landmark is optional.
+    await expect(page.getByPlaceholder("Placez le repère sur la carte")).toHaveValue("Logpom");
     await expect(validate).toBeEnabled();
+    await page.getByPlaceholder("Ex : derrière la pharmacie du carrefour").fill("derrière la pharmacie");
     await validate.click();
 
     await page.getByRole("button", { name: /Paiement a la livraison/ }).click();
@@ -174,13 +190,13 @@ test.describe("checkout", () => {
     await expect(page.getByText("Bravooo !!!")).toBeVisible({ timeout: 30_000 });
   });
 
-  test("a place beyond the delivery zone is refused with pickup/WhatsApp offered", async ({ page, request }) => {
+  test("a GPS position outside the delivery zone is refused with WhatsApp offered", async ({ page, request }) => {
     await seedUserWithCartItem(page, request);
+    await stubReverseGeocoding(page);
     await page.context().grantPermissions(["geolocation"]);
     await page.context().setGeolocation({ latitude: 3.87, longitude: 11.52 });
-    // The zone limit is an admin setting (max_delivery_km), unset by default:
-    // the backend's answer for a point beyond it is stubbed rather than
-    // changing that setting in the shared local database.
+    // The backend's answer for a point outside the GPS zone (Douala) is
+    // stubbed, so this doesn't depend on the radius set in the local admin.
     await page.route("**/delivery/quote", (route) =>
       route.fulfill({
         status: 422,
@@ -206,9 +222,8 @@ test.describe("checkout", () => {
     await page.getByRole("button", { name: "Livraison à domicile" }).click();
     await page.getByRole("button", { name: "Mon quartier n'est pas dans la liste" }).click();
     await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
-    await page.getByPlaceholder("Ex : Logpom, derrière la pharmacie du carrefour").fill("Bastos");
 
-    await expect(page.getByText("Nous ne livrons pas encore à cette adresse.", { exact: false })).toBeVisible();
+    await expect(page.getByText("Nous ne pouvons pas encore livrer cette adresse", { exact: false })).toBeVisible();
     await expect(page.getByRole("link", { name: "Nous écrire sur WhatsApp" })).toHaveAttribute("href", /wa\.me/);
     await expect(page.getByText("hors zone")).toBeVisible();
     await expect(page.getByRole("button", { name: "Valider" })).toBeDisabled();

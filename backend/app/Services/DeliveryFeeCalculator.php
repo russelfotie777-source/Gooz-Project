@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\OutOfDeliveryZoneException;
 use App\Models\DeliverySetting;
+use App\Models\Neighborhood;
 use App\Models\Warehouse;
 use RuntimeException;
 
@@ -14,7 +15,6 @@ class DeliveryFeeCalculator
     /**
      * @return array{fee: float, distance_km: float, warehouse: Warehouse}
      *
-     * @throws OutOfDeliveryZoneException past the admin-set max_delivery_km
      * @throws RuntimeException when no active warehouse has coordinates
      */
     public function calculate(float $latitude, float $longitude, int $itemCount): array
@@ -32,11 +32,6 @@ class DeliveryFeeCalculator
             (float) $warehouse->longitude
         );
 
-        $maxDeliveryKm = DeliverySetting::current()->max_delivery_km;
-        if ($maxDeliveryKm !== null && $distanceKm > $maxDeliveryKm) {
-            throw new OutOfDeliveryZoneException($distanceKm, $maxDeliveryKm);
-        }
-
         $fee = $this->feeForDistance($distanceKm, $itemCount);
 
         return [
@@ -44,6 +39,46 @@ class DeliveryFeeCalculator
             'distance_km' => round($distanceKm, 2),
             'warehouse' => $warehouse,
         ];
+    }
+
+    /**
+     * Whether home delivery is offered at this point. A listed quartier
+     * (its stored coordinates, as the checkout sends them) always is —
+     * whatever its city. Any other point (a shopper's GPS position / map
+     * pin, for a quartier the list doesn't have) only within the GPS zone:
+     * max_delivery_km (DeliverySetting) around config('delivery.gps_zone'),
+     * i.e. Douala. Null max_delivery_km = no limit.
+     *
+     * @throws OutOfDeliveryZoneException
+     */
+    public function assertDeliverable(float $latitude, float $longitude): void
+    {
+        $maxDeliveryKm = DeliverySetting::current()->max_delivery_km;
+        if ($maxDeliveryKm === null || $this->isListedNeighborhood($latitude, $longitude)) {
+            return;
+        }
+
+        $distanceKm = $this->distanceInKm(
+            $latitude,
+            $longitude,
+            (float) config('delivery.gps_zone.latitude'),
+            (float) config('delivery.gps_zone.longitude')
+        );
+
+        if ($distanceKm > $maxDeliveryKm) {
+            throw new OutOfDeliveryZoneException($distanceKm, $maxDeliveryKm);
+        }
+    }
+
+    /** A listed quartier's stored coordinates, to ~10 cm (float round trip). */
+    private function isListedNeighborhood(float $latitude, float $longitude): bool
+    {
+        $epsilon = 0.000001;
+
+        return Neighborhood::query()
+            ->whereBetween('latitude', [$latitude - $epsilon, $latitude + $epsilon])
+            ->whereBetween('longitude', [$longitude - $epsilon, $longitude + $epsilon])
+            ->exists();
     }
 
     public function nearestActiveWarehouse(float $latitude, float $longitude): ?Warehouse
