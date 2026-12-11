@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\OutOfDeliveryZoneException;
 use App\Http\Requests\Delivery\DeliveryQuoteRequest;
 use App\Services\DeliveryFeeCalculator;
 use Illuminate\Http\JsonResponse;
@@ -17,11 +18,14 @@ class DeliveryQuoteController extends Controller
         $itemCount = $cart?->items->sum('quantity') ?? 0;
 
         try {
+            $this->calculator->assertDeliverable($request->validated('latitude'), $request->validated('longitude'));
             $result = $this->calculator->calculate(
                 $request->validated('latitude'),
                 $request->validated('longitude'),
                 $itemCount
             );
+        } catch (OutOfDeliveryZoneException $e) {
+            return response()->json($e->toResponseArray(), 422);
         } catch (RuntimeException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }

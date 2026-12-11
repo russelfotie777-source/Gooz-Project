@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\PendingPaymentConflictException;
 use App\Http\Requests\Order\CheckoutRequest;
 use App\Http\Resources\OrderResource;
 use App\Jobs\SendPushNotificationJob;
@@ -13,7 +14,6 @@ use App\Models\Payment;
 use App\Models\Stock;
 use App\Services\DeliveryFeeCalculator;
 use App\Services\Orders\OrderCancellation;
-use App\Exceptions\PendingPaymentConflictException;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Services\Payments\PaymentOutcomeUnknownException;
 use App\Services\Payments\PaymentUserException;
@@ -471,6 +471,10 @@ class CheckoutController extends Controller
         }
 
         try {
+            $this->deliveryFeeCalculator->assertDeliverable(
+                (float) $request->validated('shipping_latitude'),
+                (float) $request->validated('shipping_longitude')
+            );
             $result = $this->deliveryFeeCalculator->calculate(
                 (float) $request->validated('shipping_latitude'),
                 (float) $request->validated('shipping_longitude'),

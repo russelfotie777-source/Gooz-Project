@@ -20,6 +20,7 @@ export default function CheckoutPaymentStep() {
     isAddressComplete,
     subtotal,
     deliveryMethod,
+    isDeliveryReady,
     deliveryFee,
     paymentMethod,
     setPaymentMethod,
@@ -55,10 +56,11 @@ export default function CheckoutPaymentStep() {
   useEffect(() => {
     if (!isAddressComplete) {
       router.replace("/checkout/adresse");
-    } else if (!deliveryMethod) {
+    } else if (!isDeliveryReady) {
+      // No method yet, or home delivery without its ville/quartier.
       router.replace("/checkout/livraison");
     }
-  }, [isAddressComplete, deliveryMethod, router]);
+  }, [isAddressComplete, isDeliveryReady, router]);
 
   // Runs on every mount: once an order was placed in this checkout (in
   // memory, kept across the mobile step routes), the payment form never
@@ -98,7 +100,7 @@ export default function CheckoutPaymentStep() {
     return <CheckoutRedirectingContent checkoutUrl={checkoutUrl} />;
   }
 
-  if (!isAddressComplete || !deliveryMethod || orderNumber) return null;
+  if (!isAddressComplete || !isDeliveryReady || orderNumber) return null;
 
   return (
     <CheckoutMobileShell

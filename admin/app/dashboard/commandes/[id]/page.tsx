@@ -62,6 +62,8 @@ type Order = {
   delivery_method: string;
   coupon_code: string | null;
   shipping_address: string | null;
+  shipping_latitude: number | string | null;
+  shipping_longitude: number | string | null;
   delivery_note: string | null;
   shipping_phone: string;
   warehouse: { id: number; name: string } | null;
@@ -302,7 +304,24 @@ export default function OrderDetailPage() {
           <Field label="Mode">
             <span className="capitalize">{order.delivery_method}</span>
           </Field>
-          <Field label="Adresse de livraison">{order.shipping_address ?? "Retrait en entrepôt"}</Field>
+          <Field label="Adresse de livraison">
+            {order.shipping_address ?? "Retrait en entrepôt"}
+            {/* The exact point the shopper chose (their GPS position, or
+                their quartier's centre) — what the delivery fee was computed
+                from, and where the courier should go. */}
+            {order.delivery_method === "livraison" &&
+              order.shipping_latitude != null &&
+              order.shipping_longitude != null && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${order.shipping_latitude},${order.shipping_longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 block text-xs text-brand-orange hover:underline"
+                >
+                  Voir sur Google Maps
+                </a>
+              )}
+          </Field>
           <Field label="Instructions pour le livreur">{order.delivery_note ?? "—"}</Field>
           <Field label="Entrepôt">{order.warehouse?.name ?? "—"}</Field>
           <Field label="Code promo">{order.coupon_code ?? "Non disponible"}</Field>

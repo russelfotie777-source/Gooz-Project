@@ -12,6 +12,7 @@ type DeliverySettings = {
   price_per_extra_item: number;
   min_fee: number;
   max_fee: number;
+  max_delivery_km: number | null;
   updated_at: string;
 };
 
@@ -34,21 +35,26 @@ function Field({
   value,
   onChange,
   step = "1",
+  required = true,
+  placeholder,
 }: {
   label: string;
   hint: string;
   value: string;
   onChange: (v: string) => void;
   step?: string;
+  required?: boolean;
+  placeholder?: string;
 }) {
   return (
     <div>
       <label className="mb-1.5 block text-sm text-white/70">{label}</label>
       <input
-        required
+        required={required}
         type="number"
         min={0}
         step={step}
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}
@@ -86,6 +92,8 @@ export default function ZonesLivraisonPage() {
   const [pricePerExtraItem, setPricePerExtraItem] = useState("");
   const [minFee, setMinFee] = useState("");
   const [maxFee, setMaxFee] = useState("");
+  // Empty string = no limit (sent as null).
+  const [maxDeliveryKm, setMaxDeliveryKm] = useState("");
 
   const [previewDistance, setPreviewDistance] = useState("5");
   const [previewItems, setPreviewItems] = useState("2");
@@ -104,6 +112,7 @@ export default function ZonesLivraisonPage() {
         setPricePerExtraItem(String(res.data.price_per_extra_item));
         setMinFee(String(res.data.min_fee));
         setMaxFee(String(res.data.max_fee));
+        setMaxDeliveryKm(res.data.max_delivery_km === null ? "" : String(res.data.max_delivery_km));
         setUpdatedAt(res.data.updated_at);
         setLoaded(true);
       })
@@ -126,6 +135,7 @@ export default function ZonesLivraisonPage() {
           price_per_extra_item: Number(pricePerExtraItem),
           min_fee: Number(minFee),
           max_fee: Number(maxFee),
+          max_delivery_km: maxDeliveryKm.trim() === "" ? null : Number(maxDeliveryKm),
         }),
       });
       setUpdatedAt(res.data.updated_at);
@@ -230,6 +240,23 @@ export default function ZonesLivraisonPage() {
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field label="Frais minimum (XAF)" hint="Jamais moins cher que ça." value={minFee} onChange={setMinFee} />
               <Field label="Frais maximum (XAF)" hint="Jamais plus cher que ça." value={maxFee} onChange={setMaxFee} />
+            </div>
+          </Section>
+
+          <Section
+            title="Livraison par position GPS"
+            subtitle="Quand son quartier n'est pas dans la liste, le client peut se localiser sur une carte : la livraison n'est alors proposée qu'autour de Douala"
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <Field
+                label="Rayon autour de Douala (km)"
+                hint="Au-delà, le client est invité à commander via WhatsApp. Les quartiers de la liste (y compris hors de Douala) restent toujours livrables. Laisser vide pour ne fixer aucune limite."
+                step="0.1"
+                required={false}
+                placeholder="Aucune limite"
+                value={maxDeliveryKm}
+                onChange={setMaxDeliveryKm}
+              />
             </div>
           </Section>
 

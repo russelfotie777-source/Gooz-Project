@@ -17,6 +17,7 @@ class DeliverySettingResource extends JsonResource
             'price_per_extra_item' => $this->price_per_extra_item,
             'min_fee' => $this->min_fee,
             'max_fee' => $this->max_fee,
+            'max_delivery_km' => $this->max_delivery_km,
             'updated_at' => $this->updated_at,
         ];
     }
