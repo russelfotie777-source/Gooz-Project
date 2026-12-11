@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\OutOfDeliveryZoneException;
 use App\Models\DeliverySetting;
 use App\Models\Warehouse;
 use RuntimeException;
@@ -12,6 +13,9 @@ class DeliveryFeeCalculator
 
     /**
      * @return array{fee: float, distance_km: float, warehouse: Warehouse}
+     *
+     * @throws OutOfDeliveryZoneException past the admin-set max_delivery_km
+     * @throws RuntimeException when no active warehouse has coordinates
      */
     public function calculate(float $latitude, float $longitude, int $itemCount): array
     {
@@ -27,6 +31,11 @@ class DeliveryFeeCalculator
             (float) $warehouse->latitude,
             (float) $warehouse->longitude
         );
+
+        $maxDeliveryKm = DeliverySetting::current()->max_delivery_km;
+        if ($maxDeliveryKm !== null && $distanceKm > $maxDeliveryKm) {
+            throw new OutOfDeliveryZoneException($distanceKm, $maxDeliveryKm);
+        }
 
         $fee = $this->feeForDistance($distanceKm, $itemCount);
 

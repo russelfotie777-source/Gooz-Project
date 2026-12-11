@@ -12,8 +12,10 @@ import {
   getPaymentOptions,
   getWarehouses,
   isUnauthorized,
+  OutOfDeliveryZoneError,
   PendingPaymentConflictError,
   placeOrder as apiPlaceOrder,
+  quoteDelivery,
   validateCoupon as apiValidateCoupon,
 } from "@/lib/api";
 import { getSession } from "@/lib/auth";
@@ -55,6 +57,9 @@ export interface CheckoutFormData {
   instructions: string;
   cityId: string;
   neighborhoodId: string;
+  /** Quartier + landmark typed by hand when the shopper locates themselves on
+   *  the map instead (locationMode "gps"): their quartier isn't in the list. */
+  repere: string;
 }
 
 export type DeliveryMethod = "domicile" | "agence";
@@ -71,6 +76,15 @@ const API_PAYMENT_METHOD: Record<PaymentMethod, ApiPaymentMethod> = {
   card: "carte",
 };
 export type CartStatus = "loading" | "loggedOut" | "empty" | "ready" | "error";
+/** How a home delivery is located: a listed ville + quartier, or a point on
+ *  the map (GPS position and/or pin) for a quartier the list doesn't have. */
+export type LocationMode = "list" | "gps";
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+/** "outOfZone": further from every warehouse than the admin-set maximum. */
+export type DeliveryStatus = "idle" | "loading" | "error" | "outOfZone";
 
 const EMPTY_FORM: CheckoutFormData = {
   nomComplet: "",
@@ -81,6 +95,7 @@ const EMPTY_FORM: CheckoutFormData = {
   instructions: "",
   cityId: "",
   neighborhoodId: "",
+  repere: "",
 };
 
 interface CheckoutContextValue {
@@ -109,13 +124,20 @@ interface CheckoutContextValue {
    *  home delivery — see isDeliveryReady. */
   isAddressComplete: boolean;
   deliveryMethod: DeliveryMethod | null;
-  /** A delivery method is chosen and, for home delivery, a ville and quartier
-   *  too (they price the delivery and make up the shipping address). Pickup
-   *  needs neither. */
+  /** A delivery method is chosen and, for home delivery, where to deliver:
+   *  a ville and quartier from the list, or a point on the map plus a typed
+   *  quartier/landmark (they price the delivery and make up the shipping
+   *  address) — and that place is within the delivery zone. Pickup needs
+   *  none of it. */
   isDeliveryReady: boolean;
   setDeliveryMethod: (method: DeliveryMethod) => void;
+  locationMode: LocationMode;
+  setLocationMode: (mode: LocationMode) => void;
+  /** The point chosen on the map (locationMode "gps"), null until one is. */
+  pin: GeoPoint | null;
+  setPin: (point: GeoPoint) => void;
   deliveryFee: number;
-  deliveryStatus: "idle" | "loading" | "error";
+  deliveryStatus: DeliveryStatus;
   paymentMethod: PaymentMethod | null;
   setPaymentMethod: (method: PaymentMethod) => void;
   /** Online methods available right now (depends on the aggregator active in the admin). */
@@ -170,9 +192,10 @@ function forgetLegacyLastOrder(): void {
 // itself requires — see cartStatus. The address form maps onto the API's
 // richer shape at submit time: the free-text "adresse" field is combined
 // with the selected quartier/ville into `shipping_address`, and the
-// quartier's own stored lat/lng (already fetched for the delivery-fee
-// preview) doubles as `shipping_latitude`/`shipping_longitude` since there's
-// no map-pin/geolocation picker in this UI.
+// quartier's own stored lat/lng doubles as `shipping_latitude`/
+// `shipping_longitude`. When the shopper's quartier isn't listed, they place
+// a point on the map instead (locationMode "gps"): that point is sent as the
+// coordinates, and their typed quartier/landmark goes into the address.
 export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const dict = useDictionary();
   // Sent with the order: the card payment page sends the shopper back to
@@ -187,8 +210,13 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
   const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
   const [form, setFormState] = useState<CheckoutFormData>(EMPTY_FORM);
   const [deliveryMethod, setDeliveryMethodState] = useState<DeliveryMethod | null>(null);
-  const [deliveryFee, setDeliveryFee] = useState(0);
-  const [deliveryStatus, setDeliveryStatus] = useState<"idle" | "loading" | "error">("idle");
+  // The last fee answer, tagged with the place it was asked for (see
+  // deliveryKey): deliveryFee/deliveryStatus are derived from it below.
+  const [deliveryQuote, setDeliveryQuote] = useState<{ key: string; fee: number; status: DeliveryStatus } | null>(
+    null
+  );
+  const [locationMode, setLocationMode] = useState<LocationMode>("list");
+  const [pin, setPin] = useState<GeoPoint | null>(null);
   const [paymentChoice, setPaymentMethod] = useState<PaymentMethod | null>(null);
   const [paymentOptions, setPaymentOptions] = useState<PaymentOptions>(DEFAULT_PAYMENT_OPTIONS);
   // Card chosen, but the active aggregator doesn't take cards (options
@@ -309,36 +337,62 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
     setDeliveryMethodState(method);
   }
 
-  // The fee follows the quartier: it's now picked at the delivery step, after
-  // "Livraison à domicile" is chosen (it used to be known before, from step
-  // 1), and can change while that method stays selected. Pickup is free.
-  // `cancelled` drops the answer for a quartier the shopper has since
-  // changed, so a slow earlier response can't overwrite the current fee.
+  // The fee follows where the shopper wants delivery: the quartier picked
+  // from the list, or the point placed on the map — both chosen at the
+  // delivery step, after "Livraison à domicile", and changeable while that
+  // method stays selected. Pickup is free. deliveryKey names that place
+  // (null: nothing to price); an answer only counts for the key it was asked
+  // for, so a slow response for a place the shopper has since changed never
+  // shows, and the fee reads as "loading" until the current place's answer
+  // arrives.
+  const pinLat = pin?.lat;
+  const pinLng = pin?.lng;
+  const deliveryKey =
+    deliveryMethod !== "domicile"
+      ? null
+      : locationMode === "list"
+        ? form.neighborhoodId
+          ? `quartier:${form.neighborhoodId}`
+          : null
+        : pinLat !== undefined && pinLng !== undefined
+          ? `pin:${pinLat},${pinLng}`
+          : null;
+
   useEffect(() => {
-    if (deliveryMethod !== "domicile" || !form.neighborhoodId) {
-      setDeliveryFee(0);
-      setDeliveryStatus("idle");
-      return;
+    if (!deliveryKey) return;
+
+    let request: Promise<{ delivery_fee: number }>;
+    if (locationMode === "list") {
+      request = getDeliveryEstimate(Number(form.neighborhoodId));
+    } else {
+      const session = getSession();
+      request = session
+        ? quoteDelivery(session.token, pinLat as number, pinLng as number)
+        : Promise.reject(new Error("quoteDelivery needs a session"));
     }
 
     let cancelled = false;
-    setDeliveryStatus("loading");
-    getDeliveryEstimate(Number(form.neighborhoodId))
+    request
       .then((estimate) => {
-        if (cancelled) return;
-        setDeliveryFee(estimate.delivery_fee);
-        setDeliveryStatus("idle");
+        if (!cancelled) setDeliveryQuote({ key: deliveryKey, fee: estimate.delivery_fee, status: "idle" });
       })
-      .catch(() => {
+      .catch((err) => {
         if (cancelled) return;
-        setDeliveryFee(0);
-        setDeliveryStatus("error");
+        setDeliveryQuote({
+          key: deliveryKey,
+          fee: 0,
+          status: err instanceof OutOfDeliveryZoneError ? "outOfZone" : "error",
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [deliveryMethod, form.neighborhoodId]);
+  }, [deliveryKey, locationMode, form.neighborhoodId, pinLat, pinLng]);
+
+  const currentQuote = deliveryQuote && deliveryQuote.key === deliveryKey ? deliveryQuote : null;
+  const deliveryFee = currentQuote?.fee ?? 0;
+  const deliveryStatus: DeliveryStatus = !deliveryKey ? "idle" : (currentQuote?.status ?? "loading");
 
   function setCoupon(value: string) {
     setCouponState(value);
@@ -405,16 +459,31 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       const deliveryNote = form.instructions.trim();
 
       if (deliveryMethod === "domicile") {
-        const neighborhood = neighborhoods.find((n) => String(n.id) === form.neighborhoodId);
-        const city = cities.find((c) => String(c.id) === form.cityId);
-        if (!neighborhood) throw new Error(dict.checkout.invalidNeighborhood);
+        let place: { address: string; latitude: number; longitude: number };
+        if (locationMode === "gps") {
+          if (!pin) throw new Error(dict.checkout.invalidNeighborhood);
+          place = {
+            address: [form.adresse.trim(), form.repere.trim()].filter(Boolean).join(", "),
+            latitude: pin.lat,
+            longitude: pin.lng,
+          };
+        } else {
+          const neighborhood = neighborhoods.find((n) => String(n.id) === form.neighborhoodId);
+          const city = cities.find((c) => String(c.id) === form.cityId);
+          if (!neighborhood) throw new Error(dict.checkout.invalidNeighborhood);
+          place = {
+            address: [form.adresse, neighborhood.name, city?.name].filter(Boolean).join(", "),
+            latitude: neighborhood.latitude,
+            longitude: neighborhood.longitude,
+          };
+        }
 
         payload = {
           delivery_method: "livraison",
-          shipping_address: [form.adresse, neighborhood.name, city?.name].filter(Boolean).join(", "),
+          shipping_address: place.address,
           shipping_phone: normalizedPhone,
-          shipping_latitude: neighborhood.latitude,
-          shipping_longitude: neighborhood.longitude,
+          shipping_latitude: place.latitude,
+          shipping_longitude: place.longitude,
           payment_method: apiPaymentMethod,
           ...paymentPhonePayload,
           ...(deliveryNote ? { delivery_note: deliveryNote } : {}),
@@ -497,8 +566,11 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       (!form.email.trim() || isValidEmail(form.email))
   );
 
+  const hasDeliveryPlace =
+    locationMode === "gps" ? Boolean(pin && form.repere.trim()) : Boolean(form.cityId && form.neighborhoodId);
   const isDeliveryReady =
-    deliveryMethod === "agence" || (deliveryMethod === "domicile" && Boolean(form.cityId && form.neighborhoodId));
+    deliveryMethod === "agence" ||
+    (deliveryMethod === "domicile" && hasDeliveryPlace && deliveryStatus !== "outOfZone");
 
   const value = useMemo<CheckoutContextValue>(
     () => ({
@@ -517,6 +589,10 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       deliveryMethod,
       isDeliveryReady,
       setDeliveryMethod,
+      locationMode,
+      setLocationMode,
+      pin,
+      setPin,
       deliveryFee,
       deliveryStatus,
       paymentMethod,
@@ -551,6 +627,8 @@ export function CheckoutProvider({ children }: { children: React.ReactNode }) {
       isAddressComplete,
       deliveryMethod,
       isDeliveryReady,
+      locationMode,
+      pin,
       deliveryFee,
       deliveryStatus,
       paymentMethod,

@@ -6,6 +6,8 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
 import CheckoutMobileShell from "./CheckoutMobileShell";
 import { useCheckout } from "./CheckoutContext";
+import CheckoutLocationMap from "./CheckoutLocationMap";
+import CheckoutOutOfZoneNotice from "./CheckoutOutOfZoneNotice";
 import styles from "./CheckoutDeliveryStep.module.css";
 // Same field look as step 1 (the ville/quartier selects used to live there).
 import fieldStyles from "./CheckoutAddressStep.module.css";
@@ -28,9 +30,15 @@ export default function CheckoutDeliveryStep() {
     setForm,
     cities,
     neighborhoods: allNeighborhoods,
+    locationMode,
+    setLocationMode,
+    pin,
   } = useCheckout();
 
   const neighborhoods = form.cityId ? allNeighborhoods.filter((n) => n.city_id === Number(form.cityId)) : [];
+  // What the home delivery fee is computed from: the listed quartier, or the
+  // point placed on the map.
+  const placeChosen = locationMode === "gps" ? Boolean(pin) : Boolean(form.neighborhoodId);
 
   // Reaching this step directly (typed URL, browser back/forward) without a
   // completed address used to just show the delivery form anyway — nothing
@@ -102,15 +110,17 @@ export default function CheckoutDeliveryStep() {
             <p className={styles.methodFee}>
               {dict.checkout.fee}{" "}
               <span className={styles.methodFeeValue}>
-                {deliveryMethod === "domicile" && !form.neighborhoodId
+                {deliveryMethod === "domicile" && !placeChosen
                   ? dict.checkout.feeAfterQuartier
-                  : deliveryMethod === "domicile" && deliveryStatus === "loading"
-                    ? dict.checkout.calculating
-                    : deliveryMethod === "domicile" && deliveryStatus === "error"
-                      ? dict.checkout.unavailable
-                      : deliveryMethod === "domicile"
-                        ? formatPrice(deliveryFee)
-                        : "—"}
+                  : deliveryMethod === "domicile" && deliveryStatus === "outOfZone"
+                    ? dict.checkout.outOfZoneFee
+                    : deliveryMethod === "domicile" && deliveryStatus === "loading"
+                      ? dict.checkout.calculating
+                      : deliveryMethod === "domicile" && deliveryStatus === "error"
+                        ? dict.checkout.unavailable
+                        : deliveryMethod === "domicile"
+                          ? formatPrice(deliveryFee)
+                          : "—"}
               </span>
             </p>
           </button>
@@ -142,54 +152,91 @@ export default function CheckoutDeliveryStep() {
         <div className={fieldStyles.card}>
           <h2 className={fieldStyles.title}>{dict.checkout.deliveryAreaTitle}</h2>
 
-          <label className={fieldStyles.field}>
-            <span className={fieldStyles.label}>
-              <span className={fieldStyles.required}>*</span>
-              {dict.checkout.villeLabel}
-            </span>
-            <div className={fieldStyles.inputBox}>
-              <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
-              <select
-                value={form.cityId}
-                onChange={(e) => setForm({ cityId: e.target.value, neighborhoodId: "" })}
-                className={fieldStyles.select}
-                required
-              >
-                <option value="">{dict.checkout.selectVille}</option>
-                {cities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <img src="/icon/product-detail/chevron-down.svg" alt="" className={fieldStyles.selectChevron} />
-            </div>
-          </label>
+          {locationMode === "list" ? (
+            <>
+              <label className={fieldStyles.field}>
+                <span className={fieldStyles.label}>
+                  <span className={fieldStyles.required}>*</span>
+                  {dict.checkout.villeLabel}
+                </span>
+                <div className={fieldStyles.inputBox}>
+                  <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
+                  <select
+                    value={form.cityId}
+                    onChange={(e) => setForm({ cityId: e.target.value, neighborhoodId: "" })}
+                    className={fieldStyles.select}
+                    required
+                  >
+                    <option value="">{dict.checkout.selectVille}</option>
+                    {cities.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <img src="/icon/product-detail/chevron-down.svg" alt="" className={fieldStyles.selectChevron} />
+                </div>
+              </label>
 
-          <label className={fieldStyles.field}>
-            <span className={fieldStyles.label}>
-              <span className={fieldStyles.required}>*</span>
-              {dict.checkout.quartierLabel}
-            </span>
-            <div className={fieldStyles.inputBox}>
-              <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
-              <select
-                value={form.neighborhoodId}
-                onChange={(e) => setForm({ neighborhoodId: e.target.value })}
-                disabled={!form.cityId}
-                className={fieldStyles.select}
-                required
-              >
-                <option value="">{dict.checkout.selectQuartier}</option>
-                {neighborhoods.map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.name}
-                  </option>
-                ))}
-              </select>
-              <img src="/icon/product-detail/chevron-down.svg" alt="" className={fieldStyles.selectChevron} />
-            </div>
-          </label>
+              <label className={fieldStyles.field}>
+                <span className={fieldStyles.label}>
+                  <span className={fieldStyles.required}>*</span>
+                  {dict.checkout.quartierLabel}
+                </span>
+                <div className={fieldStyles.inputBox}>
+                  <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
+                  <select
+                    value={form.neighborhoodId}
+                    onChange={(e) => setForm({ neighborhoodId: e.target.value })}
+                    disabled={!form.cityId}
+                    className={fieldStyles.select}
+                    required
+                  >
+                    <option value="">{dict.checkout.selectQuartier}</option>
+                    {neighborhoods.map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {n.name}
+                      </option>
+                    ))}
+                  </select>
+                  <img src="/icon/product-detail/chevron-down.svg" alt="" className={fieldStyles.selectChevron} />
+                </div>
+              </label>
+
+              <button type="button" className={fieldStyles.sameAsPhoneButton} onClick={() => setLocationMode("gps")}>
+                {dict.checkout.notInListLink}
+              </button>
+            </>
+          ) : (
+            <>
+              <CheckoutLocationMap />
+
+              <label className={fieldStyles.field}>
+                <span className={fieldStyles.label}>
+                  <span className={fieldStyles.required}>*</span>
+                  {dict.checkout.repereLabel}
+                </span>
+                <div className={fieldStyles.inputBox}>
+                  <img src="/icon/checkout/field-address.svg" alt="" className={fieldStyles.inputIcon} />
+                  <input
+                    type="text"
+                    value={form.repere}
+                    onChange={(e) => setForm({ repere: e.target.value })}
+                    placeholder={dict.checkout.reperePlaceholder}
+                    className={fieldStyles.input}
+                    maxLength={200}
+                    required
+                  />
+                </div>
+              </label>
+
+              <button type="button" className={fieldStyles.sameAsPhoneButton} onClick={() => setLocationMode("list")}>
+                {dict.checkout.backToListLink}
+              </button>
+            </>
+          )}
+
+          {deliveryStatus === "outOfZone" && <CheckoutOutOfZoneNotice />}
 
           <p className={fieldStyles.note}>
             <strong>{dict.checkout.requiredNoteLabel}</strong> {dict.checkout.requiredNoteText}

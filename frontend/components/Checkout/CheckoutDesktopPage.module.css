@@ -209,6 +209,17 @@
   gap: 14px 20px;
 }
 
+/* Delivery step: "my quartier isn't listed" / "back to the list" toggle, and
+   the landmark field under the map. */
+.locationModeLink {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+.repereField {
+  margin-top: 14px;
+}
+
 .savedAddresses {
   grid-column: 1 / -1;
   display: flex;

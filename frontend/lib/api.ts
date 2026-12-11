@@ -127,6 +127,33 @@ export class PendingPaymentConflictError extends ApiValidationError {
   }
 }
 
+/**
+ * HTTP 422 with out_of_zone: the delivery point is further from every
+ * active warehouse than the admin-set maximum (max_delivery_km). Not a
+ * failure to retry: the shopper is told the zone isn't served yet and
+ * offered pickup or WhatsApp instead.
+ */
+export class OutOfDeliveryZoneError extends ApiValidationError {
+  distanceKm: number;
+
+  maxDeliveryKm: number;
+
+  constructor(message: string, distanceKm: number, maxDeliveryKm: number) {
+    super(message, {}, 422);
+    this.name = "OutOfDeliveryZoneError";
+    this.distanceKm = distanceKm;
+    this.maxDeliveryKm = maxDeliveryKm;
+  }
+}
+
+function outOfZoneFrom(
+  body: { out_of_zone?: boolean; message?: string; distance_km?: number; max_delivery_km?: number } | null
+): OutOfDeliveryZoneError | null {
+  return body?.out_of_zone
+    ? new OutOfDeliveryZoneError(body.message ?? "", Number(body.distance_km), Number(body.max_delivery_km))
+    : null;
+}
+
 /** True only for a real 401 response — the one case where "please log in again" is the correct UI. */
 export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiValidationError && error.status === 401;
@@ -162,6 +189,10 @@ function taggedCache(...tags: string[]): RequestInit {
 async function apiFetch<T>(path: string, init: RequestInit = { cache: "no-store" }): Promise<T> {
   const res = await fetchOrThrow(`${API_BASE_URL}${path}`, init);
   if (!res.ok) {
+    if (res.status === 422) {
+      const outOfZone = outOfZoneFrom(await res.json().catch(() => null));
+      if (outOfZone) throw outOfZone;
+    }
     throw new ApiValidationError(`API ${path} -> ${res.status}`, {}, res.status);
   }
   return res.json();
@@ -545,6 +576,19 @@ export async function getDeliveryEstimate(
   );
 }
 
+/**
+ * Delivery fee to an exact point (the shopper's GPS position or the pin they
+ * placed on the map), for the items in their own cart — the same
+ * computation the checkout itself runs on shipping_latitude/longitude.
+ * Throws OutOfDeliveryZoneError past the admin-set maximum distance.
+ */
+export async function quoteDelivery(token: string, latitude: number, longitude: number): Promise<DeliveryEstimate> {
+  return authedFetch<DeliveryEstimate>("/delivery/quote", token, {
+    method: "POST",
+    body: JSON.stringify({ latitude, longitude }),
+  });
+}
+
 // Cart routes all require auth (API.md §4) — each call takes the Bearer
 // token explicitly rather than reading it from storage here, so this module
 // stays free of any localStorage/session dependency (lib/auth.ts owns that).
@@ -576,6 +620,8 @@ async function authedFetch<T>(path: string, token: string, init: RequestInit = {
     if (res.status === 409 && body?.code === "pending_payment_in_progress" && body.pending_payment) {
       throw new PendingPaymentConflictError(body.message ?? "", body.pending_payment as PendingPaymentInfo);
     }
+    const outOfZone = res.status === 422 ? outOfZoneFrom(body) : null;
+    if (outOfZone) throw outOfZone;
     throw new ApiValidationError(body?.message ?? `API ${path} -> ${res.status}`, body?.errors ?? {}, res.status);
   }
 

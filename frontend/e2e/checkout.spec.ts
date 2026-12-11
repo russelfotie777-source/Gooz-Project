@@ -133,4 +133,84 @@ test.describe("checkout", () => {
 
     await expect(page.getByText("Bravooo !!!")).toBeVisible({ timeout: 30_000 });
   });
+  test("a shopper whose quartier isn't listed can be delivered at their GPS position", async ({ page, request }) => {
+    await seedUserWithCartItem(page, request);
+    // ~2.5 km from Entrepôt Akwa: within any sensible delivery radius.
+    await page.context().grantPermissions(["geolocation"]);
+    await page.context().setGeolocation({ latitude: 4.06, longitude: 9.72, accuracy: 20 });
+    await request.get("/fr/checkout", { timeout: 120_000 });
+
+    await page.goto("/fr/checkout");
+
+    const nomInput = page.getByPlaceholder("Jean");
+    await expect(nomInput).toBeVisible({ timeout: 30_000 });
+    await nomInput.fill("Dupont");
+    await page.getByPlaceholder("Pierre").fill("Jean");
+    await page.getByRole("button", { name: "Enregistrer et continuer" }).click();
+
+    await page.getByRole("button", { name: "Livraison à domicile" }).click();
+    await page.getByRole("button", { name: "Mon quartier n'est pas dans la liste" }).click();
+
+    // No ville/quartier selects in this mode — a map, a GPS button and a
+    // required quartier/landmark field instead.
+    await expect(page.locator("select")).toHaveCount(0);
+    await expect(page.getByTestId("delivery-map")).toBeVisible();
+    const validate = page.getByRole("button", { name: "Valider" });
+    await expect(validate).toBeDisabled();
+
+    await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
+    // Real POST /delivery/quote from that exact point.
+    await expect(page.getByText(/\+ [\d\s]+ FCFA/)).toBeVisible({ timeout: 15_000 });
+    // Located, but the landmark is still missing.
+    await expect(validate).toBeDisabled();
+
+    await page.getByPlaceholder("Ex : Logpom, derrière la pharmacie du carrefour").fill("Logpom, derrière la pharmacie");
+    await expect(validate).toBeEnabled();
+    await validate.click();
+
+    await page.getByRole("button", { name: /Paiement a la livraison/ }).click();
+    await page.getByRole("button", { name: "Passer la commande" }).click();
+
+    await expect(page.getByText("Bravooo !!!")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("a place beyond the delivery zone is refused with pickup/WhatsApp offered", async ({ page, request }) => {
+    await seedUserWithCartItem(page, request);
+    await page.context().grantPermissions(["geolocation"]);
+    await page.context().setGeolocation({ latitude: 3.87, longitude: 11.52 });
+    // The zone limit is an admin setting (max_delivery_km), unset by default:
+    // the backend's answer for a point beyond it is stubbed rather than
+    // changing that setting in the shared local database.
+    await page.route("**/delivery/quote", (route) =>
+      route.fulfill({
+        status: 422,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "Cette adresse est hors de notre zone de livraison.",
+          out_of_zone: true,
+          distance_km: 201.3,
+          max_delivery_km: 30,
+        }),
+      })
+    );
+    await request.get("/fr/checkout", { timeout: 120_000 });
+
+    await page.goto("/fr/checkout");
+
+    const nomInput = page.getByPlaceholder("Jean");
+    await expect(nomInput).toBeVisible({ timeout: 30_000 });
+    await nomInput.fill("Dupont");
+    await page.getByPlaceholder("Pierre").fill("Jean");
+    await page.getByRole("button", { name: "Enregistrer et continuer" }).click();
+
+    await page.getByRole("button", { name: "Livraison à domicile" }).click();
+    await page.getByRole("button", { name: "Mon quartier n'est pas dans la liste" }).click();
+    await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
+    await page.getByPlaceholder("Ex : Logpom, derrière la pharmacie du carrefour").fill("Bastos");
+
+    await expect(page.getByText("Nous ne livrons pas encore à cette adresse.", { exact: false })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Nous écrire sur WhatsApp" })).toHaveAttribute("href", /wa\.me/);
+    await expect(page.getByText("hors zone")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Valider" })).toBeDisabled();
+  });
 });

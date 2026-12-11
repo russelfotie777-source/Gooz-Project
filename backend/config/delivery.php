@@ -29,4 +29,9 @@ return [
 
     'max_fee' => (float) env('DELIVERY_MAX_FEE', 5000),
 
+    // Furthest a home delivery may be from its nearest warehouse (km). Unset
+    // = no limit. Matters since the checkout accepts a shopper's own GPS
+    // position, not only a listed quartier.
+    'max_delivery_km' => env('DELIVERY_MAX_KM') !== null ? (float) env('DELIVERY_MAX_KM') : null,
+
 ];

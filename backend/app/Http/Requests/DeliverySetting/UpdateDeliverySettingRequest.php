@@ -21,6 +21,8 @@ class UpdateDeliverySettingRequest extends FormRequest
             'price_per_extra_item' => ['required', 'numeric', 'min:0'],
             'min_fee' => ['required', 'numeric', 'min:0', 'lte:max_fee'],
             'max_fee' => ['required', 'numeric', 'min:0', 'gte:min_fee'],
+            // Empty = no limit (see DeliverySetting).
+            'max_delivery_km' => ['nullable', 'numeric', 'gt:0'],
         ];
     }
 }

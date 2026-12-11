@@ -14,6 +14,7 @@ class DeliverySetting extends Model
         'price_per_extra_item',
         'min_fee',
         'max_fee',
+        'max_delivery_km',
     ];
 
     protected function casts(): array
@@ -26,6 +27,7 @@ class DeliverySetting extends Model
             'price_per_extra_item' => 'float',
             'min_fee' => 'float',
             'max_fee' => 'float',
+            'max_delivery_km' => 'float',
         ];
     }
 
@@ -44,6 +46,7 @@ class DeliverySetting extends Model
             'price_per_extra_item' => config('delivery.price_per_extra_item'),
             'min_fee' => config('delivery.min_fee'),
             'max_fee' => config('delivery.max_fee'),
+            'max_delivery_km' => config('delivery.max_delivery_km'),
         ]);
     }
 }

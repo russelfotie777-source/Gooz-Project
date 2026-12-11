@@ -12,6 +12,7 @@ type DeliverySettings = {
   price_per_extra_item: number;
   min_fee: number;
   max_fee: number;
+  max_delivery_km: number | null;
   updated_at: string;
 };
 
@@ -34,21 +35,26 @@ function Field({
   value,
   onChange,
   step = "1",
+  required = true,
+  placeholder,
 }: {
   label: string;
   hint: string;
   value: string;
   onChange: (v: string) => void;
   step?: string;
+  required?: boolean;
+  placeholder?: string;
 }) {
   return (
     <div>
       <label className="mb-1.5 block text-sm text-white/70">{label}</label>
       <input
-        required
+        required={required}
         type="number"
         min={0}
         step={step}
+        placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}
@@ -86,6 +92,8 @@ export default function ZonesLivraisonPage() {
   const [pricePerExtraItem, setPricePerExtraItem] = useState("");
   const [minFee, setMinFee] = useState("");
   const [maxFee, setMaxFee] = useState("");
+  // Empty string = no limit (sent as null).
+  const [maxDeliveryKm, setMaxDeliveryKm] = useState("");
 
   const [previewDistance, setPreviewDistance] = useState("5");
   const [previewItems, setPreviewItems] = useState("2");
@@ -104,6 +112,7 @@ export default function ZonesLivraisonPage() {
         setPricePerExtraItem(String(res.data.price_per_extra_item));
         setMinFee(String(res.data.min_fee));
         setMaxFee(String(res.data.max_fee));
+        setMaxDeliveryKm(res.data.max_delivery_km === null ? "" : String(res.data.max_delivery_km));
         setUpdatedAt(res.data.updated_at);
         setLoaded(true);
       })
@@ -126,6 +135,7 @@ export default function ZonesLivraisonPage() {
           price_per_extra_item: Number(pricePerExtraItem),
           min_fee: Number(minFee),
           max_fee: Number(maxFee),
+          max_delivery_km: maxDeliveryKm.trim() === "" ? null : Number(maxDeliveryKm),
         }),
       });
       setUpdatedAt(res.data.updated_at);
@@ -152,6 +162,8 @@ export default function ZonesLivraisonPage() {
         Number(previewItems) || 0
       )
     : 0;
+  const previewOutOfZone =
+    maxDeliveryKm.trim() !== "" && (Number(previewDistance) || 0) > Number(maxDeliveryKm);
 
   return (
     <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
@@ -233,6 +245,23 @@ export default function ZonesLivraisonPage() {
             </div>
           </Section>
 
+          <Section
+            title="Zone desservie"
+            subtitle="Au-delà de cette distance de l'entrepôt le plus proche, la livraison à domicile est refusée"
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <Field
+                label="Distance maximale (km)"
+                hint="Laisser vide pour ne fixer aucune limite. Le client hors zone se voit proposer le retrait en agence ou WhatsApp. Attention : un quartier de la liste situé au-delà sera lui aussi refusé."
+                step="0.1"
+                required={false}
+                placeholder="Aucune limite"
+                value={maxDeliveryKm}
+                onChange={setMaxDeliveryKm}
+              />
+            </div>
+          </Section>
+
           <Section title="Simulateur" subtitle="Aperçu du frais calculé avec les valeurs ci-dessus (avant enregistrement)">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               <div>
@@ -259,9 +288,15 @@ export default function ZonesLivraisonPage() {
               </div>
               <div>
                 <p className="mb-1.5 text-sm text-white/70">Frais estimé</p>
-                <div className="rounded-lg border border-brand-orange/30 bg-brand-orange/10 px-3 py-2.5 text-sm font-semibold text-brand-orange">
-                  {previewFee.toLocaleString("fr-FR")} XAF
-                </div>
+                {previewOutOfZone ? (
+                  <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-sm font-semibold text-red-300">
+                    Hors zone
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-brand-orange/30 bg-brand-orange/10 px-3 py-2.5 text-sm font-semibold text-brand-orange">
+                    {previewFee.toLocaleString("fr-FR")} XAF
+                  </div>
+                )}
               </div>
             </div>
           </Section>
