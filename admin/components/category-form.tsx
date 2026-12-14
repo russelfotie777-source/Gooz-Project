@@ -6,6 +6,8 @@ import { UploadCloud } from "lucide-react";
 export type CategoryFormValues = {
   name: string;
   slug: string;
+  description: string;
+  description_en: string;
   is_active: boolean;
 };
 
@@ -40,6 +42,8 @@ export function CategoryForm({
   const [name, setName] = useState(initial?.name ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [descriptionEn, setDescriptionEn] = useState(initial?.description_en ?? "");
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(existingImage ?? null);
@@ -60,6 +64,10 @@ export function CategoryForm({
     const formData = new FormData();
     formData.set("name", name);
     formData.set("slug", slug || slugify(name));
+    // Always sent, even empty: clearing the field removes the text (the API
+    // turns "" into null).
+    formData.set("description", description.trim());
+    formData.set("description_en", descriptionEn.trim());
     formData.set("is_active", isActive ? "1" : "0");
     if (image) formData.set("image", image);
     return formData;
@@ -158,6 +166,21 @@ export function CategoryForm({
         </div>
       </div>
 
+      <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-6">
+        <h2 className="mb-1 text-sm font-semibold text-white/70">Texte d&apos;introduction (référencement)</h2>
+        <p className="mb-5 text-xs text-white/40">
+          Affiché en haut de la page de la catégorie et repris par Google sous le lien. 2 à 4 phrases
+          qui décrivent ce qu&apos;on trouve dans la catégorie (types de produits, marques, usages).
+          Laissez une ligne vide pour commencer un nouveau paragraphe. Sans texte anglais, la page
+          anglaise n&apos;affiche pas d&apos;introduction.
+        </p>
+
+        <div className="grid grid-cols-1 gap-5">
+          <IntroField label="Français" value={description} onChange={setDescription} />
+          <IntroField label="Anglais" value={descriptionEn} onChange={setDescriptionEn} />
+        </div>
+      </div>
+
       {error && <p className="text-sm text-red-400">{error}</p>}
 
       <div className="flex flex-wrap gap-3">
@@ -187,5 +210,33 @@ export function CategoryForm({
         </button>
       </div>
     </form>
+  );
+}
+
+const INTRO_MAX_LENGTH = 5000;
+
+function IntroField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <label className="block text-sm text-white/70">{label}</label>
+        <span className="text-xs text-white/30">{value.trim().length} caractères</span>
+      </div>
+      <textarea
+        value={value}
+        maxLength={INTRO_MAX_LENGTH}
+        onChange={(e) => onChange(e.target.value)}
+        rows={5}
+        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-white outline-none focus:border-brand-orange/60"
+      />
+    </div>
   );
 }

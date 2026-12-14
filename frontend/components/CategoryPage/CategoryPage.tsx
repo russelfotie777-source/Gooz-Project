@@ -15,12 +15,14 @@ interface CategoryPageProps {
    *  — lets a crawler hitting ?page=2 directly get that page server-rendered
    *  instead of only ever seeing page 1 (see docs/seo-a-faire.md §4). */
   page: number;
+  /** Introduction text shown under the heading (see getCategoryIntro), or null. */
+  intro?: string | null;
 }
 
 // Figma: desktop node 975:3578, mobile node 117:84. Reuses the same header/
 // hero/footer chrome as HomePage — only the CategoryResults section (price
 // filter + sort + the category's own products) is new.
-export default async function CategoryPage({ categorySlug, page }: CategoryPageProps) {
+export default async function CategoryPage({ categorySlug, page, intro }: CategoryPageProps) {
   const categories = await getCategories();
   const category = categories.find((c) => c.slug === categorySlug);
   if (!category) notFound();
@@ -57,6 +59,7 @@ export default async function CategoryPage({ categorySlug, page }: CategoryPageP
 
         <CategoryResults
           resultsTitle={category.name}
+          description={intro ?? undefined}
           initialProducts={categoryFirstPage.products}
           initialLastPage={categoryFirstPage.lastPage}
           initialTotal={categoryFirstPage.total}

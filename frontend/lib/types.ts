@@ -44,6 +44,14 @@ export interface Category {
   updated_at: string;
 }
 
+/** As the API sends it: Category plus the category page's introduction,
+ *  one per site language. Only lib/api.ts sees this shape — see
+ *  getCategories() for why the texts are stripped everywhere else. */
+export interface CategoryWithIntro extends Category {
+  description: string | null;
+  description_en: string | null;
+}
+
 export interface ProductImage {
   id: number;
   image_url: string;

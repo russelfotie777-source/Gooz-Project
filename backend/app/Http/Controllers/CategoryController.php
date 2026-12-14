@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\CategoryResource;
+use App\Http\Resources\CategoryWithIntroResource;
 use App\Models\Category;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
@@ -15,7 +15,8 @@ class CategoryController extends Controller
     // while instead of hitting the DB on every page load.
     // v2: entries now carry products_count — bumping the key means a stale
     // pre-count cache entry is simply never read again after deploy.
-    public const CACHE_KEY = 'public:categories:v2';
+    // v3: entries now carry description / description_en.
+    public const CACHE_KEY = 'public:categories:v3';
 
     public function index(): AnonymousResourceCollection
     {
@@ -41,15 +42,15 @@ class CategoryController extends Controller
             )
         );
 
-        return CategoryResource::collection($categories);
+        return CategoryWithIntroResource::collection($categories);
     }
 
-    public function show(Category $category): CategoryResource
+    public function show(Category $category): CategoryWithIntroResource
     {
         if (! $category->is_active) {
             throw new NotFoundHttpException;
         }
 
-        return new CategoryResource($category);
+        return new CategoryWithIntroResource($category);
     }
 }

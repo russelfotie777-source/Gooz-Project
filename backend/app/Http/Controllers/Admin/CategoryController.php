@@ -6,7 +6,7 @@ use App\Http\Controllers\CategoryController as PublicCategoryController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Category\StoreCategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
-use App\Http\Resources\CategoryResource;
+use App\Http\Resources\CategoryWithIntroResource;
 use App\Jobs\RevalidateFrontendCache;
 use App\Models\Category;
 use App\Services\ImageResizer;
@@ -30,10 +30,10 @@ class CategoryController extends Controller
             ->orderBy('name')
             ->paginate($perPage);
 
-        return CategoryResource::collection($categories);
+        return CategoryWithIntroResource::collection($categories);
     }
 
-    public function store(StoreCategoryRequest $request, ImageResizer $resizer): CategoryResource
+    public function store(StoreCategoryRequest $request, ImageResizer $resizer): CategoryWithIntroResource
     {
         $data = $request->validated();
 
@@ -47,10 +47,10 @@ class CategoryController extends Controller
         Cache::forget(PublicCategoryController::CACHE_KEY);
         RevalidateFrontendCache::dispatch(['categories']);
 
-        return new CategoryResource($category->fresh());
+        return new CategoryWithIntroResource($category->fresh());
     }
 
-    public function update(UpdateCategoryRequest $request, Category $category, ImageResizer $resizer): CategoryResource
+    public function update(UpdateCategoryRequest $request, Category $category, ImageResizer $resizer): CategoryWithIntroResource
     {
         $data = $request->validated();
 
@@ -70,7 +70,7 @@ class CategoryController extends Controller
         Cache::forget(PublicCategoryController::CACHE_KEY);
         RevalidateFrontendCache::dispatch(['categories']);
 
-        return new CategoryResource($category->fresh());
+        return new CategoryWithIntroResource($category->fresh());
     }
 
     public function destroy(Category $category)
