@@ -53,10 +53,12 @@ export async function generateMetadata({
     product = await getProduct(numericId);
   } catch (error) {
     // Only a real "this product doesn't exist" renders the not-found page
-    // from here (noindex, no canonical). The HTTP status stays 200 all the
-    // same: app/[lang]/loading.tsx streams its spinner before this runs,
-    // and headers can't change after that (see Next's loading.md, "Status
-    // Codes"). A backend hiccup must never turn a real product into a
+    // from here (noindex, no canonical). The HTTP status stays 200 here:
+    // app/[lang]/loading.tsx streams its spinner before this runs, and
+    // headers can't change after that (see Next's loading.md, "Status
+    // Codes"). A full page load of a removed product gets its real 404 from
+    // proxy.ts before this point (lib/catalogGuard.ts); this covers in-app
+    // navigations. A backend hiccup must never turn a real product into a
     // not-found page: the page below handles that case as before.
     if (error instanceof ApiValidationError && error.status === 404) notFound();
     return {};
@@ -95,7 +97,9 @@ export default async function Page({
   // "/products/42" or "/products/42-old-name" (shared link, renamed product)
   // still find the product by its id — send them to the one official URL so
   // search engines and share counts consolidate on it. Query string (utm_*
-  // from campaigns...) is kept.
+  // from campaigns...) is kept. On a full page load proxy.ts has already
+  // sent a real 308 (lib/catalogGuard.ts); this one, past the loading
+  // spinner, can only redirect in the browser.
   const canonicalPath = productPath(product);
   if (safeDecode(id) !== canonicalPath.replace(/^\/products\//, "")) {
     const query = new URLSearchParams();

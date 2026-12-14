@@ -849,9 +849,9 @@ const en: Dictionary = {
     browseCatalog: "Search for a product",
   },
   notFoundPage: {
-    title: "This page is under maintenance",
+    title: "This page can't be found",
     subtitle:
-      "The page you're looking for isn't available right now — it may have moved, or it's being updated. The rest of the store is working normally.",
+      "The page you're looking for doesn't exist or is no longer available: the product may have been removed, or the link is wrong. The rest of the store is working normally.",
     backHome: "Back to home",
     browseCatalog: "Search for a product",
   },
