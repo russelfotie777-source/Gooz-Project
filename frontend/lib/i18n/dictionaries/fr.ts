@@ -861,9 +861,9 @@ const fr = {
     browseCatalog: "Rechercher un produit",
   },
   notFoundPage: {
-    title: "Cette page est en maintenance",
+    title: "Cette page est introuvable",
     subtitle:
-      "La page que vous cherchez n'est pas disponible pour le moment — elle a peut-être été déplacée, ou est en cours de mise à jour. Le reste de la boutique fonctionne normalement.",
+      "La page que vous cherchez n'existe pas ou n'est plus disponible : le produit a peut-être été retiré, ou le lien est incorrect. Le reste de la boutique fonctionne normalement.",
     backHome: "Retour à l'accueil",
     browseCatalog: "Rechercher un produit",
   },

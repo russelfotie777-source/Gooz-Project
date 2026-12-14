@@ -36,8 +36,9 @@ export async function generateMetadata({
   }
   const brand = brands.find((item) => item.slug === slug);
   // The list loaded fine and the slug isn't in it: render the not-found
-  // page (noindex, no canonical). Status stays 200 — see the note on
-  // app/[lang]/loading.tsx in products/[id]/page.tsx.
+  // page (noindex, no canonical). Status stays 200 here — see the note on
+  // app/[lang]/loading.tsx in products/[id]/page.tsx; a full page load gets
+  // its real 404 from proxy.ts instead (lib/catalogGuard.ts).
   if (!brand) notFound();
 
   const { seo } = getDictionary(resolvedLang);
