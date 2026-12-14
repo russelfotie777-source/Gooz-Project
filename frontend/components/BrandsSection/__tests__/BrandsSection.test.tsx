@@ -10,7 +10,6 @@ function makeBrand(overrides: Partial<Brand> = {}): Brand {
     name: "Tenda",
     slug: "tenda",
     logo: "https://example.com/tenda.png",
-    description: null,
     country_origin: null,
     ...overrides,
   };

@@ -11,13 +11,15 @@ interface BrandPageProps {
   /** From the ?page= search param (app/[lang]/marques/[slug]/page.tsx) —
    *  same reasoning as CategoryPage/SearchPage (docs/seo-a-faire.md §4). */
   page: number;
+  /** Introduction text shown under the heading (see getBrandIntro), or null. */
+  intro?: string | null;
 }
 
 // Reuses CategoryResults (price filter/sort/pagination) in "brand" mode,
 // same as SearchPage does for search — no category-only hero/best-sellers
 // sections, this page's whole purpose is "every product from this brand,
 // nothing else".
-export default async function BrandPage({ brand, page }: BrandPageProps) {
+export default async function BrandPage({ brand, page, intro }: BrandPageProps) {
   const firstPage = await getProductsPage({ brand_id: brand.id, per_page: 9, page });
 
   return (
@@ -27,6 +29,7 @@ export default async function BrandPage({ brand, page }: BrandPageProps) {
       <main className={styles.main}>
         <CategoryResults
           resultsTitle={brand.name}
+          description={intro ?? undefined}
           initialProducts={firstPage.products}
           initialLastPage={firstPage.lastPage}
           initialTotal={firstPage.total}

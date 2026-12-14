@@ -7,9 +7,11 @@ import type {
   AuthResponse,
   Banner,
   Brand,
+  BrandWithIntro,
   Cart,
   CartItemLine,
   Category,
+  CategoryWithIntro,
   City,
   DeliveryEstimate,
   Favorite,
@@ -30,6 +32,7 @@ import type {
   Warehouse,
 } from "./types";
 import { unstable_rethrow } from "next/navigation";
+import type { Locale } from "./i18n/config";
 import { notifySessionExpired } from "./sessionEvents";
 
 // Talks to the Laravel API described in API.md. A "use client" component's
@@ -478,14 +481,53 @@ export async function trackProductView(productId: number, sessionToken: string):
   });
 }
 
-export async function getCategories(): Promise<Category[]> {
-  const { data } = await apiFetch<ApiCollection<Category>>("/categories", taggedCache("categories"));
+async function getCategoriesWithIntro(): Promise<CategoryWithIntro[]> {
+  const { data } = await apiFetch<ApiCollection<CategoryWithIntro>>("/categories", taggedCache("categories"));
   return data;
 }
 
-export async function getBrands(): Promise<Brand[]> {
-  const { data } = await apiFetch<ApiCollection<Brand>>("/brands", taggedCache("brands"));
+// Without the introduction texts: this list goes to client components on
+// every page (Header's category menus, HeroSection), so ~40 paragraphs in two
+// languages would be serialized into every page's HTML for nothing. Only the
+// category page shows one: getCategoryIntro(), same cached fetch.
+export async function getCategories(): Promise<Category[]> {
+  return (await getCategoriesWithIntro()).map(({ description, description_en, ...category }) => {
+    void description;
+    void description_en;
+    return category;
+  });
+}
+
+/** The category page's introduction in this language, or null — never the
+ *  other language's text as a stand-in. */
+export async function getCategoryIntro(slug: string, lang: Locale): Promise<string | null> {
+  const category = (await getCategoriesWithIntro()).find((item) => item.slug === slug);
+  const text = lang === "en" ? category?.description_en : category?.description;
+  return text?.trim() || null;
+}
+
+async function getBrandsWithIntro(): Promise<BrandWithIntro[]> {
+  const { data } = await apiFetch<ApiCollection<BrandWithIntro>>("/brands", taggedCache("brands"));
   return data;
+}
+
+// Without the introduction texts, same reason as getCategories(): the list
+// goes to client components (homepage brand rows, /marques). Only the brand
+// page shows one: getBrandIntro(), same cached fetch.
+export async function getBrands(): Promise<Brand[]> {
+  return (await getBrandsWithIntro()).map(({ description, description_en, ...brand }) => {
+    void description;
+    void description_en;
+    return brand;
+  });
+}
+
+/** The brand page's introduction in this language, or null — never the
+ *  other language's text as a stand-in. */
+export async function getBrandIntro(slug: string, lang: Locale): Promise<string | null> {
+  const brand = (await getBrandsWithIntro()).find((item) => item.slug === slug);
+  const text = lang === "en" ? brand?.description_en : brand?.description;
+  return text?.trim() || null;
 }
 
 export async function getBanners(location?: Banner["location"]): Promise<Banner[]> {

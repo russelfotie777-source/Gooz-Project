@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { UploadCloud } from "lucide-react";
+import { IntroSection } from "@/components/intro-section";
 
 export type CategoryFormValues = {
   name: string;
   slug: string;
+  description: string;
+  description_en: string;
   is_active: boolean;
 };
 
@@ -40,6 +43,8 @@ export function CategoryForm({
   const [name, setName] = useState(initial?.name ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [descriptionEn, setDescriptionEn] = useState(initial?.description_en ?? "");
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(existingImage ?? null);
@@ -60,6 +65,10 @@ export function CategoryForm({
     const formData = new FormData();
     formData.set("name", name);
     formData.set("slug", slug || slugify(name));
+    // Always sent, even empty: clearing the field removes the text (the API
+    // turns "" into null).
+    formData.set("description", description.trim());
+    formData.set("description_en", descriptionEn.trim());
     formData.set("is_active", isActive ? "1" : "0");
     if (image) formData.set("image", image);
     return formData;
@@ -158,6 +167,14 @@ export function CategoryForm({
         </div>
       </div>
 
+      <IntroSection
+        subject="la catégorie"
+        fr={description}
+        en={descriptionEn}
+        onFrChange={setDescription}
+        onEnChange={setDescriptionEn}
+      />
+
       {error && <p className="text-sm text-red-400">{error}</p>}
 
       <div className="flex flex-wrap gap-3">
@@ -189,3 +206,4 @@ export function CategoryForm({
     </form>
   );
 }
+

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CategoryPage from "@/components/CategoryPage/CategoryPage";
 import StructuredData from "@/components/StructuredData/StructuredData";
-import { getCategories, resolveMediaUrl } from "@/lib/api";
+import { getCategories, getCategoryIntro, resolveMediaUrl } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { parsePageParam } from "@/lib/pagination";
-import { pageMetadata, paginatedPath } from "@/lib/seo";
+import { metaDescription, pageMetadata, paginatedPath } from "@/lib/seo";
 import { categoryBreadcrumb } from "@/lib/structuredData";
 
 // Duplicates CategoryPage's own getCategories() call — Next dedupes
@@ -41,6 +41,9 @@ export async function generateMetadata({
   if (!category) notFound();
 
   const { seo } = getDictionary(resolvedLang);
+  // The introduction written for this category (admin), cut to snippet
+  // length; the generic sentence only when there's none in this language.
+  const intro = await getCategoryIntro(category.slug, resolvedLang);
   const pageLabel = pageNumber > 1 ? ` — ${seo.pageNumber(pageNumber)}` : "";
 
   return pageMetadata({
@@ -49,7 +52,7 @@ export async function generateMetadata({
     // title, so the products listed only there stay discoverable.
     path: paginatedPath(`categories/${category.slug}`, pageNumber),
     title: `${category.name}${pageLabel}`,
-    description: `${seo.categoryDescription(category.name)}${pageNumber > 1 ? ` ${seo.pageNumber(pageNumber)}.` : ""}`,
+    description: `${intro ? metaDescription(intro) : seo.categoryDescription(category.name)}${pageNumber > 1 ? ` ${seo.pageNumber(pageNumber)}.` : ""}`,
     images: category.image ? [{ url: resolveMediaUrl(category.image), alt: category.name }] : undefined,
   });
 }
@@ -70,11 +73,15 @@ export default async function Page({
   // own notFound() call is what actually 404s.
   const categories = await getCategories().catch(() => []);
   const category = categories.find((c) => c.slug === slug);
+  const pageNumber = parsePageParam(page);
+  // First page only: page 2+ are their own canonical URLs (paginatedPath),
+  // and the same paragraph on each of them would just be duplicate text.
+  const intro = category && pageNumber === 1 ? await getCategoryIntro(slug, resolvedLang).catch(() => null) : null;
 
   return (
     <>
       {category && <StructuredData data={categoryBreadcrumb(resolvedLang, category)} />}
-      <CategoryPage categorySlug={slug} page={parsePageParam(page)} />
+      <CategoryPage categorySlug={slug} page={pageNumber} intro={intro} />
     </>
   );
 }

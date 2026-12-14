@@ -28,8 +28,15 @@ export interface Brand {
   name: string;
   slug: string;
   logo: string | null;
-  description: string | null;
   country_origin: string | null;
+}
+
+/** As the brand endpoints send it: Brand plus the brand page's
+ *  introduction (description = French). Only lib/api.ts sees this shape —
+ *  see getBrands(). Brands embedded in products don't carry it at all. */
+export interface BrandWithIntro extends Brand {
+  description: string | null;
+  description_en: string | null;
 }
 
 /** Flat — categories no longer nest under a parent (backend dropped parent_id). */
@@ -42,6 +49,14 @@ export interface Category {
   /** Active products in this category — only on the public /categories listing. */
   products_count?: number;
   updated_at: string;
+}
+
+/** As the API sends it: Category plus the category page's introduction,
+ *  one per site language. Only lib/api.ts sees this shape — see
+ *  getCategories() for why the texts are stripped everywhere else. */
+export interface CategoryWithIntro extends Category {
+  description: string | null;
+  description_en: string | null;
 }
 
 export interface ProductImage {

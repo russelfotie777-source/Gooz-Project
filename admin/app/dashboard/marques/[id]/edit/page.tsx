@@ -14,6 +14,7 @@ type Brand = {
   slug: string;
   logo: string | null;
   description: string | null;
+  description_en: string | null;
   country_origin: string | null;
   is_active: boolean;
 };
@@ -66,6 +67,7 @@ export default function EditBrandPage() {
             slug: brand.slug,
             country_origin: brand.country_origin ?? "",
             description: brand.description ?? "",
+            description_en: brand.description_en ?? "",
             is_active: brand.is_active,
           }}
           existingLogo={brand.logo}

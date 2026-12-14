@@ -26,6 +26,8 @@ class StoreCategoryRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'unique:categories,slug'],
             'image' => ['nullable', ImageResizer::uploadRule(), 'max:4096'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
             'is_active' => ['boolean'],
         ];
     }

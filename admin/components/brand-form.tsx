@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { UploadCloud } from "lucide-react";
+import { IntroSection } from "@/components/intro-section";
 
 export type BrandFormValues = {
   name: string;
   slug: string;
   country_origin: string;
   description: string;
+  description_en: string;
   is_active: boolean;
 };
 
@@ -44,6 +46,7 @@ export function BrandForm({
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   const [countryOrigin, setCountryOrigin] = useState(initial?.country_origin ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [descriptionEn, setDescriptionEn] = useState(initial?.description_en ?? "");
   const [isActive, setIsActive] = useState(initial?.is_active ?? true);
   const [logo, setLogo] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(existingLogo ?? null);
@@ -65,7 +68,10 @@ export function BrandForm({
     formData.set("name", name);
     formData.set("slug", slug || slugify(name));
     if (countryOrigin) formData.set("country_origin", countryOrigin);
-    if (description) formData.set("description", description);
+    // Always sent, even empty: clearing the field removes the text (the API
+    // turns "" into null).
+    formData.set("description", description.trim());
+    formData.set("description_en", descriptionEn.trim());
     formData.set("is_active", isActive ? "1" : "0");
     if (logo) formData.set("logo", logo);
     return formData;
@@ -137,16 +143,6 @@ export function BrandForm({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-sm text-white/70">Description</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={4}
-              className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-orange/60"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
             <label className="mb-1.5 block text-sm text-white/70">Logo</label>
             <label
               onDragOver={(e) => {
@@ -182,6 +178,14 @@ export function BrandForm({
           </div>
         </div>
       </div>
+
+      <IntroSection
+        subject="la marque"
+        fr={description}
+        en={descriptionEn}
+        onFrChange={setDescription}
+        onEnChange={setDescriptionEn}
+      />
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 

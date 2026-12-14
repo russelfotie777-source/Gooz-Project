@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BrandPage from "@/components/BrandPage/BrandPage";
 import StructuredData from "@/components/StructuredData/StructuredData";
-import { getBrands, resolveMediaUrl } from "@/lib/api";
+import { getBrandIntro, getBrands, resolveMediaUrl } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { parsePageParam } from "@/lib/pagination";
-import { pageMetadata, paginatedPath } from "@/lib/seo";
+import { metaDescription, pageMetadata, paginatedPath } from "@/lib/seo";
 import { brandBreadcrumb } from "@/lib/structuredData";
 
 // Same pattern as app/[lang]/categories/[slug]/page.tsx: no dedicated
@@ -42,6 +42,9 @@ export async function generateMetadata({
   if (!brand) notFound();
 
   const { seo } = getDictionary(resolvedLang);
+  // The introduction written for this brand (admin), cut to snippet length;
+  // the generic sentence only when there's none in this language.
+  const intro = await getBrandIntro(brand.slug, resolvedLang);
   const pageLabel = pageNumber > 1 ? ` — ${seo.pageNumber(pageNumber)}` : "";
 
   return pageMetadata({
@@ -50,7 +53,7 @@ export async function generateMetadata({
     // title, so the products listed only there stay discoverable.
     path: paginatedPath(`marques/${brand.slug}`, pageNumber),
     title: `${brand.name}${pageLabel}`,
-    description: `${seo.brandDescription(brand.name)}${pageNumber > 1 ? ` ${seo.pageNumber(pageNumber)}.` : ""}`,
+    description: `${intro ? metaDescription(intro) : seo.brandDescription(brand.name)}${pageNumber > 1 ? ` ${seo.pageNumber(pageNumber)}.` : ""}`,
     images: brand.logo ? [{ url: resolveMediaUrl(brand.logo), alt: brand.name }] : undefined,
   });
 }
@@ -69,11 +72,15 @@ export default async function Page({
   const brands = await getBrands().catch(() => []);
   const brand = brands.find((b) => b.slug === slug);
   if (!brand) notFound();
+  const pageNumber = parsePageParam(page);
+  // First page only, same as the category page: page 2+ are their own
+  // canonical URLs and would just repeat the paragraph.
+  const intro = pageNumber === 1 ? await getBrandIntro(slug, resolvedLang).catch(() => null) : null;
 
   return (
     <>
       <StructuredData data={brandBreadcrumb(resolvedLang, brand)} />
-      <BrandPage brand={brand} page={parsePageParam(page)} />
+      <BrandPage brand={brand} page={pageNumber} intro={intro} />
     </>
   );
 }

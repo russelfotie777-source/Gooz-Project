@@ -25,7 +25,8 @@ class UpdateBrandRequest extends FormRequest
                 Rule::unique('brands', 'slug')->ignore($this->route('brand')),
             ],
             'logo' => ['nullable', ImageResizer::uploadRule(), 'max:4096'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
             'country_origin' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
         ];

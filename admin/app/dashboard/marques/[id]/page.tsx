@@ -13,6 +13,7 @@ type Brand = {
   slug: string;
   logo: string | null;
   description: string | null;
+  description_en: string | null;
   country_origin: string | null;
   is_active: boolean;
   created_at: string;
@@ -108,7 +109,8 @@ export default function BrandDetailPage() {
             </span>
           </Field>
           <Field label="Pays d'origine">{brand.country_origin ?? "—"}</Field>
-          <Field label="Description">{brand.description ?? "—"}</Field>
+          <Field label="Introduction (FR)">{brand.description ?? "—"}</Field>
+          <Field label="Introduction (EN)">{brand.description_en ?? "—"}</Field>
           <Field label="Créée le">{formatDate(brand.created_at)}</Field>
           <Field label="Mise à jour le">{formatDate(brand.updated_at)}</Field>
         </div>

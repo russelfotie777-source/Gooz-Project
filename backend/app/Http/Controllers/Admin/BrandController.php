@@ -6,7 +6,7 @@ use App\Http\Controllers\BrandController as PublicBrandController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Brand\StoreBrandRequest;
 use App\Http\Requests\Brand\UpdateBrandRequest;
-use App\Http\Resources\BrandResource;
+use App\Http\Resources\BrandWithIntroResource;
 use App\Jobs\RevalidateFrontendCache;
 use App\Models\Brand;
 use App\Services\ImageResizer;
@@ -30,10 +30,10 @@ class BrandController extends Controller
             ->orderBy('name')
             ->paginate($perPage);
 
-        return BrandResource::collection($brands);
+        return BrandWithIntroResource::collection($brands);
     }
 
-    public function store(StoreBrandRequest $request, ImageResizer $resizer): BrandResource
+    public function store(StoreBrandRequest $request, ImageResizer $resizer): BrandWithIntroResource
     {
         $data = $request->validated();
 
@@ -47,10 +47,10 @@ class BrandController extends Controller
         Cache::forget(PublicBrandController::CACHE_KEY);
         RevalidateFrontendCache::dispatch(['brands']);
 
-        return new BrandResource($brand->fresh());
+        return new BrandWithIntroResource($brand->fresh());
     }
 
-    public function update(UpdateBrandRequest $request, Brand $brand, ImageResizer $resizer): BrandResource
+    public function update(UpdateBrandRequest $request, Brand $brand, ImageResizer $resizer): BrandWithIntroResource
     {
         $data = $request->validated();
 
@@ -70,7 +70,7 @@ class BrandController extends Controller
         Cache::forget(PublicBrandController::CACHE_KEY);
         RevalidateFrontendCache::dispatch(['brands']);
 
-        return new BrandResource($brand->fresh());
+        return new BrandWithIntroResource($brand->fresh());
     }
 
     public function destroy(Brand $brand)
