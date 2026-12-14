@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { UploadCloud } from "lucide-react";
+import { IntroSection } from "@/components/intro-section";
 
 export type CategoryFormValues = {
   name: string;
@@ -166,20 +167,13 @@ export function CategoryForm({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-6">
-        <h2 className="mb-1 text-sm font-semibold text-white/70">Texte d&apos;introduction (référencement)</h2>
-        <p className="mb-5 text-xs text-white/40">
-          Affiché en haut de la page de la catégorie et repris par Google sous le lien. 2 à 4 phrases
-          qui décrivent ce qu&apos;on trouve dans la catégorie (types de produits, marques, usages).
-          Laissez une ligne vide pour commencer un nouveau paragraphe. Sans texte anglais, la page
-          anglaise n&apos;affiche pas d&apos;introduction.
-        </p>
-
-        <div className="grid grid-cols-1 gap-5">
-          <IntroField label="Français" value={description} onChange={setDescription} />
-          <IntroField label="Anglais" value={descriptionEn} onChange={setDescriptionEn} />
-        </div>
-      </div>
+      <IntroSection
+        subject="la catégorie"
+        fr={description}
+        en={descriptionEn}
+        onFrChange={setDescription}
+        onEnChange={setDescriptionEn}
+      />
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
@@ -213,30 +207,3 @@ export function CategoryForm({
   );
 }
 
-const INTRO_MAX_LENGTH = 5000;
-
-function IntroField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div>
-      <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label className="block text-sm text-white/70">{label}</label>
-        <span className="text-xs text-white/30">{value.trim().length} caractères</span>
-      </div>
-      <textarea
-        value={value}
-        maxLength={INTRO_MAX_LENGTH}
-        onChange={(e) => onChange(e.target.value)}
-        rows={5}
-        className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm leading-relaxed text-white outline-none focus:border-brand-orange/60"
-      />
-    </div>
-  );
-}

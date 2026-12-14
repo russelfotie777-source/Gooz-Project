@@ -28,8 +28,15 @@ export interface Brand {
   name: string;
   slug: string;
   logo: string | null;
-  description: string | null;
   country_origin: string | null;
+}
+
+/** As the brand endpoints send it: Brand plus the brand page's
+ *  introduction (description = French). Only lib/api.ts sees this shape —
+ *  see getBrands(). Brands embedded in products don't carry it at all. */
+export interface BrandWithIntro extends Brand {
+  description: string | null;
+  description_en: string | null;
 }
 
 /** Flat — categories no longer nest under a parent (backend dropped parent_id). */

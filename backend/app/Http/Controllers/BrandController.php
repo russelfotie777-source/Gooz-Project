@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\BrandResource;
+use App\Http\Resources\BrandWithIntroResource;
 use App\Models\Brand;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
@@ -11,7 +11,8 @@ class BrandController extends Controller
 {
     // Changes only through the admin panel (Admin\BrandController), which
     // forgets this key on every create/update/delete.
-    public const CACHE_KEY = 'public:brands';
+    // v2: entries now carry description_en.
+    public const CACHE_KEY = 'public:brands:v2';
 
     public function index(): AnonymousResourceCollection
     {
@@ -26,11 +27,11 @@ class BrandController extends Controller
             )
         );
 
-        return BrandResource::collection($brands);
+        return BrandWithIntroResource::collection($brands);
     }
 
-    public function show(Brand $brand): BrandResource
+    public function show(Brand $brand): BrandWithIntroResource
     {
-        return new BrandResource($brand);
+        return new BrandWithIntroResource($brand);
     }
 }

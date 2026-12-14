@@ -15,6 +15,7 @@ class Brand extends Model
         'slug',
         'logo',
         'description',
+        'description_en',
         'country_origin',
         'is_active',
     ];

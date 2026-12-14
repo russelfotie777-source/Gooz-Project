@@ -7,6 +7,7 @@ import type {
   AuthResponse,
   Banner,
   Brand,
+  BrandWithIntro,
   Cart,
   CartItemLine,
   Category,
@@ -505,9 +506,28 @@ export async function getCategoryIntro(slug: string, lang: Locale): Promise<stri
   return text?.trim() || null;
 }
 
-export async function getBrands(): Promise<Brand[]> {
-  const { data } = await apiFetch<ApiCollection<Brand>>("/brands", taggedCache("brands"));
+async function getBrandsWithIntro(): Promise<BrandWithIntro[]> {
+  const { data } = await apiFetch<ApiCollection<BrandWithIntro>>("/brands", taggedCache("brands"));
   return data;
+}
+
+// Without the introduction texts, same reason as getCategories(): the list
+// goes to client components (homepage brand rows, /marques). Only the brand
+// page shows one: getBrandIntro(), same cached fetch.
+export async function getBrands(): Promise<Brand[]> {
+  return (await getBrandsWithIntro()).map(({ description, description_en, ...brand }) => {
+    void description;
+    void description_en;
+    return brand;
+  });
+}
+
+/** The brand page's introduction in this language, or null — never the
+ *  other language's text as a stand-in. */
+export async function getBrandIntro(slug: string, lang: Locale): Promise<string | null> {
+  const brand = (await getBrandsWithIntro()).find((item) => item.slug === slug);
+  const text = lang === "en" ? brand?.description_en : brand?.description;
+  return text?.trim() || null;
 }
 
 export async function getBanners(location?: Banner["location"]): Promise<Banner[]> {

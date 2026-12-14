@@ -26,7 +26,8 @@ class StoreBrandRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'unique:brands,name'],
             'slug' => ['required', 'string', 'max:255', 'unique:brands,slug'],
             'logo' => ['nullable', ImageResizer::uploadRule(), 'max:4096'],
-            'description' => ['nullable', 'string'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
             'country_origin' => ['nullable', 'string', 'max:255'],
             'is_active' => ['boolean'],
         ];
