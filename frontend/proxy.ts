@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { backendCatalogLookups, decideCatalogPath, NOT_FOUND_SEGMENT } from "@/lib/catalogGuard";
 import { defaultLocale, isLocale, locales } from "@/lib/i18n/config";
+import { isWordPressLeftover } from "@/lib/wordpressLeftovers";
 
 // Next.js 16 renamed middleware.ts -> proxy.ts (see
 // node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md).
@@ -34,6 +35,12 @@ function isPageLoad(request: NextRequest): boolean {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Old WordPress blog posts/archives: 410 Gone, shown with the site's
+  // not-found page, instead of a redirect to /fr/... that would only 404.
+  if (isWordPressLeftover(pathname)) {
+    return NextResponse.rewrite(new URL(`/${defaultLocale}/${NOT_FOUND_SEGMENT}`, request.url), { status: 410 });
+  }
 
   const pathnameHasLocale = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
