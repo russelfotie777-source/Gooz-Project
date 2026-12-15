@@ -220,6 +220,8 @@ const fr = {
     applyFilter: "Filtrer",
     noResults: "Aucun produit ne correspond à ces filtres.",
     truncatedNotice: "Affichage des premiers résultats. Affinez votre recherche pour voir plus de produits.",
+    /** Heading of the introduction text at the bottom of category/brand pages. */
+    aboutTitle: (name: string) => `En savoir plus sur ${name}`,
     loadingMore: "Chargement de plus de produits...",
   },
   product: {

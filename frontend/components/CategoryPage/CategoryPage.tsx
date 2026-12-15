@@ -6,6 +6,7 @@ import ProductSection from "@/components/ProductSection/ProductSection";
 import CategoryResults from "@/components/CategoryResults/CategoryResults";
 import PromoBanner from "@/components/PromoBanner/PromoBanner";
 import Footer from "@/components/Footer/Footer";
+import PageIntro from "@/components/PageIntro/PageIntro";
 import { getBanners, getCategories, getProducts, getProductsPage } from "@/lib/api";
 import styles from "./CategoryPage.module.css";
 
@@ -15,8 +16,8 @@ interface CategoryPageProps {
    *  — lets a crawler hitting ?page=2 directly get that page server-rendered
    *  instead of only ever seeing page 1 (see docs/seo-a-faire.md §4). */
   page: number;
-  /** Introduction text shown under the heading (see getCategoryIntro), or null. */
-  intro?: string | null;
+  /** Introduction shown at the bottom of the page (see getCategoryIntro), or null. */
+  intro?: { title: string; text: string } | null;
 }
 
 // Figma: desktop node 975:3578, mobile node 117:84. Reuses the same header/
@@ -59,7 +60,6 @@ export default async function CategoryPage({ categorySlug, page, intro }: Catego
 
         <CategoryResults
           resultsTitle={category.name}
-          description={intro ?? undefined}
           initialProducts={categoryFirstPage.products}
           initialLastPage={categoryFirstPage.lastPage}
           initialTotal={categoryFirstPage.total}
@@ -74,6 +74,8 @@ export default async function CategoryPage({ categorySlug, page, intro }: Catego
           products={recommendedProducts}
           cardLayout="market"
         />
+
+        {intro && <PageIntro title={intro.title} text={intro.text} />}
       </main>
 
       <Footer />

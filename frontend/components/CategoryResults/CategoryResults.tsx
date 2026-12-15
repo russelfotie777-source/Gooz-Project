@@ -37,8 +37,7 @@ interface CategoryResultsProps {
   /** "collection" mode: the collection's fixed query (see lib/collections.ts) —
    *  the shopper's own sort and price filters are applied on top. */
   baseParams?: GetProductsParams;
-  /** Under the heading: one line (collections) or a category's
-   *  introduction, whose blank-line-separated paragraphs each get a <p>. */
+  /** One line under the heading. */
   description?: string;
   /** Rendered under the heading (e.g. the daily-deals countdown). */
   headerExtra?: ReactNode;
@@ -372,19 +371,7 @@ export default function CategoryResults({
       <h1 className={styles.pageTitle}>{heading}</h1>
       {(description || headerExtra) && (
         <div className={styles.intro}>
-          {description && (
-            <div className={styles.descriptionText}>
-              {description
-                .split(/\n\s*\n/)
-                .map((paragraph) => paragraph.trim())
-                .filter(Boolean)
-                .map((paragraph, index) => (
-                  <p key={index} className={styles.description}>
-                    {paragraph}
-                  </p>
-                ))}
-            </div>
-          )}
+          {description && <p className={styles.description}>{description}</p>}
           {headerExtra}
         </div>
       )}
