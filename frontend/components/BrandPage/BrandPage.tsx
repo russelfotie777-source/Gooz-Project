@@ -1,6 +1,7 @@
 import Header from "@/components/Header/Header";
 import BottomNav from "@/components/BottomNav/BottomNav";
 import Footer from "@/components/Footer/Footer";
+import PageIntro from "@/components/PageIntro/PageIntro";
 import CategoryResults from "@/components/CategoryResults/CategoryResults";
 import type { Brand } from "@/lib/types";
 import { getProductsPage } from "@/lib/api";
@@ -11,8 +12,8 @@ interface BrandPageProps {
   /** From the ?page= search param (app/[lang]/marques/[slug]/page.tsx) —
    *  same reasoning as CategoryPage/SearchPage (docs/seo-a-faire.md §4). */
   page: number;
-  /** Introduction text shown under the heading (see getBrandIntro), or null. */
-  intro?: string | null;
+  /** Introduction shown at the bottom of the page (see getBrandIntro), or null. */
+  intro?: { title: string; text: string } | null;
 }
 
 // Reuses CategoryResults (price filter/sort/pagination) in "brand" mode,
@@ -29,7 +30,6 @@ export default async function BrandPage({ brand, page, intro }: BrandPageProps) 
       <main className={styles.main}>
         <CategoryResults
           resultsTitle={brand.name}
-          description={intro ?? undefined}
           initialProducts={firstPage.products}
           initialLastPage={firstPage.lastPage}
           initialTotal={firstPage.total}
@@ -37,6 +37,8 @@ export default async function BrandPage({ brand, page, intro }: BrandPageProps) 
           mode="brand"
           brandId={brand.id}
         />
+
+        {intro && <PageIntro title={intro.title} text={intro.text} />}
       </main>
 
       <Footer />

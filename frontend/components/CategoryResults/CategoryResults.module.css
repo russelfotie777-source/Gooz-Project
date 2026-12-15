@@ -235,19 +235,10 @@
   margin-top: -4px;
 }
 
-.descriptionText {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  /* Readable line length for a category's multi-line introduction. */
-  max-width: 80ch;
-}
-
 .description {
   margin: 0;
   font-family: var(--font-body);
   font-size: 13px;
-  line-height: 1.5;
   color: var(--color-text-muted);
 }
 

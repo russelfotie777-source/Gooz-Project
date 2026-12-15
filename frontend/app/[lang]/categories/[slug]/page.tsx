@@ -76,7 +76,11 @@ export default async function Page({
   const pageNumber = parsePageParam(page);
   // First page only: page 2+ are their own canonical URLs (paginatedPath),
   // and the same paragraph on each of them would just be duplicate text.
-  const intro = category && pageNumber === 1 ? await getCategoryIntro(slug, resolvedLang).catch(() => null) : null;
+  const introText = category && pageNumber === 1 ? await getCategoryIntro(slug, resolvedLang).catch(() => null) : null;
+  const intro =
+    category && introText
+      ? { title: getDictionary(resolvedLang).category.aboutTitle(category.name), text: introText }
+      : null;
 
   return (
     <>

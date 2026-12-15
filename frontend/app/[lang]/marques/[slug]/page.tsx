@@ -75,7 +75,10 @@ export default async function Page({
   const pageNumber = parsePageParam(page);
   // First page only, same as the category page: page 2+ are their own
   // canonical URLs and would just repeat the paragraph.
-  const intro = pageNumber === 1 ? await getBrandIntro(slug, resolvedLang).catch(() => null) : null;
+  const introText = pageNumber === 1 ? await getBrandIntro(slug, resolvedLang).catch(() => null) : null;
+  const intro = introText
+    ? { title: getDictionary(resolvedLang).category.aboutTitle(brand.name), text: introText }
+    : null;
 
   return (
     <>
