@@ -64,6 +64,7 @@ const fr = {
     subscribing: "Inscription...",
     newsletterSuccess: "Vous êtes inscrit(e) à la newsletter !",
     newsletterError: "Une erreur est survenue. Réessayez.",
+    newsletterInvalidEmail: "Cette adresse email n'est pas valide.",
     copyright: "Tous droits réservés.",
     serviceLinks: [
       { label: "Comment acheter sur Shopitech ?", href: "/comment-acheter" },
