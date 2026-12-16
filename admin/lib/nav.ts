@@ -40,6 +40,7 @@ import {
   Sparkles,
   CircleAlert,
   Images,
+  Mail,
 } from "lucide-react";
 
 export type NavItem = {
@@ -117,6 +118,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Coupons", href: "/dashboard/coupons", icon: Ticket, ready: true, permission: "manage-coupons" },
       { label: "Notifications", href: "/dashboard/notifications-push", icon: Bell, ready: true, permission: "manage-users" },
+      { label: "Newsletter", href: "/dashboard/newsletter", icon: Mail, ready: true, permission: "manage-users" },
     ],
   },
   {

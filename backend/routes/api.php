@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\RolePermissionController as AdminRolePermissionCo
 use App\Http\Controllers\Admin\DeliverySettingController as AdminDeliverySettingController;
 use App\Http\Controllers\Admin\InventoryLedgerController as AdminInventoryLedgerController;
 use App\Http\Controllers\Admin\NeighborhoodController as AdminNeighborhoodController;
+use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletterSubscriberController;
 use App\Http\Controllers\Admin\StockAdjustmentController as AdminStockAdjustmentController;
 use App\Http\Controllers\Admin\StockController as AdminStockController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
@@ -333,6 +334,10 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/admin/notifications', [AdminUserNotificationController::class, 'index']);
         Route::post('/admin/notifications', [AdminUserNotificationController::class, 'store']);
+
+        Route::get('/admin/newsletter-subscribers', [AdminNewsletterSubscriberController::class, 'index']);
+        Route::get('/admin/newsletter-subscribers/export', [AdminNewsletterSubscriberController::class, 'export']);
+        Route::delete('/admin/newsletter-subscribers/{newsletterSubscriber}', [AdminNewsletterSubscriberController::class, 'destroy']);
     });
 
     Route::middleware(['auth:sanctum', 'can:manage-warehouses'])->group(function () {

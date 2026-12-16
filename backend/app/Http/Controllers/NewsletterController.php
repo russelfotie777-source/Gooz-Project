@@ -9,7 +9,10 @@ class NewsletterController extends Controller
 {
     public function subscribe(SubscribeNewsletterRequest $request)
     {
-        $email = $request->validated('email');
+        // Stored lowercase so "Jean@Mail.com" and "jean@mail.com" stay one
+        // subscriber whatever the database collation, and the admin export
+        // has no case-variant duplicates.
+        $email = mb_strtolower(trim($request->validated('email')));
 
         // Idempotent on purpose: submitting an already-subscribed email
         // shouldn't reveal that fact (or error) to whoever's typing it — it

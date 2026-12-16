@@ -25,12 +25,11 @@ export default function Footer() {
       showToast(dict.footer.newsletterSuccess, "success");
       setEmail("");
     } catch (err) {
-      showToast(
-        err instanceof ApiValidationError
-          ? (Object.values(err.errors)[0]?.[0] ?? err.message)
-          : dict.footer.newsletterError,
-        "error"
-      );
+      // The API's own messages are English (Laravel's default) and a lost
+      // connection surfaces as a raw "Failed to fetch": the visitor only
+      // ever sees the site's own wording, in their language.
+      const invalidEmail = err instanceof ApiValidationError && err.status === 422;
+      showToast(invalidEmail ? dict.footer.newsletterInvalidEmail : dict.footer.newsletterError, "error");
     } finally {
       setSubmitting(false);
     }

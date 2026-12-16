@@ -59,6 +59,7 @@ const en: Dictionary = {
     subscribing: "Subscribing...",
     newsletterSuccess: "You're subscribed to the newsletter!",
     newsletterError: "Something went wrong. Please try again.",
+    newsletterInvalidEmail: "This email address isn't valid.",
     copyright: "All rights reserved.",
     serviceLinks: [
       { label: "How to buy on Shopitech?", href: "/comment-acheter" },
