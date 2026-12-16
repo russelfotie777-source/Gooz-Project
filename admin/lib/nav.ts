@@ -4,6 +4,7 @@ import {
   Home,
   ShoppingCart,
   Users,
+  Star,
   MapPin,
   LayoutGrid,
   Package,
@@ -73,6 +74,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Clients", href: "/dashboard/clients", icon: Users, ready: true, permission: "manage-users" },
       { label: "Adresses clients", href: "/dashboard/adresses-clients", icon: MapPin, ready: true, permission: "manage-users" },
+      { label: "Avis clients", href: "/dashboard/avis", icon: Star, ready: true, permission: "moderate-reviews" },
     ],
   },
   {
