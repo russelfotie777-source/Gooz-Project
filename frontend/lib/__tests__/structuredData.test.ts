@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { organizationSchema, productSchema, websiteSchema } from "@/lib/structuredData";
 import { SITE_URL } from "@/lib/siteUrl";
-import type { Product } from "@/lib/types";
+import type { Product, ProductReviews, Review } from "@/lib/types";
 
 const product = {
   id: 42,
@@ -73,6 +73,64 @@ describe("productSchema", () => {
       price: 35000,
       seller: { "@id": organizationSchema()["@id"] },
       availability: "https://schema.org/InStock",
+    });
+  });
+
+  function review(overrides: Partial<Review>): Review {
+    return {
+      id: 1,
+      user: null,
+      guest_name: "Marie",
+      product_id: 42,
+      rating: 5,
+      comment: "Très bon routeur.",
+      is_approved: true,
+      created_at: "2026-12-10T09:30:00Z",
+      ...overrides,
+    };
+  }
+
+  test("no rating at all without an approved review", () => {
+    const schema = productSchema(product, url, [], { items: [], summary: { average: null, count: 0 } });
+    expect(schema.aggregateRating).toBeUndefined();
+    expect(schema.review).toBeUndefined();
+    expect(productSchema(product, url, []).aggregateRating).toBeUndefined();
+  });
+
+  test("carries the real average and the count of every approved review", () => {
+    const reviews: ProductReviews = {
+      items: [review({ id: 1 }), review({ id: 2, rating: 4 })],
+      summary: { average: 4.3, count: 18 },
+    };
+    expect(productSchema(product, url, [], reviews).aggregateRating).toEqual({
+      "@type": "AggregateRating",
+      ratingValue: 4.3,
+      reviewCount: 18,
+      bestRating: 5,
+      worstRating: 1,
+    });
+  });
+
+  test("lists at most 5 reviews, with the name shown on the page", () => {
+    const items = [
+      review({ id: 1, user: { id: 9, name: "Jean Client" }, guest_name: null }),
+      review({ id: 2, guest_name: null, comment: null, rating: 3 }),
+      ...[3, 4, 5, 6, 7].map((id) => review({ id })),
+    ];
+    const schema = productSchema(product, url, [], { items, summary: { average: 4.7, count: 7 } });
+
+    expect(schema.review).toHaveLength(5);
+    expect(schema.review?.[0]).toEqual({
+      "@type": "Review",
+      author: { "@type": "Person", name: "Jean Client" },
+      datePublished: "2026-12-10",
+      reviewRating: { "@type": "Rating", ratingValue: 5, bestRating: 5, worstRating: 1 },
+      reviewBody: "Très bon routeur.",
+    });
+    expect(schema.review?.[1]).toMatchObject({
+      author: { name: "Client Shopitech" },
+      reviewRating: { ratingValue: 3 },
+      reviewBody: undefined,
     });
   });
 });

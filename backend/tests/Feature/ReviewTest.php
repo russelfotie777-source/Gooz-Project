@@ -59,4 +59,47 @@ class ReviewTest extends TestCase
 
         $this->assertDatabaseCount('reviews', 2);
     }
+
+    /**
+     * The product page's rating line and JSON-LD aggregateRating come from
+     * this summary: every approved review, pending ones left out.
+     */
+    public function test_the_public_list_gives_the_average_and_count_of_approved_reviews(): void
+    {
+        $product = Product::factory()->create();
+        foreach ([5, 4, 4] as $rating) {
+            $product->reviews()->create(['guest_name' => 'Client', 'rating' => $rating, 'is_approved' => true]);
+        }
+        $product->reviews()->create(['guest_name' => 'En attente', 'rating' => 1]);
+
+        $this->getJson("/api/v1/products/{$product->id}/reviews")
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('summary.count', 3)
+            ->assertJsonPath('summary.average', 4.3);
+    }
+
+    public function test_a_product_without_approved_reviews_has_no_average(): void
+    {
+        $product = Product::factory()->create();
+        $product->reviews()->create(['guest_name' => 'En attente', 'rating' => 5]);
+
+        $this->getJson("/api/v1/products/{$product->id}/reviews")
+            ->assertOk()
+            ->assertJsonPath('summary.count', 0)
+            ->assertJsonPath('summary.average', null);
+    }
+
+    public function test_the_count_covers_every_approved_review_beyond_the_first_page(): void
+    {
+        $product = Product::factory()->create();
+        foreach (range(1, 18) as $i) {
+            $product->reviews()->create(['guest_name' => "Client {$i}", 'rating' => 5, 'is_approved' => true]);
+        }
+
+        $this->getJson("/api/v1/products/{$product->id}/reviews")
+            ->assertJsonCount(15, 'data')
+            ->assertJsonPath('summary.count', 18)
+            ->assertJsonPath('summary.average', 5);
+    }
 }

@@ -17,9 +17,22 @@ class ReviewController extends Controller
             ->where('is_approved', true)
             ->with('user')
             ->latest()
+            ->latest('id')
             ->paginate(15);
 
-        return ReviewResource::collection($reviews);
+        // Over every approved review, not just this page: the product page
+        // shows it next to the title and in its JSON-LD aggregateRating
+        // (Google stars), which must match what the page displays. Served
+        // here rather than on the product so approving a review (which
+        // refreshes the frontend's "reviews" cache) updates it too.
+        $average = $product->reviews()->where('is_approved', true)->avg('rating');
+
+        return ReviewResource::collection($reviews)->additional([
+            'summary' => [
+                'average' => $average === null ? null : round((float) $average, 1),
+                'count' => $reviews->total(),
+            ],
+        ]);
     }
 
     public function store(StoreReviewRequest $request, Product $product): ReviewResource

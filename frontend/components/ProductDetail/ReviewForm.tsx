@@ -11,11 +11,14 @@ const STAR_RATINGS = [1, 2, 3, 4, 5] as const;
 
 interface ReviewFormProps {
   productId: number;
-  /** Already-approved reviews only (see ReviewController::index). */
+  /** Already-approved reviews only (see ReviewController::index): the
+   *  latest ones, not necessarily all of them. */
   reviews: Review[];
+  /** Every approved review of the product, beyond the ones loaded. */
+  totalCount: number;
 }
 
-export default function ReviewForm({ productId, reviews }: ReviewFormProps) {
+export default function ReviewForm({ productId, reviews, totalCount }: ReviewFormProps) {
   const dict = useDictionary();
   const [rating, setRating] = useState<number | null>(null);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
@@ -160,7 +163,9 @@ export default function ReviewForm({ productId, reviews }: ReviewFormProps) {
         </p>
       )}
 
-      <h2 className={styles.reviewsTitle}>{dict.product.reviewsListTitle(reviews.length)}</h2>
+      <h2 id="avis-clients" className={styles.reviewsTitle}>
+        {dict.product.reviewsListTitle(totalCount)}
+      </h2>
       {reviews.length === 0 ? (
         <p className={styles.noReviews}>{dict.product.noReviews}</p>
       ) : (

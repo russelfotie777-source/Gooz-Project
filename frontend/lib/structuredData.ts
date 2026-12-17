@@ -1,4 +1,4 @@
-import type { Brand, Category, Product } from "./types";
+import type { Brand, Category, Product, ProductReviews } from "./types";
 import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_NUMBER } from "./contact";
 import { SITE_URL } from "./siteUrl";
 
@@ -82,7 +82,16 @@ export function breadcrumbSchema(items: BreadcrumbItem[]) {
 
 // imageUrls: every product photo, primary first — Google picks the best fit
 // for each surface (results, Shopping, Images) from several.
-export function productSchema(product: Product, absoluteUrl: string, imageUrls: string[]) {
+// How many of the latest reviews go into the JSON-LD next to the rating:
+// enough for Google to read real review text, without bloating the page.
+const SCHEMA_REVIEW_LIMIT = 5;
+
+export function productSchema(product: Product, absoluteUrl: string, imageUrls: string[], reviews?: ProductReviews) {
+  // Only with at least one approved review: Google's review snippets (stars
+  // in results) need the same average/count the page itself shows, and an
+  // aggregateRating with no review behind it is invalid.
+  const rated = reviews != null && reviews.summary.count > 0 && reviews.summary.average != null;
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -109,6 +118,25 @@ export function productSchema(product: Product, absoluteUrl: string, imageUrls: 
                   : "https://schema.org/OutOfStock",
           }
         : undefined,
+    aggregateRating: rated
+      ? {
+          "@type": "AggregateRating",
+          ratingValue: reviews.summary.average,
+          reviewCount: reviews.summary.count,
+          bestRating: 5,
+          worstRating: 1,
+        }
+      : undefined,
+    review: rated
+      ? reviews.items.slice(0, SCHEMA_REVIEW_LIMIT).map((r) => ({
+          "@type": "Review",
+          // Same name the page shows under the review (ReviewForm).
+          author: { "@type": "Person", name: r.user?.name ?? r.guest_name ?? "Client Shopitech" },
+          datePublished: r.created_at.slice(0, 10),
+          reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+          reviewBody: r.comment || undefined,
+        }))
+      : undefined,
   };
 }
 
