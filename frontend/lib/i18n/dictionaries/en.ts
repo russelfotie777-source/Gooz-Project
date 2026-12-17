@@ -237,7 +237,7 @@ const en: Dictionary = {
       },
     ],
     viewImage: (n: number) => `View image ${n}`,
-    productRating: "Product rating",
+    ratingSummary: (average: string, n: number) => `Average rating ${average} out of 5, ${n} review${n > 1 ? "s" : ""}`,
     inStock: "In Stock",
     outOfStock: "Out of stock",
     category: "Category:",

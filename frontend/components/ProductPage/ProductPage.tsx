@@ -5,7 +5,7 @@ import ProductDetail from "@/components/ProductDetail/ProductDetail";
 import ProductSection from "@/components/ProductSection/ProductSection";
 import RecentlyViewedSection from "@/components/RecentlyViewedSection/RecentlyViewedSection";
 import { staticAssetUrl } from "@/lib/api";
-import type { Banner, Product, Review } from "@/lib/types";
+import type { Banner, Product, ProductReviews } from "@/lib/types";
 import styles from "./ProductPage.module.css";
 
 interface ProductPageProps {
@@ -24,8 +24,9 @@ interface ProductPageProps {
    *  banner below when the admin hasn't added any yet, so this spot is
    *  never empty. */
   adBanners: Banner[];
-  /** Already-approved reviews only (see ReviewController::index). */
-  reviews: Review[];
+  /** Already-approved reviews only, with their average/count (see
+   *  ReviewController::index). */
+  reviews: ProductReviews;
 }
 
 // Figma: desktop node 975:5613, mobile node 223:189.

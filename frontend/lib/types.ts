@@ -161,6 +161,20 @@ export interface Review {
   created_at: string;
 }
 
+/** Every approved review of a product, not just the page of them loaded
+ *  (see ReviewController::index's `summary`). `average` is null with no
+ *  approved review yet. */
+export interface ReviewSummary {
+  average: number | null;
+  count: number;
+}
+
+export interface ProductReviews {
+  /** The latest approved reviews (first page). */
+  items: Review[];
+  summary: ReviewSummary;
+}
+
 export interface AppPromoImage {
   id: number;
   image: string;

@@ -24,8 +24,10 @@ import type {
   PendingPaymentInfo,
   Product,
   ProductImage,
+  ProductReviews,
   ProductVariant,
   Review,
+  ReviewSummary,
   Ticket,
   TicketPriority,
   User,
@@ -546,10 +548,16 @@ export async function getAppPromo(): Promise<AppPromoSetting> {
   return data;
 }
 
-// Public — only ever returns admin-approved reviews (see ReviewController::index).
-export async function getProductReviews(productId: number): Promise<Review[]> {
-  const { data } = await apiFetch<PaginatedApiCollection<Review>>(`/products/${productId}/reviews`, taggedCache("reviews"));
-  return data;
+export const NO_REVIEWS: ProductReviews = { items: [], summary: { average: null, count: 0 } };
+
+// Public — only ever returns admin-approved reviews (see ReviewController::index),
+// plus the average/count over all of them (not just this first page).
+export async function getProductReviews(productId: number): Promise<ProductReviews> {
+  const { data, summary } = await apiFetch<PaginatedApiCollection<Review> & { summary?: ReviewSummary }>(
+    `/products/${productId}/reviews`,
+    taggedCache("reviews")
+  );
+  return { items: data, summary: summary ?? { average: null, count: data.length } };
 }
 
 // Admin-picked products for FlashSacrificeCard/MysteryBoxCard (see

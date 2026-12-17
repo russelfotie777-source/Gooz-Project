@@ -14,7 +14,7 @@ import { productPath } from "@/lib/productUrl";
 import { getViewSessionToken, recordRecentlyViewed } from "@/lib/productView";
 import { localizedPath } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
-import type { Product, Review } from "@/lib/types";
+import type { Product, ProductReviews } from "@/lib/types";
 import DeliveryEstimator from "./DeliveryEstimator";
 import ProductGallery from "./ProductGallery";
 import ReviewForm from "./ReviewForm";
@@ -31,8 +31,9 @@ const FEATURE_ICONS = [
 
 interface ProductDetailProps {
   product: Product;
-  /** Already-approved reviews only (see ReviewController::index). */
-  reviews: Review[];
+  /** Already-approved reviews only, with their average/count (see
+   *  ReviewController::index). */
+  reviews: ProductReviews;
 }
 
 // Figma: desktop node 975:5613, mobile node 223:189. The delivery box,
@@ -43,6 +44,9 @@ export default function ProductDetail({ product, reviews }: ProductDetailProps) 
   const dict = useDictionary();
   const lang = useLang();
   const router = useLocaleRouter();
+  const averageRating = reviews.summary.count > 0 ? reviews.summary.average : null;
+  const formattedAverage =
+    averageRating == null ? "" : averageRating.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 });
   const FEATURES = dict.product.features.map((f, i) => ({ ...f, icon: FEATURE_ICONS[i] }));
   // Defaults to the cheapest variant (same as the price shown on the
   // catalogue card the shopper clicked through from), but — unlike before —
@@ -229,11 +233,29 @@ export default function ProductDetail({ product, reviews }: ProductDetailProps) 
                   {inStock ? dict.product.inStock : dict.product.outOfStock}
                 </span>
 
-                <span className={styles.rating} aria-label={dict.product.productRating}>
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <img key={i} src="/icon/product-detail/star.svg" alt="" className={styles.star} />
-                  ))}
-                </span>
+                {/* The real average of the approved reviews, nothing at all
+                    before the first one: this must match the JSON-LD
+                    aggregateRating (Google ignores or penalizes stars the
+                    page doesn't show). */}
+                {averageRating != null && (
+                  <a
+                    href="#avis-clients"
+                    className={styles.rating}
+                    aria-label={dict.product.ratingSummary(formattedAverage, reviews.summary.count)}
+                  >
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <img
+                        key={i}
+                        src="/icon/product-detail/star.svg"
+                        alt=""
+                        className={`${styles.star} ${i < Math.round(averageRating) ? "" : styles.starEmpty}`}
+                      />
+                    ))}
+                    <span className={styles.ratingText} aria-hidden="true">
+                      {formattedAverage} ({reviews.summary.count})
+                    </span>
+                  </a>
+                )}
               </div>
 
               <div className={styles.metaLine}>
@@ -480,7 +502,7 @@ export default function ProductDetail({ product, reviews }: ProductDetailProps) 
         </div>
       </div>
 
-      <ReviewForm productId={product.id} reviews={reviews} />
+      <ReviewForm productId={product.id} reviews={reviews.items} totalCount={reviews.summary.count} />
     </div>
   );
 }

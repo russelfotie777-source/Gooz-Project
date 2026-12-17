@@ -245,7 +245,7 @@ const fr = {
       },
     ],
     viewImage: (n: number) => `Voir l'image ${n}`,
-    productRating: "Note du produit",
+    ratingSummary: (average: string, n: number) => `Note moyenne ${average} sur 5, ${n} avis`,
     inStock: "En Stock",
     outOfStock: "Rupture de stock",
     category: "Catégorie :",

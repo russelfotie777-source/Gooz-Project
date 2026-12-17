@@ -8,6 +8,7 @@ import {
   getBanners,
   getProduct,
   getProductReviews,
+  NO_REVIEWS,
   getProducts,
   getRelatedProducts,
   resolveMediaUrl,
@@ -123,7 +124,7 @@ export default async function Page({
       ? getProducts({ brand_id: product.brand.id, per_page: 12 }).catch(() => [])
       : Promise.resolve([]),
     getBanners("product").catch(() => []),
-    getProductReviews(product.id).catch(() => []),
+    getProductReviews(product.id).catch(() => NO_REVIEWS),
   ]);
 
   // Same brand, minus the product itself and whatever already showed up in
@@ -143,7 +144,7 @@ export default async function Page({
 
   return (
     <>
-      <StructuredData data={productSchema(product, absoluteUrl, imageUrls)} />
+      <StructuredData data={productSchema(product, absoluteUrl, imageUrls, reviews)} />
       <StructuredData data={productBreadcrumb(resolvedLang, product, absoluteUrl)} />
       <ProductPage
         product={product}
