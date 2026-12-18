@@ -7,7 +7,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
   fr: {
     title: "Politique de confidentialité",
     lastUpdatedLabel: "Dernière mise à jour",
-    lastUpdated: "14 août 2026",
+    lastUpdated: "10 décembre 2026",
     tocLabel: "Sommaire",
     intro: [
       "La présente Politique de Confidentialité décrit nos politiques et procédures concernant la collecte, l'utilisation et la divulgation de vos informations lorsque vous utilisez le Service, et vous informe de vos droits en matière de confidentialité ainsi que de la manière dont la loi vous protège.",
@@ -36,7 +36,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
               "Appareil : tout appareil pouvant accéder au Service, tel qu'un ordinateur, un téléphone portable ou une tablette numérique.",
               "Données Personnelles : toute information se rapportant à une personne physique identifiée ou identifiable.",
               "Service : désigne l'Application et/ou le Site Web Shopitech.",
-              "Prestataire de Services : toute personne physique ou morale qui traite les données pour le compte de la Société, fournit le Service en notre nom, exécute le Service ou nous assiste dans l'analyse de son utilisation. Sont notamment concernés notre partenaire de traitement des paiements Maviance (corporate.maviance.cm), pour le Mobile Money et la carte bancaire, ainsi que nos hébergeurs et prestataires techniques.",
+              "Prestataire de Services : toute personne physique ou morale qui traite les données pour le compte de la Société, fournit le Service en notre nom, exécute le Service ou nous assiste dans l'analyse de son utilisation. Sont notamment concernés nos partenaires de traitement des paiements — Maviance (corporate.maviance.cm), via sa solution Enkap, et Campay (campay.net) — pour le Mobile Money et la carte bancaire, la Société pouvant faire appel à l'un ou l'autre selon ses besoins opérationnels, ainsi que nos hébergeurs et prestataires techniques.",
               "Données d'Utilisation : les données collectées automatiquement, générées par l'utilisation du Service ou par l'infrastructure du Service elle-même (par exemple, la durée d'une visite de page).",
               "Site Web : Shopitech, accessible depuis shopitech.cm.",
               "Vous : la personne physique qui accède au Service ou l'utilise.",
@@ -67,7 +67,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
           {
             heading: "Précision sur les données de paiement",
             paragraphs: [
-              "Shopitech ne collecte, ne stocke ni ne traite jamais directement vos identifiants de paiement complets (numéro de carte bancaire, code confidentiel Mobile Money). Ces informations sont saisies et traitées exclusivement sur l'interface sécurisée de notre prestataire de paiement, Maviance, selon sa propre politique de confidentialité, consultable sur son site officiel corporate.maviance.cm. Nous ne recevons de sa part que la confirmation du succès ou de l'échec de la transaction.",
+              "Shopitech ne collecte, ne stocke ni ne traite jamais directement vos identifiants de paiement complets (numéro de carte bancaire, code confidentiel Mobile Money). Selon le prestataire de paiement actif au moment de votre achat (Maviance ou Campay), ces informations sont saisies et traitées exclusivement sur l'interface sécurisée de ce prestataire, ou vous sont demandées via une invitation de paiement envoyée directement sur votre téléphone (Mobile Money), selon sa propre politique de confidentialité, consultable sur son site officiel (corporate.maviance.cm ou campay.net selon le cas). Nous ne recevons de sa part que la confirmation du succès ou de l'échec de la transaction.",
             ],
           },
           {
@@ -116,7 +116,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
             heading: "2.5 Partage de vos données personnelles",
             paragraphs: ["Nous pouvons partager vos informations personnelles dans les situations suivantes :"],
             bullets: [
-              "Avec des Prestataires de Services, en particulier avec Maviance pour le traitement de vos paiements par Mobile Money (MTN Mobile Money, Orange Money) et par carte bancaire, et avec nos hébergeurs pour la surveillance et l'analyse de l'utilisation de notre Service.",
+              "Avec des Prestataires de Services, en particulier avec notre prestataire de paiement actif (Maviance ou Campay) pour le traitement de vos paiements par Mobile Money (MTN Mobile Money, Orange Money) et par carte bancaire, et avec nos hébergeurs pour la surveillance et l'analyse de l'utilisation de notre Service.",
               "Avec nos livreurs partenaires, pour l'exécution matérielle de vos livraisons : nous leur communiquons uniquement votre nom, votre numéro de téléphone et votre adresse de livraison, strictement nécessaires à cette fin. Ces livreurs sont des travailleurs indépendants tenus au respect de la confidentialité de ces informations.",
               "Lors de transferts d'entreprise, dans le cadre ou au cours de négociations de toute fusion, vente d'actifs de la Société, financement ou acquisition de tout ou partie de notre activité par une autre société.",
               "Avec nos Affiliés, notamment notre société mère iTech Services SARL et toute autre filiale du même groupe, auquel cas nous exigerons d'eux qu'ils respectent la présente Politique de Confidentialité.",
@@ -200,7 +200,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
         id: "liens-externes",
         heading: "7. Liens vers d'autres sites web",
         paragraphs: [
-          "Notre Service peut contenir des liens vers des sites web qui ne sont pas exploités par nous. C'est notamment le cas lorsque vous êtes redirigé vers l'interface sécurisée de notre prestataire de paiement Maviance (corporate.maviance.cm) pour finaliser un paiement par Mobile Money ou par carte bancaire, ou lorsque vous suivez un lien vers nos réseaux sociaux, vers le site de notre société mère iTech Services SARL (itechservices.cm) ou vers WhatsApp.",
+          "Notre Service peut contenir des liens vers des sites web qui ne sont pas exploités par nous. C'est notamment le cas lorsque vous êtes redirigé vers l'interface sécurisée de notre prestataire de paiement actif — Maviance (corporate.maviance.cm) ou Campay (campay.net) — pour finaliser un paiement par carte bancaire ou, selon le cas, par Mobile Money, ou lorsque vous suivez un lien vers nos réseaux sociaux, vers le site de notre société mère iTech Services SARL (itechservices.cm) ou vers WhatsApp.",
           "Si vous cliquez sur un lien tiers, vous serez dirigé vers le site de ce tiers. Nous vous conseillons vivement de consulter la politique de confidentialité de chaque site que vous visitez. Nous n'avons aucun contrôle sur le contenu, les politiques de confidentialité ou les pratiques de tout site ou service tiers, et n'assumons aucune responsabilité à leur égard.",
         ],
       },
@@ -230,7 +230,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
   en: {
     title: "Privacy Policy",
     lastUpdatedLabel: "Last updated",
-    lastUpdated: "August 14, 2026",
+    lastUpdated: "December 10, 2026",
     tocLabel: "Table of contents",
     intro: [
       "This Privacy Policy describes our policies and procedures on the collection, use and disclosure of your information when you use the Service, and tells you about your privacy rights and how the law protects you.",
@@ -259,7 +259,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
               "Device means any device that can access the Service, such as a computer, a cellphone or a digital tablet.",
               "Personal Data is any information that relates to an identified or identifiable individual.",
               "Service refers to the Shopitech Application and/or Website.",
-              "Service Provider means any natural or legal person who processes the data on behalf of the Company, provides the Service on behalf of the Company, performs services related to the Service, or assists the Company in analyzing how the Service is used. This includes in particular our payment processing partner Maviance (corporate.maviance.cm), for Mobile Money and card payments, as well as our hosting and technical service providers.",
+              "Service Provider means any natural or legal person who processes the data on behalf of the Company, provides the Service on behalf of the Company, performs services related to the Service, or assists the Company in analyzing how the Service is used. This includes in particular our payment processing partners — Maviance (corporate.maviance.cm), through its Enkap solution, and Campay (campay.net) — for Mobile Money and card payments, the Company being free to use either one depending on its operational needs, as well as our hosting and technical service providers.",
               "Usage Data refers to data collected automatically, either generated by the use of the Service or from the Service infrastructure itself (for example, the duration of a page visit).",
               "Website refers to Shopitech, accessible from shopitech.cm.",
               "You means the individual accessing or using the Service.",
@@ -290,7 +290,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
           {
             heading: "A note on payment data",
             paragraphs: [
-              "Shopitech never collects, stores or directly processes your full payment credentials (bank card number, Mobile Money PIN). This information is entered and processed exclusively on the secure interface of our payment provider, Maviance, under its own privacy policy, available on its official website corporate.maviance.cm. We only receive confirmation of whether the transaction succeeded or failed.",
+              "Shopitech never collects, stores or directly processes your full payment credentials (bank card number, Mobile Money PIN). Depending on which payment provider is active at the time of your purchase (Maviance or Campay), this information is entered and processed exclusively on that provider's secure interface, or requested from you through a payment prompt sent directly to your phone (Mobile Money), under its own privacy policy, available on its official website (corporate.maviance.cm or campay.net, as applicable). We only receive confirmation of whether the transaction succeeded or failed.",
             ],
           },
           {
@@ -339,7 +339,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
             heading: "2.5 Sharing your Personal Data",
             paragraphs: ["We may share your personal information in the following situations:"],
             bullets: [
-              "With Service Providers, in particular with Maviance for processing your Mobile Money (MTN Mobile Money, Orange Money) and card payments, and with our hosting providers to monitor and analyze the use of our Service.",
+              "With Service Providers, in particular with our active payment provider (Maviance or Campay) for processing your Mobile Money (MTN Mobile Money, Orange Money) and card payments, and with our hosting providers to monitor and analyze the use of our Service.",
               "With our delivery riders, for the physical fulfillment of your orders: we only share your name, phone number and delivery address, strictly as needed for this purpose. These riders are independent contractors bound to keep this information confidential.",
               "For business transfers, in connection with, or during negotiations of, any merger, sale of Company assets, financing, or acquisition of all or a portion of our business.",
               "With our Affiliates, in particular our parent company iTech Services SARL and any other subsidiary of the same group, in which case we will require those Affiliates to honor this Privacy Policy.",
@@ -423,7 +423,7 @@ export const PRIVACY_POLICY: Record<Locale, LegalDocument> = {
         id: "liens-externes",
         heading: "7. Links to Other Websites",
         paragraphs: [
-          "Our Service may contain links to other websites that are not operated by us. This is in particular the case when you are redirected to the secure interface of our payment provider, Maviance (corporate.maviance.cm), to complete a Mobile Money or card payment, or when you follow a link to our social media pages, to our parent company iTech Services SARL (itechservices.cm), or to WhatsApp.",
+          "Our Service may contain links to other websites that are not operated by us. This is in particular the case when you are redirected to the secure interface of our active payment provider — Maviance (corporate.maviance.cm) or Campay (campay.net) — to complete a card payment or, as applicable, a Mobile Money payment, or when you follow a link to our social media pages, to our parent company iTech Services SARL (itechservices.cm), or to WhatsApp.",
           "If you click on a third party link, you will be directed to that third party's site. We strongly advise you to review the Privacy Policy of every site you visit. We have no control over and assume no responsibility for the content, privacy policies or practices of any third party sites or services.",
         ],
       },

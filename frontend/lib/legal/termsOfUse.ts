@@ -9,7 +9,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
   fr: {
     title: "Conditions générales d'utilisation",
     lastUpdatedLabel: "Dernière mise à jour",
-    lastUpdated: "14 août 2026",
+    lastUpdated: "10 décembre 2026",
     tocLabel: "Sommaire",
     intro: [
       "Veuillez lire attentivement ces conditions générales d'utilisation avant d'utiliser l'Application ou le Site Web Shopitech.",
@@ -63,7 +63,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
         bullets: [
           "Les prix affichés sur le Service sont exprimés en Francs CFA (FCFA) et peuvent être modifiés à tout moment sans préavis, sauf pour les commandes déjà confirmées.",
           "La disponibilité des produits n'est pas garantie ; en cas de rupture de stock après votre commande, nous vous en informerons et procéderons, selon le cas, à un remboursement ou à une proposition d'échange.",
-          "Le paiement s'effectue via l'interface sécurisée de notre prestataire, Maviance (corporate.maviance.cm), par Mobile Money (MTN Mobile Money, Orange Money) ou par carte bancaire. Nous ne recevons de sa part que la confirmation du succès ou de l'échec de la transaction ; voir notre Politique de Confidentialité pour plus de détails.",
+          "Le paiement s'effectue par Mobile Money (MTN Mobile Money, Orange Money) ou par carte bancaire, auprès de notre prestataire de paiement actif — Maviance (corporate.maviance.cm) ou Campay (campay.net), selon le prestataire en service au moment de votre commande —, via son interface sécurisée ou par confirmation directe d'une invitation de paiement envoyée sur votre téléphone. Nous ne recevons de sa part que la confirmation du succès ou de l'échec de la transaction ; voir notre Politique de Confidentialité pour plus de détails.",
           "Une commande n'est considérée comme confirmée qu'après validation du paiement par notre prestataire de paiement.",
         ],
       },
@@ -85,6 +85,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
             heading: "5.1 Annulation",
             paragraphs: [
               "Toute commande peut être annulée à votre initiative, sans frais, aussi longtemps que la marchandise objet de ladite commande n'a pas quitté l'entrepôt ou les locaux de la Société aux fins d'expédition. Dès lors que la marchandise a quitté l'entrepôt ou les locaux de la Société, la commande est réputée définitive et ne peut plus, en aucun cas, faire l'objet d'une annulation.",
+              "Par ailleurs, toute commande réglée en ligne par Mobile Money ou par carte bancaire dont le paiement n'a pas été validé par notre prestataire de paiement dans le délai indiqué lors de la commande est annulée automatiquement, sans intervention de votre part. Une notification vous en informe à l'approche de ce délai, avec la possibilité de finaliser le paiement avant son expiration. Les articles de la commande ainsi annulée demeurent dans votre panier et peuvent être commandés à nouveau.",
             ],
           },
           {
@@ -139,7 +140,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
         id: "liens-externes",
         heading: "9. Liens vers d'autres sites web",
         paragraphs: [
-          "Notre Service peut contenir des liens vers des sites web ou services tiers qui ne sont pas détenus ni contrôlés par la Société, notamment le site de notre prestataire de paiement Maviance (corporate.maviance.cm), le site de notre société mère iTech Services SARL (itechservices.cm), nos réseaux sociaux, ou WhatsApp.",
+          "Notre Service peut contenir des liens vers des sites web ou services tiers qui ne sont pas détenus ni contrôlés par la Société, notamment le site de notre prestataire de paiement actif, Maviance (corporate.maviance.cm) ou Campay (campay.net), le site de notre société mère iTech Services SARL (itechservices.cm), nos réseaux sociaux, ou WhatsApp.",
           "La Société n'exerce aucun contrôle et n'assume aucune responsabilité quant au contenu, aux politiques de confidentialité ou aux pratiques de tout site ou service tiers. Nous vous conseillons vivement de lire les conditions générales et la politique de confidentialité de tout site tiers que vous visitez.",
         ],
       },
@@ -216,7 +217,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
   en: {
     title: "Terms of Use",
     lastUpdatedLabel: "Last updated",
-    lastUpdated: "August 14, 2026",
+    lastUpdated: "December 10, 2026",
     tocLabel: "Table of contents",
     intro: [
       "Please read these terms of use carefully before using the Shopitech Application or Website.",
@@ -270,7 +271,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
         bullets: [
           "Prices displayed on the Service are shown in CFA Francs (FCFA) and may be changed at any time without notice, except for orders already confirmed.",
           "Product availability is not guaranteed; if an item goes out of stock after your order, we will notify you and, as applicable, issue a refund or offer an exchange.",
-          "Payment is made through the secure interface of our provider, Maviance (corporate.maviance.cm), via Mobile Money (MTN Mobile Money, Orange Money) or card. We only receive confirmation of whether the transaction succeeded or failed from them; see our Privacy Policy for details.",
+          "Payment is made by Mobile Money (MTN Mobile Money, Orange Money) or by card, with our active payment provider — Maviance (corporate.maviance.cm) or Campay (campay.net), whichever provider is in service at the time of your order —, either through its secure interface or by directly confirming a payment prompt sent to your phone. We only receive confirmation of whether the transaction succeeded or failed from them; see our Privacy Policy for details.",
           "An order is considered confirmed only once payment has been validated by our payment provider.",
         ],
       },
@@ -292,6 +293,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
             heading: "5.1 Cancellation",
             paragraphs: [
               "Any order may be cancelled at your initiative, free of charge, for as long as the merchandise forming the subject matter of such order has not left the Company's warehouse or premises for shipment. Once the merchandise has left the Company's warehouse or premises, the order shall be deemed final and may not, under any circumstances, thereafter be cancelled.",
+              "In addition, any order paid online by Mobile Money or by card whose payment has not been validated by our payment provider within the timeframe indicated when the order was placed is automatically cancelled, without any action on your part. You are notified as that timeframe approaches, with the opportunity to complete payment before it expires. The items from an order cancelled in this way remain in your cart and can be ordered again.",
             ],
           },
           {
@@ -346,7 +348,7 @@ export const TERMS_OF_USE: Record<Locale, LegalDocument> = {
         id: "liens-externes",
         heading: "9. Links to Other Websites",
         paragraphs: [
-          "Our Service may contain links to third-party websites or services that are not owned or controlled by the Company, including our payment provider Maviance (corporate.maviance.cm), our parent company iTech Services SARL (itechservices.cm), our social media pages, or WhatsApp.",
+          "Our Service may contain links to third-party websites or services that are not owned or controlled by the Company, including our active payment provider, Maviance (corporate.maviance.cm) or Campay (campay.net), our parent company iTech Services SARL (itechservices.cm), our social media pages, or WhatsApp.",
           "The Company has no control over, and assumes no responsibility for, the content, privacy policies, or practices of any third party sites or services. We strongly advise you to read the terms and conditions and privacy policy of every third-party site you visit.",
         ],
       },

@@ -8,7 +8,7 @@ export const RETURN_POLICY: Record<Locale, LegalDocument> = {
   fr: {
     title: "Politique de retour",
     lastUpdatedLabel: "Dernière mise à jour",
-    lastUpdated: "14 août 2026",
+    lastUpdated: "10 décembre 2026",
     tocLabel: "Sommaire",
     intro: [
       "La présente Politique de Retour précise et complète les modalités de retour, d'échange et de remboursement énoncées à l'article 5 de nos Conditions Générales d'Utilisation. Elle s'applique à tout achat effectué sur l'Application ou le Site Web Shopitech et fait partie intégrante desdites Conditions.",
@@ -61,7 +61,7 @@ export const RETURN_POLICY: Record<Locale, LegalDocument> = {
         id: "remboursement",
         heading: "5. Remboursement",
         paragraphs: [
-          "Lorsque le retour est accepté et que le remboursement est retenu, celui-ci est effectué vers le même moyen de paiement que celui utilisé lors de l'achat (Mobile Money ou carte bancaire, via Maviance), dans un délai de sept (7) jours ouvrés à compter de la validation de la demande par la Société.",
+          "Lorsque le retour est accepté et que le remboursement est retenu, celui-ci est effectué vers le même moyen de paiement que celui utilisé lors de l'achat (Mobile Money ou carte bancaire, auprès du même prestataire de paiement — Maviance ou Campay — utilisé lors de l'achat), dans un délai de sept (7) jours ouvrés à compter de la validation de la demande par la Société.",
           "Les frais de livraison initialement acquittés ne sont remboursés que lorsque le retour résulte d'une erreur imputable à la Société (produit erroné ou non conforme à la commande).",
         ],
       },
@@ -115,7 +115,7 @@ export const RETURN_POLICY: Record<Locale, LegalDocument> = {
   en: {
     title: "Return Policy",
     lastUpdatedLabel: "Last updated",
-    lastUpdated: "August 14, 2026",
+    lastUpdated: "December 10, 2026",
     tocLabel: "Table of contents",
     intro: [
       "This Return Policy sets out in detail the return, exchange and refund terms summarized at article 5 of our Terms of Use. It applies to every purchase made on the Shopitech Application or Website and forms an integral part of those Terms.",
@@ -168,7 +168,7 @@ export const RETURN_POLICY: Record<Locale, LegalDocument> = {
         id: "remboursement",
         heading: "5. Refund",
         paragraphs: [
-          "Where a return is accepted and a refund is chosen, it is issued to the same payment method used for the purchase (Mobile Money or card, via Maviance), within seven (7) business days from the Company's approval of the request.",
+          "Where a return is accepted and a refund is chosen, it is issued to the same payment method used for the purchase (Mobile Money or card, with the same payment provider — Maviance or Campay — used for the purchase), within seven (7) business days from the Company's approval of the request.",
           "Original delivery fees are refunded only where the return results from an error attributable to the Company (wrong product or product not conforming to the order).",
         ],
       },

@@ -10,7 +10,7 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
   fr: {
     title: "Conditions générales d'achat",
     lastUpdatedLabel: "Dernière mise à jour",
-    lastUpdated: "17 août 2026",
+    lastUpdated: "10 décembre 2026",
     tocLabel: "Sommaire",
     intro: [
       "Les présentes Conditions Générales d'Achat (« CGA ») régissent le contrat de vente formé entre Shopitech et tout client passant commande sur l'Application ou le Site Web Shopitech. Elles complètent, sans s'y substituer, nos Conditions Générales d'Utilisation, qui régissent l'utilisation de la plateforme elle-même.",
@@ -32,7 +32,7 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
           "sélection d'un ou plusieurs produits et de leurs variantes (le cas échéant) et ajout au panier ;",
           "connexion à votre Compte, la création d'un Compte étant nécessaire pour finaliser toute commande ;",
           "renseignement de l'adresse de livraison, ou sélection d'un retrait gratuit auprès de l'un de nos entrepôts ;",
-          "choix du mode de paiement : paiement en ligne par Mobile Money (MTN Mobile Money, Orange Money) ou par carte bancaire, via l'interface sécurisée de notre prestataire Maviance, ou paiement en espèces à la livraison ou lors du retrait ;",
+          "choix du mode de paiement : paiement en ligne par Mobile Money (MTN Mobile Money, Orange Money) ou par carte bancaire, selon le cas via l'interface sécurisée de notre prestataire de paiement actif (Maviance ou Campay) ou par confirmation directe d'une invitation de paiement envoyée sur votre téléphone, ou paiement en espèces à la livraison ou lors du retrait ;",
           "vérification et validation définitive de la commande.",
         ],
       },
@@ -40,9 +40,10 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
         id: "formation-contrat",
         heading: "3. Formation et confirmation du contrat",
         paragraphs: [
-          "Pour les commandes réglées en ligne, le contrat de vente n'est formé et la commande n'est considérée comme confirmée qu'après validation du paiement par notre prestataire de paiement, Maviance.",
+          "Pour les commandes réglées en ligne, le contrat de vente n'est formé et la commande n'est considérée comme confirmée qu'après validation du paiement par notre prestataire de paiement actif (Maviance ou Campay, selon le prestataire en service au moment de la commande).",
           "Pour les commandes réglées en espèces, à la livraison ou lors du retrait, la commande est enregistrée avec un statut de paiement en attente dès sa validation ; le contrat de vente n'est définitivement formé qu'au moment du paiement effectif du prix entre vos mains et celles de notre livreur, ou au comptoir de retrait.",
           "Tant que le paiement n'a pas été effectivement reçu par la Société, celle-ci se réserve le droit de ne pas procéder à la remise du produit, ou d'annuler la commande dans les conditions prévues à l'article 5.1 de nos Conditions Générales d'Utilisation.",
+          "Une commande réglée en ligne par Mobile Money ou par carte bancaire, et dont le paiement n'a pas abouti dans le délai indiqué lors de la commande, est annulée automatiquement, dans les conditions prévues à l'article 5.1 de nos Conditions Générales d'Utilisation ; vous en êtes averti au préalable par une notification, avec la possibilité de finaliser le paiement avant l'expiration de ce délai.",
         ],
       },
       {
@@ -59,7 +60,7 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
         heading: "5. Modalités de paiement",
         paragraphs: ["Le prix est exigible dans son intégralité au moment de la commande ou de la livraison, selon le mode choisi. La Société ne consent aucune vente à crédit ni paiement échelonné."],
         bullets: [
-          "Paiement en ligne : par Mobile Money (MTN Mobile Money, Orange Money) ou par carte bancaire, traité par l'interface sécurisée de notre prestataire Maviance.",
+          "Paiement en ligne : par Mobile Money (MTN Mobile Money, Orange Money) ou par carte bancaire, traité par notre prestataire de paiement actif (Maviance ou Campay), via son interface sécurisée ou par confirmation directe d'une invitation de paiement envoyée sur votre téléphone, selon le prestataire et le mode de paiement choisis.",
           "Paiement en espèces : réglé directement auprès de notre livreur au moment de la livraison, ou au comptoir lors d'un retrait en entrepôt.",
         ],
       },
@@ -146,7 +147,7 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
   en: {
     title: "Terms of Sale",
     lastUpdatedLabel: "Last updated",
-    lastUpdated: "August 17, 2026",
+    lastUpdated: "December 10, 2026",
     tocLabel: "Table of contents",
     intro: [
       "These Terms of Sale govern the sales contract formed between Shopitech and any customer placing an order on the Shopitech Application or Website. They complement, without replacing, our Terms of Use, which govern use of the platform itself.",
@@ -168,7 +169,7 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
           "selection of one or more products and their variants (where applicable) and adding them to the cart;",
           "signing in to your Account, an Account being required to complete any order;",
           "providing a delivery address, or selecting free pickup at one of our warehouses;",
-          "choosing a payment method: online payment by Mobile Money (MTN Mobile Money, Orange Money) or by card, through the secure interface of our provider Maviance, or payment in cash on delivery or at pickup;",
+          "choosing a payment method: online payment by Mobile Money (MTN Mobile Money, Orange Money) or by card, as applicable through the secure interface of our active payment provider (Maviance or Campay) or by directly confirming a payment prompt sent to your phone, or payment in cash on delivery or at pickup;",
           "reviewing and final confirmation of the order.",
         ],
       },
@@ -176,9 +177,10 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
         id: "formation-contrat",
         heading: "3. Formation and Confirmation of the Contract",
         paragraphs: [
-          "For orders paid online, the sales contract is formed, and the order is considered confirmed, only once payment has been validated by our payment provider, Maviance.",
+          "For orders paid online, the sales contract is formed, and the order is considered confirmed, only once payment has been validated by our active payment provider (Maviance or Campay, whichever provider is in service at the time of the order).",
           "For orders paid in cash, on delivery or at pickup, the order is recorded with a pending payment status as soon as it is validated; the sales contract is only finally formed once the price has actually been paid, in person, to our delivery rider or at the pickup counter.",
           "For as long as payment has not actually been received by the Company, the Company reserves the right not to hand over the product, or to cancel the order under the conditions set out at article 5.1 of our Terms of Use.",
+          "An order paid online by Mobile Money or by card, whose payment has not gone through within the timeframe indicated when the order was placed, is automatically cancelled, under the conditions set out at article 5.1 of our Terms of Use; you are notified beforehand, with the opportunity to complete payment before that timeframe expires.",
         ],
       },
       {
@@ -195,7 +197,7 @@ export const TERMS_OF_SALE: Record<Locale, LegalDocument> = {
         heading: "5. Payment Terms",
         paragraphs: ["The price is payable in full at the time of order or delivery, depending on the method chosen. The Company grants no credit sale or instalment payment."],
         bullets: [
-          "Online payment: by Mobile Money (MTN Mobile Money, Orange Money) or by card, processed through the secure interface of our provider Maviance.",
+          "Online payment: by Mobile Money (MTN Mobile Money, Orange Money) or by card, processed by our active payment provider (Maviance or Campay), either through its secure interface or by directly confirming a payment prompt sent to your phone, depending on the provider and payment method chosen.",
           "Cash payment: paid directly to our delivery rider at the time of delivery, or at the counter when picking up an order at a warehouse.",
         ],
       },
