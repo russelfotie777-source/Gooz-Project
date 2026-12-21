@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DeviceToken;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -17,7 +18,9 @@ class PushNotificationService
      */
     public function sendToUser(User $user, string $title, string $body, array $data = []): void
     {
-        $deviceTokens = $user->deviceTokens()->get();
+        // Shop devices only: the admin panel's own tokens get staff alerts
+        // (SendStaffPushJob), not the customer notifications sent here.
+        $deviceTokens = $user->deviceTokens()->where('app', DeviceToken::APP_STOREFRONT)->get();
 
         if ($deviceTokens->isEmpty()) {
             return;

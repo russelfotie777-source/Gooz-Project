@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AddressController as AdminAddressController;
+use App\Http\Controllers\Admin\AdminNotificationController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AppPromoImageController as AdminAppPromoImageController;
 use App\Http\Controllers\Admin\AppPromoSettingController as AdminAppPromoSettingController;
@@ -303,6 +304,16 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'can:manage-deliveries'])->group(function () {
         Route::get('/admin/deliveries', [AdminDeliveryController::class, 'index']);
         Route::post('/admin/orders/{order}/delivery', [AdminDeliveryController::class, 'store']);
+    });
+
+    // The admin's notification bell and desktop notifications: every staff
+    // member has their own, whatever their permissions (see StaffAlerts).
+    Route::middleware(['auth:sanctum', 'can:access-admin'])->group(function () {
+        Route::get('/admin/alerts', [AdminNotificationController::class, 'index']);
+        Route::post('/admin/alerts/read-all', [AdminNotificationController::class, 'markAllRead']);
+        Route::post('/admin/alerts/{adminNotification}/read', [AdminNotificationController::class, 'markRead']);
+        Route::post('/admin/device-tokens', [AdminNotificationController::class, 'storeDeviceToken']);
+        Route::delete('/admin/device-tokens', [AdminNotificationController::class, 'destroyDeviceToken']);
     });
 
     Route::middleware(['auth:sanctum', 'can:moderate-reviews'])->group(function () {

@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, LogOut } from "lucide-react";
 import { apiFetch, clearToken } from "@/lib/api";
 import { LogoWordmark } from "@/components/logo";
+import { NotificationBell } from "@/components/notification-bell";
+import { unregisterPushToken } from "@/lib/alerts/push";
 import { NAV_SECTIONS, visibleNavSections } from "@/lib/nav";
 import { canAccessAdminPanel } from "@/lib/roles";
 
@@ -49,6 +51,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   async function handleLogout() {
     try {
+      // Before /logout: removing the push token needs the session.
+      await unregisterPushToken();
       await apiFetch("/logout", { method: "POST" });
     } finally {
       clearToken();
@@ -72,8 +76,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen flex-1 bg-[#f6f7f9]">
       <aside className="flex h-screen w-64 flex-col bg-[#0b0d12]">
-        <div className="shrink-0 border-b border-white/5 px-5 py-5">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-5 py-4">
           <LogoWordmark className="text-white" />
+          <NotificationBell />
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-5">

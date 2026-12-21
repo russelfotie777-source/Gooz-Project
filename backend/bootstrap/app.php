@@ -28,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // config/sanctum.php's 'expiration') — it never deletes the row on
         // its own, so personal_access_tokens would otherwise grow forever.
         $schedule->command('sanctum:prune-expired --hours=24')->daily();
+        // The admin notification bell only shows recent alerts (see
+        // AdminNotification::prunable()).
+        $schedule->command('model:prune', ['--model' => [\App\Models\AdminNotification::class]])->daily();
 
         // Payments: the safety net under webhooks (a lost callback must not
         // leave a charged shopper's order unconfirmed), then the expiry of

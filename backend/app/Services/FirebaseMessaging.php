@@ -50,20 +50,29 @@ class FirebaseMessaging
     /**
      * @return array{success: bool, invalidToken: bool}
      */
-    public function send(string $deviceToken, string $title, string $body, array $data = []): array
+    public function send(string $deviceToken, string $title, string $body, array $data = [], bool $displayNotification = true): array
     {
         $projectId = $this->credentials()['project_id'];
 
+        // displayNotification false = data-only message: the receiving
+        // service worker shows the notification itself (the admin's, which
+        // needs the link to open on click), and "high" urgency so a staff
+        // alert isn't held back by the browser's battery saving.
+        $message = $displayNotification
+            ? [
+                'token' => $deviceToken,
+                'notification' => ['title' => $title, 'body' => $body],
+                'data' => array_map('strval', $data),
+            ]
+            : [
+                'token' => $deviceToken,
+                'data' => array_map('strval', ['title' => $title, 'body' => $body] + $data),
+                'webpush' => ['headers' => ['Urgency' => 'high']],
+            ];
+
         $response = Http::withToken($this->accessToken())
             ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", [
-                'message' => [
-                    'token' => $deviceToken,
-                    'notification' => [
-                        'title' => $title,
-                        'body' => $body,
-                    ],
-                    'data' => array_map('strval', $data),
-                ],
+                'message' => $message,
             ]);
 
         if ($response->successful()) {

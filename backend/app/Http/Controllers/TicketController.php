@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Ticket\StoreTicketRequest;
 use App\Http\Resources\TicketResource;
+use App\Services\StaffAlerts;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -30,6 +31,13 @@ class TicketController extends Controller
             'status' => 'ouvert',
             'created_by' => $request->user()->id,
         ]);
+
+        StaffAlerts::send(
+            StaffAlerts::TICKET,
+            'Nouveau ticket client',
+            "{$request->user()->name} : {$ticket->subject}",
+            "/dashboard/tickets/{$ticket->id}"
+        );
 
         return new TicketResource($ticket->load(['assignee', 'creator']));
     }
