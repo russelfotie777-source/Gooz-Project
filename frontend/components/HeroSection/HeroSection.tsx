@@ -12,6 +12,9 @@ import styles from "./HeroSection.module.css";
 interface HeroSectionProps {
   categories: Category[];
   banners: Banner[];
+  /** Phone-only cards (admin location "homepage_mobile"), shown before
+   *  `banners` in the mobile carousel. */
+  mobileBanners?: Banner[];
   /** The two side ad slots — admin-managed (location homepage_ad_1/2), each
    *  its own carousel. Optional: CategoryPage reuses this same component for
    *  its own hero but never fetches these, so both slots simply render
@@ -31,6 +34,7 @@ interface HeroSectionProps {
 export default function HeroSection({
   categories,
   banners,
+  mobileBanners = [],
   adSlotOne = [],
   adSlotTwo = [],
   adSlotOneContent,
@@ -60,7 +64,7 @@ export default function HeroSection({
         <HeroBanner banners={banners} />
       </div>
       <div className={styles.mobileHero}>
-        <HeroCardCarousel banners={banners} />
+        <HeroCardCarousel banners={[...mobileBanners, ...banners]} />
       </div>
 
       {/* No aria-hidden here (unlike before): AdBannerCarousel's plain <img>

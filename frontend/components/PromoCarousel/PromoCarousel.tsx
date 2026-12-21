@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
-import LocaleLink from "@/lib/i18n/LocaleLink";
-import { PROMO_SIDE, PROMO_SLIDES } from "@/lib/homeBanners";
+import { BannerLink, BannerPicture } from "@/components/BannerImage/BannerImage";
+import type { Banner } from "@/lib/types";
 import styles from "./PromoCarousel.module.css";
 
 const INTERVAL_MS = 4500;
@@ -12,10 +12,11 @@ const SWIPE_PX = 40;
 // Homepage promo block between "Recommandé pour vous" and "Méga offres":
 // an auto-advancing slide carousel (pauses on hover/focus, swipeable,
 // progress-filled dots) next to a fixed side panel meant for a GIF.
-// Creatives and links live in lib/homeBanners.ts.
-export default function PromoCarousel() {
+// Creatives and links are managed in the admin (Bannières: home_promo for
+// the slides, home_promo_side for the panel).
+export default function PromoCarousel({ slides, side }: { slides: Banner[]; side?: Banner }) {
   const dict = useDictionary();
-  const count = PROMO_SLIDES.length;
+  const count = slides.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -43,10 +44,15 @@ export default function PromoCarousel() {
     setIndex((i) => (i + delta + count) % count);
   }
 
+  // The side panel takes the carousel's height: it can't stand alone.
   if (count === 0) return null;
 
   return (
-    <section className={styles.promo} aria-roledescription="carousel" aria-label="Promotions">
+    <section
+      className={`${styles.promo} ${side ? "" : styles.single}`}
+      aria-roledescription="carousel"
+      aria-label="Promotions"
+    >
       <div
         className={styles.main}
         onMouseEnter={() => setPaused(true)}
@@ -64,24 +70,23 @@ export default function PromoCarousel() {
         }}
       >
         <div className={styles.track} style={{ transform: `translateX(-${index * 100}%)` }}>
-          {PROMO_SLIDES.map((slide, i) => (
-            <LocaleLink
-              key={slide.src}
-              href={slide.href}
+          {slides.map((slide, i) => (
+            <BannerLink
+              key={slide.id}
+              banner={slide}
               className={styles.slide}
               aria-hidden={i !== index}
               tabIndex={i === index ? undefined : -1}
             >
-              <img
-                src={slide.src}
-                alt={slide.alt}
-                width={slide.width}
-                height={slide.height}
+              <BannerPicture
+                banner={slide}
+                width={1200}
+                height={400}
                 loading={i === 0 ? "eager" : "lazy"}
                 draggable={false}
                 className={styles.slideImage}
               />
-            </LocaleLink>
+            </BannerLink>
           ))}
         </div>
 
@@ -105,9 +110,9 @@ export default function PromoCarousel() {
             </button>
 
             <div className={styles.dots}>
-              {PROMO_SLIDES.map((slide, i) => (
+              {slides.map((slide, i) => (
                 <button
-                  key={slide.src}
+                  key={slide.id}
                   type="button"
                   className={`${styles.dot} ${i === index ? styles.dotActive : ""}`}
                   aria-label={dict.home.heroSlide(i + 1)}
@@ -124,16 +129,11 @@ export default function PromoCarousel() {
         )}
       </div>
 
-      <LocaleLink href={PROMO_SIDE.href} className={styles.side}>
-        <img
-          src={PROMO_SIDE.src}
-          alt={PROMO_SIDE.alt}
-          width={PROMO_SIDE.width}
-          height={PROMO_SIDE.height}
-          loading="lazy"
-          className={styles.sideImage}
-        />
-      </LocaleLink>
+      {side && (
+        <BannerLink banner={side} className={styles.side}>
+          <BannerPicture banner={side} width={600} height={660} className={styles.sideImage} />
+        </BannerLink>
+      )}
     </section>
   );
 }

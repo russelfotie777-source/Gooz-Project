@@ -1,56 +1,55 @@
-import LocaleLink from "@/lib/i18n/LocaleLink";
-import { DEAL_BANNERS, STRIP_BANNERS, WIDE_BANNER, type HomeBanner } from "@/lib/homeBanners";
+import { BannerLink, BannerPicture } from "@/components/BannerImage/BannerImage";
+import type { Banner } from "@/lib/types";
 import styles from "./HomeBanners.module.css";
 
-// Static marketing banners between the homepage's product rows — creatives
-// and destinations live in lib/homeBanners.ts.
+// Marketing banners between the homepage's product rows — managed in the
+// admin (Bannières: home_strip, home_wide, home_deal). An empty slot
+// renders nothing.
 
-function BannerLink({ banner, className }: { banner: HomeBanner; className?: string }) {
+function HomeBanner({ banner, className, width, height }: {
+  banner: Banner;
+  className?: string;
+  width: number;
+  height: number;
+}) {
   return (
-    <LocaleLink href={banner.href} className={`${styles.banner} ${className ?? ""}`}>
-      <picture>
-        {banner.mobileSrc && (
-          <source
-            media="(max-width: 639px)"
-            srcSet={banner.mobileSrc}
-            width={banner.mobileWidth}
-            height={banner.mobileHeight}
-          />
-        )}
-        <img
-          src={banner.src}
-          alt={banner.alt}
-          width={banner.width}
-          height={banner.height}
-          loading="lazy"
-          decoding="async"
-          className={styles.image}
-        />
-      </picture>
-    </LocaleLink>
+    <BannerLink banner={banner} className={`${styles.banner} ${className ?? ""}`}>
+      <BannerPicture banner={banner} width={width} height={height} className={styles.image} />
+    </BannerLink>
   );
 }
 
-/** id="catalogue": the hero CTA and the mystery-box fallback link here. */
-export function StripBanners() {
+/** id="catalogue": the hero CTA and the mystery-box fallback link here —
+ *  kept as an empty anchor when the slot has no banner. */
+export function StripBanners({ banners }: { banners: Banner[] }) {
+  if (banners.length === 0) return <div id="catalogue" />;
+
   return (
     <section className={styles.strips} id="catalogue" aria-label="Promotions">
-      {STRIP_BANNERS.map((banner) => (
-        <BannerLink key={banner.src} banner={banner} className={styles.strip} />
+      {banners.map((banner) => (
+        <HomeBanner key={banner.id} banner={banner} className={styles.strip} width={600} height={220} />
       ))}
     </section>
   );
 }
 
-export function WideBanner() {
-  return <BannerLink banner={WIDE_BANNER} className={styles.wide} />;
+export function WideBanner({ banners }: { banners: Banner[] }) {
+  return (
+    <>
+      {banners.map((banner) => (
+        <HomeBanner key={banner.id} banner={banner} className={styles.wide} width={1600} height={220} />
+      ))}
+    </>
+  );
 }
 
-export function DealBanners() {
+export function DealBanners({ banners }: { banners: Banner[] }) {
+  if (banners.length === 0) return null;
+
   return (
     <section className={styles.deals} aria-label="Offres">
-      {DEAL_BANNERS.map((banner) => (
-        <BannerLink key={banner.src} banner={banner} />
+      {banners.map((banner) => (
+        <HomeBanner key={banner.id} banner={banner} width={900} height={300} />
       ))}
     </section>
   );

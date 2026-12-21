@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { resolveMediaUrl, staticAssetUrl } from "@/lib/api";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
-import { productPath } from "@/lib/productUrl";
+import { bannerTarget } from "@/lib/bannerLink";
 import { sampleEdgeColor } from "@/lib/sampleEdgeColor";
 import type { Banner } from "@/lib/types";
 import styles from "./HeroBanner.module.css";
@@ -96,6 +96,7 @@ export default function HeroBanner({ banners }: HeroBannerProps) {
   }
 
   const banner = displayIndex > 0 ? banners[displayIndex - 1] : null;
+  const target = banner ? bannerTarget(banner) : null;
 
   useEffect(() => {
     if (banner || PRODUCT_IMAGES.length <= 1) return;
@@ -218,17 +219,16 @@ export default function HeroBanner({ banners }: HeroBannerProps) {
                     lives in HomePage. */}
                 <h2 className={styles.title}>{banner.title}</h2>
                 {banner.description && <p className={styles.description}>{banner.description}</p>}
-                {banner.link_type === "product" && banner.product ? (
-                  <LocaleLink href={productPath(banner.product)} className={styles.cta}>
-                    {dict.home.heroCta}
-                  </LocaleLink>
-                ) : (
-                  banner.link_url && (
-                    <a href={banner.link_url} target="_blank" rel="noopener noreferrer" className={styles.cta}>
+                {target &&
+                  (target.external ? (
+                    <a href={target.href} target="_blank" rel="noopener noreferrer" className={styles.cta}>
                       {dict.home.heroCtaExternal}
                     </a>
-                  )
-                )}
+                  ) : (
+                    <LocaleLink href={target.href} className={styles.cta}>
+                      {dict.home.heroCta}
+                    </LocaleLink>
+                  ))}
               </div>
             </>
           ) : (
@@ -236,17 +236,17 @@ export default function HeroBanner({ banners }: HeroBannerProps) {
             // scrim, no title/description block. The whole slide just
             // becomes a click target (title kept as the accessible label
             // since there's no visible heading for it here).
-            (banner.link_type === "product" && banner.product && (
-              <LocaleLink href={productPath(banner.product)} className={styles.fullLink} aria-label={banner.title} />
-            )) ||
-            (banner.link_url && (
+            target &&
+            (target.external ? (
               <a
-                href={banner.link_url}
+                href={target.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.fullLink}
                 aria-label={banner.title}
               />
+            ) : (
+              <LocaleLink href={target.href} className={styles.fullLink} aria-label={banner.title} />
             ))
           )
         ) : (

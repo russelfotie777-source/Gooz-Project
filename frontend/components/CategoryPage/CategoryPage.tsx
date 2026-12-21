@@ -7,6 +7,7 @@ import CategoryResults from "@/components/CategoryResults/CategoryResults";
 import PromoBanner from "@/components/PromoBanner/PromoBanner";
 import Footer from "@/components/Footer/Footer";
 import PageIntro from "@/components/PageIntro/PageIntro";
+import { bannersAt } from "@/lib/bannerLink";
 import { getBanners, getCategories, getProducts, getProductsPage } from "@/lib/api";
 import styles from "./CategoryPage.module.css";
 
@@ -41,7 +42,8 @@ export default async function CategoryPage({ categorySlug, page, intro }: Catego
     // Secondary/non-essential (recommended-products) fetch — a failure here
     // shouldn't take down a page whose main content already loaded fine.
     getProducts({ per_page: 8 }).catch(() => []),
-    getBanners("category").catch(() => []),
+    // Its own carousel ("category") + the shared phone cards and bottom ad.
+    getBanners().catch(() => []),
   ]);
 
   const bestSellers = bestSellerProducts;
@@ -54,7 +56,11 @@ export default async function CategoryPage({ categorySlug, page, intro }: Catego
       <Header />
 
       <main className={styles.main}>
-        <HeroSection categories={categories} banners={banners} />
+        <HeroSection
+          categories={categories}
+          banners={bannersAt(banners, "category")}
+          mobileBanners={bannersAt(banners, "homepage_mobile")}
+        />
 
         <ProductSection titleKey="bestSellersTitle" products={bestSellers} cardLayout="row" />
 
@@ -67,7 +73,7 @@ export default async function CategoryPage({ categorySlug, page, intro }: Catego
           categoryId={category.id}
         />
 
-        <PromoBanner />
+        <PromoBanner banners={bannersAt(banners, "promo_banner")} />
 
         <ProductSection
           titleKey="recommendedTitle"

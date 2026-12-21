@@ -31,6 +31,7 @@ import {
   sameProducts,
   sortCategoriesBySize,
 } from "@/lib/homeSelection";
+import { bannersAt } from "@/lib/bannerLink";
 import { collectionPath } from "@/lib/collections";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
@@ -60,8 +61,9 @@ export default async function HomePage({ lang }: { lang: Locale }) {
     getBrands(),
     // Feeds the hero ad cards + "En solde" / "Populaires" — unchanged.
     getProducts({ per_page: PRODUCT_FETCH_CAP }),
-    // Not fatal if it fails — the hero falls back to its static slide.
-    getBanners("homepage").catch(() => []),
+    // Every banner slot of the page in one request (admin: Bannières).
+    // Not fatal if it fails — the slots just stay empty.
+    getBanners().catch(() => []),
     // Admin-picked products for the two hero ad cards; falls back below.
     getHomepageAdSettings().catch(() => ({ flash_sacrifice_product: null, mystery_box_product: null })),
     // Admin-configured sections, appended after the automatic rows.
@@ -107,6 +109,8 @@ export default async function HomePage({ lang }: { lang: Locale }) {
   const mysteryBoxProduct = adSettings.mystery_box_product;
 
   const [showcaseA, showcaseB, showcaseC] = showcases;
+  const adSlotOne = bannersAt(banners, "homepage_ad_1");
+  const adSlotTwo = bannersAt(banners, "homepage_ad_2");
 
   return (
     <div className={styles.page}>
@@ -119,11 +123,18 @@ export default async function HomePage({ lang }: { lang: Locale }) {
         <h1 className={styles.visuallyHidden}>{getDictionary(lang).seo.homeHeading}</h1>
 
         {/* ── Unchanged: hero, mobile categories, "En solde", "Populaires" ── */}
+        {/* The side ad slots show their admin banners when there are some,
+            else the flash-sale / mystery-box cards. */}
         <HeroSection
           categories={categories}
-          banners={banners}
-          adSlotOneContent={flashProduct ? <FlashSacrificeCard product={flashProduct} /> : undefined}
-          adSlotTwoContent={<MysteryBoxCard product={mysteryBoxProduct} />}
+          banners={bannersAt(banners, "homepage")}
+          mobileBanners={bannersAt(banners, "homepage_mobile")}
+          adSlotOne={adSlotOne}
+          adSlotTwo={adSlotTwo}
+          adSlotOneContent={
+            adSlotOne.length === 0 && flashProduct ? <FlashSacrificeCard product={flashProduct} /> : undefined
+          }
+          adSlotTwoContent={adSlotTwo.length === 0 ? <MysteryBoxCard product={mysteryBoxProduct} /> : undefined}
         />
 
         <CategoryList categories={categories} />
@@ -143,13 +154,16 @@ export default async function HomePage({ lang }: { lang: Locale }) {
         />
 
         {/* ── Marketplace layout (replaces the old paginated catalogue) ── */}
-        <StripBanners />
+        <StripBanners banners={bannersAt(banners, "home_strip")} />
 
         <CategoryGrid categories={sortCategoriesBySize(categories)} />
 
         <RecommendedSection fallback={recommendedFallback} viewAllHref={collectionPath("pourVous")} />
 
-        <PromoCarousel />
+        <PromoCarousel
+          slides={bannersAt(banners, "home_promo")}
+          side={bannersAt(banners, "home_promo_side")[0]}
+        />
 
         {dailyDeals.length > 0 && (
           <ProductSection
@@ -163,7 +177,7 @@ export default async function HomePage({ lang }: { lang: Locale }) {
           />
         )}
 
-        <WideBanner />
+        <WideBanner banners={bannersAt(banners, "home_wide")} />
 
         {showBestSellers && (
           <ProductSection
@@ -176,7 +190,7 @@ export default async function HomePage({ lang }: { lang: Locale }) {
 
         {showcaseA && <CategoryShowcase index={0} {...showcaseA} />}
 
-        <DealBanners />
+        <DealBanners banners={bannersAt(banners, "home_deal")} />
 
         {newArrivals.length > 0 && (
           <ProductSection
@@ -194,7 +208,7 @@ export default async function HomePage({ lang }: { lang: Locale }) {
 
         {showcaseC && <CategoryShowcase index={2} {...showcaseC} />}
 
-        <PromoBanner />
+        <PromoBanner banners={bannersAt(banners, "promo_banner")} />
 
         {lowPrices.length > 0 && (
           <ProductSection

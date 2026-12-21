@@ -145,6 +145,11 @@
     grid-template-columns: minmax(0, 1fr) 300px;
   }
 
+  /* No side panel in the admin: the carousel takes the whole row. */
+  .promo.single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .side {
     display: block;
   }

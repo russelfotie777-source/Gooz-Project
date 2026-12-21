@@ -4,7 +4,6 @@ import ProductAdBanner from "@/components/ProductAdBanner/ProductAdBanner";
 import ProductDetail from "@/components/ProductDetail/ProductDetail";
 import ProductSection from "@/components/ProductSection/ProductSection";
 import RecentlyViewedSection from "@/components/RecentlyViewedSection/RecentlyViewedSection";
-import { staticAssetUrl } from "@/lib/api";
 import type { Banner, Product, ProductReviews } from "@/lib/types";
 import styles from "./ProductPage.module.css";
 
@@ -20,9 +19,7 @@ interface ProductPageProps {
    *  in `relatedProducts`/`alsoViewedProducts` — see the product page's own
    *  data fetching. */
   brandProducts: Product[];
-  /** Admin-managed (location "product"). Falls back to the static default
-   *  banner below when the admin hasn't added any yet, so this spot is
-   *  never empty. */
+  /** Admin-managed (location "product"). Nothing shown when empty. */
   adBanners: Banner[];
   /** Already-approved reviews only, with their average/count (see
    *  ReviewController::index). */
@@ -43,14 +40,11 @@ export default function ProductPage({
       <Header variant="detail" />
 
       <main className={styles.main}>
-        <div className={styles.adBanner}>
-          {adBanners.length > 0 ? (
+        {adBanners.length > 0 && (
+          <div className={styles.adBanner}>
             <ProductAdBanner banners={adBanners} />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={staticAssetUrl("product/ad-banner.jpg")} alt="" className={styles.adBannerImage} />
-          )}
-        </div>
+          </div>
+        )}
 
         <ProductDetail product={product} reviews={reviews} />
 
