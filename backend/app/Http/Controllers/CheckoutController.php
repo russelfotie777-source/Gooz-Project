@@ -17,6 +17,7 @@ use App\Services\Orders\OrderCancellation;
 use App\Services\Payments\PaymentGatewayManager;
 use App\Services\Payments\PaymentOutcomeUnknownException;
 use App\Services\Payments\PaymentUserException;
+use App\Services\StaffAlerts;
 use App\Support\MobileMoneyNumber;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -255,6 +256,14 @@ class CheckoutController extends Controller
         // for an order that exists and holds stock, and a re-submission
         // would hand it back without ever starting its payment.
         if ($isNewOrder) {
+            // The admin team: a cash order is to prepare right away (an
+            // online one only once paid, see PaymentStatusApplier), and the
+            // stock it just took may have run low. Never throws.
+            if (! $isOnline) {
+                StaffAlerts::orderToPrepare($order);
+            }
+            StaffAlerts::stockAfterOrder($order);
+
             // "Order received" only for a cash order, which is final now. An
             // online one isn't until it's paid: the shopper is told then
             // (PaymentStatusApplier, "Votre paiement a été confirmé"), not

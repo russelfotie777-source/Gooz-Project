@@ -6,6 +6,7 @@ use App\Jobs\SendPushNotificationJob;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentIncident;
+use App\Services\StaffAlerts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -102,6 +103,10 @@ class PaymentStatusApplier
             if ($mapped === 'payé' && $order->status === 'en_attente') {
                 $order->update(['status' => 'confirmée']);
                 $this->clearPurchasedCartItems($order);
+
+                // Now an order to prepare for the admin team (sent once
+                // this transaction commits — see StaffAlerts).
+                StaffAlerts::orderToPrepare($order);
 
                 if ($order->user && ! $order->user->trashed()) {
                     $title = 'Commande '.$order->order_reference;

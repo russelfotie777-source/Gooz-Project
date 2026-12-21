@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\StaffAlerts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -106,7 +107,7 @@ class PaymentIncident extends Model
         ] + $details);
 
         try {
-            static::query()->updateOrCreate(
+            $incident = static::query()->updateOrCreate(
                 ['payment_id' => $payment->id, 'type' => $type],
                 [
                     'order_id' => $payment->order_id,
@@ -117,6 +118,21 @@ class PaymentIncident extends Model
                     'resolution_note' => null,
                 ]
             );
+
+            // New ones only: a re-check recording the same incident again
+            // shouldn't ring the admin team a second time.
+            if ($incident->wasRecentlyCreated) {
+                StaffAlerts::send(
+                    StaffAlerts::PAYMENT_INCIDENT,
+                    'Incident de paiement à traiter',
+                    implode(' · ', array_filter([
+                        $details['order_reference'] ?? null,
+                        StaffAlerts::amount($payment->amount),
+                        self::LABELS[$type] ?? $type,
+                    ])),
+                    '/dashboard/incidents-paiement'
+                );
+            }
         } catch (\Throwable $e) {
             Log::error('payment_incident_record_failed', [
                 'payment_id' => $payment->id,

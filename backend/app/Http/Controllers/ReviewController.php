@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Review\StoreReviewRequest;
 use App\Http\Resources\ReviewResource;
 use App\Models\Product;
+use App\Services\StaffAlerts;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ReviewController extends Controller
@@ -71,6 +73,15 @@ class ReviewController extends Controller
 
             throw $e;
         }
+
+        $author = $user?->name ?? $review->guest_name ?? 'Un visiteur';
+        $comment = $review->comment ? ' — « '.Str::limit($review->comment, 80).' »' : '';
+        StaffAlerts::send(
+            StaffAlerts::REVIEW,
+            'Nouvel avis à modérer',
+            "{$author} · {$review->rating}/5 sur {$product->name}{$comment}",
+            '/dashboard/avis'
+        );
 
         return new ReviewResource($review->fresh('user'));
     }

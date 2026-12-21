@@ -42,6 +42,9 @@ class User extends Authenticatable
      */
     public const FULL_ACCESS_ROLES = ['admin', 'super_admin', 'manager'];
 
+    /** Every role that reaches the admin panel (see isAdmin()). */
+    public const STAFF_ROLES = ['admin', 'super_admin', 'manager', 'gestionnaire', 'staff', 'stagiaire', 'comptable'];
+
     /**
      * True for every staff role that should reach the admin panel at all.
      * What each of those roles can actually *do* once inside is decided by
@@ -49,7 +52,7 @@ class User extends Authenticatable
      */
     public function isAdmin(): bool
     {
-        return in_array($this->role, ['admin', 'super_admin', 'manager', 'gestionnaire', 'staff', 'stagiaire', 'comptable'], true);
+        return in_array($this->role, self::STAFF_ROLES, true);
     }
 
     /**

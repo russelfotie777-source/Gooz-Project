@@ -18,7 +18,7 @@ class StatsController extends Controller
 
     private const PENDING_STATUS = 'en_attente';
 
-    private const LOW_STOCK_THRESHOLD = 5;
+    public const LOW_STOCK_THRESHOLD = 5;
 
     private const LOW_STOCK_LIMIT = 10;
 

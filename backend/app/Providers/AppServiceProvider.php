@@ -38,6 +38,10 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
         }
 
+        // Any staff role, whatever its permissions (e.g. its own
+        // notification bell).
+        Gate::define('access-admin', fn (User $user) => $user->isAdmin());
+
         ProductVariant::observe(ProductVariantObserver::class);
 
         // Keyed by phone+IP, not just IP: a blanket per-IP limit would let

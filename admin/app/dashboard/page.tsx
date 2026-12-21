@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Bell,
   Calendar,
   CheckCircle2,
   Clock,
@@ -12,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { apiFetch, clearToken } from "@/lib/api";
+import { unregisterPushToken } from "@/lib/alerts/push";
 
 type Overview = {
   total_orders: number;
@@ -90,6 +90,8 @@ export default function DashboardPage() {
 
   async function handleLogout() {
     try {
+      // Before /logout: removing the push token needs the session.
+      await unregisterPushToken();
       await apiFetch("/logout", { method: "POST" });
     } finally {
       clearToken();
@@ -114,9 +116,6 @@ export default function DashboardPage() {
   return (
     <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
       <div className="mb-6 flex items-center justify-end gap-4">
-        <button className="text-white/40 transition-colors hover:text-white/70">
-          <Bell className="h-5 w-5" />
-        </button>
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xs font-semibold">
           {me ? initials(me.name) : "..."}
         </div>

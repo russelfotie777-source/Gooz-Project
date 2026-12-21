@@ -12,7 +12,11 @@ class DeviceTokenController extends Controller
     {
         $token = DeviceToken::updateOrCreate(
             ['token' => $request->validated('token')],
-            ['user_id' => $request->user()->id, 'platform' => $request->validated('platform')]
+            [
+                'user_id' => $request->user()->id,
+                'platform' => $request->validated('platform'),
+                'app' => DeviceToken::APP_STOREFRONT,
+            ]
         );
 
         return response()->json(['id' => $token->id], 201);
