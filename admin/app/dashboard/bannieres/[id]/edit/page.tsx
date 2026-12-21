@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { BannerForm, BannerFormValues } from "@/components/banner-form";
+import type { BannerLinkType, BannerLocation } from "@/lib/bannerLocations";
 
 type BannerDetail = {
   id: number;
@@ -13,10 +14,11 @@ type BannerDetail = {
   description: string | null;
   show_overlay: boolean;
   image: string;
-  link_type: "external" | "product";
+  mobile_image: string | null;
+  link_type: BannerLinkType;
   link_url: string | null;
   product: { id: number; name: string } | null;
-  location: "homepage" | "homepage_ad_1" | "homepage_ad_2" | "category" | "search" | "checkout" | "product";
+  location: BannerLocation;
   starts_at: string | null;
   ends_at: string | null;
   is_active: boolean;
@@ -85,6 +87,7 @@ export default function EditBannerPage() {
         <BannerForm
           initial={initial}
           existingImage={banner.image}
+          existingMobileImage={banner.mobile_image}
           submitting={submitting}
           error={error}
           submitLabel="Enregistrer"

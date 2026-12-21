@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { resolveMediaUrl } from "@/lib/api";
-import LocaleLink from "@/lib/i18n/LocaleLink";
-import { productPath } from "@/lib/productUrl";
+import { BannerLink, BannerPicture } from "@/components/BannerImage/BannerImage";
 import { sampleEdgeColor } from "@/lib/sampleEdgeColor";
 import type { Banner } from "@/lib/types";
 import styles from "./ProductAdBanner.module.css";
@@ -28,34 +27,11 @@ const DRAG_ENGAGE_PX = 6;
 const FALLBACK_HALO = "rgba(255, 149, 0, 0.35)";
 
 function BannerSlide({ banner }: { banner: Banner }) {
-  const image = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={resolveMediaUrl(banner.image)} alt={banner.title} className={styles.slideImage} draggable={false} />
+  return (
+    <BannerLink banner={banner} className={styles.slideLink} draggable={false}>
+      <BannerPicture banner={banner} className={styles.slideImage} draggable={false} />
+    </BannerLink>
   );
-
-  if (banner.link_type === "product" && banner.product) {
-    return (
-      <LocaleLink href={productPath(banner.product)} className={styles.slideLink} draggable={false}>
-        {image}
-      </LocaleLink>
-    );
-  }
-
-  if (banner.link_url) {
-    return (
-      <a
-        href={banner.link_url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.slideLink}
-        draggable={false}
-      >
-        {image}
-      </a>
-    );
-  }
-
-  return <div className={styles.slideLink}>{image}</div>;
 }
 
 // Unlike the hero carousel, this slot never crops (object-fit: cover) or

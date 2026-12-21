@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { resolveMediaUrl } from "@/lib/api";
+import { BannerLink, BannerPicture } from "@/components/BannerImage/BannerImage";
 import type { Banner } from "@/lib/types";
 import styles from "./AdBannerCarousel.module.css";
 
@@ -49,12 +49,8 @@ export default function AdBannerCarousel({ banners }: AdBannerCarouselProps) {
   if (!banner) return null;
 
   return (
-    <div className={styles.frame}>
-      <img
-        src={resolveMediaUrl(banner.image)}
-        alt={banner.title}
-        className={`${styles.image} ${fading ? styles.imageFading : ""}`}
-      />
-    </div>
+    <BannerLink banner={banner} className={styles.frame}>
+      <BannerPicture banner={banner} className={`${styles.image} ${fading ? styles.imageFading : ""}`} />
+    </BannerLink>
   );
 }

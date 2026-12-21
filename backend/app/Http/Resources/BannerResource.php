@@ -15,6 +15,7 @@ class BannerResource extends JsonResource
             'description' => $this->description,
             'show_overlay' => $this->show_overlay,
             'image' => $this->image,
+            'mobile_image' => $this->mobile_image,
             'link_url' => $this->link_url,
             'link_type' => $this->link_type,
             'product' => new ProductResource($this->whenLoaded('product')),

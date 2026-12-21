@@ -195,19 +195,40 @@ export interface HomepageAdSetting {
   mystery_box_product: Product | null;
 }
 
+/** Every banner slot of the site — see Banner::LOCATIONS in the backend. */
+export type BannerLocation =
+  | "homepage"
+  | "homepage_mobile"
+  | "homepage_ad_1"
+  | "homepage_ad_2"
+  | "home_strip"
+  | "home_promo"
+  | "home_promo_side"
+  | "home_wide"
+  | "home_deal"
+  | "promo_banner"
+  | "category"
+  | "product"
+  | "search"
+  | "checkout";
+
 export interface Banner {
   id: number;
   title: string;
   description: string | null;
   show_overlay: boolean;
   image: string;
+  /** Optional narrower image for phones (<640px). */
+  mobile_image: string | null;
+  /** internal: a path of this site ("/boutique", "#nouveautes"). */
   link_url: string | null;
-  link_type: "external" | "product";
+  link_type: "none" | "internal" | "external" | "product";
   product: Product | null;
-  location: "homepage" | "homepage_ad_1" | "homepage_ad_2" | "category" | "search" | "checkout" | "product";
+  location: BannerLocation;
   position: number;
-  starts_at: string;
-  ends_at: string;
+  /** null = no limit. */
+  starts_at: string | null;
+  ends_at: string | null;
   is_active: boolean;
 }
 

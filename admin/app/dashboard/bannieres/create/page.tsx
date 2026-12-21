@@ -1,14 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { BannerForm } from "@/components/banner-form";
+import { isBannerLocation } from "@/lib/bannerLocations";
 
+// useSearchParams needs a Suspense boundary to prerender the page.
 export default function CreateBannerPage() {
+  return (
+    <Suspense>
+      <CreateBanner />
+    </Suspense>
+  );
+}
+
+function CreateBanner() {
   const router = useRouter();
+  // "Ajouter" from a slot of the list preselects that slot.
+  const requested = useSearchParams().get("location");
+  const location = isBannerLocation(requested) ? requested : undefined;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
@@ -44,6 +57,7 @@ export default function CreateBannerPage() {
 
       <BannerForm
         key={formKey}
+        initial={location ? { location } : undefined}
         submitting={submitting}
         error={error}
         showAddAnother

@@ -1,13 +1,19 @@
-import { staticAssetUrl } from "@/lib/api";
+import { BannerLink, BannerPicture } from "@/components/BannerImage/BannerImage";
+import type { Banner } from "@/lib/types";
 import styles from "./PromoBanner.module.css";
 
-// Figma desktop node 907:1490 (real ad creative). The mobile frame's
-// equivalent (node 973:2388) was left empty in the design, but the same
-// creative reads fine at mobile width, so it's shown responsively here too.
-export default function PromoBanner() {
+// Bottom ad banner of the homepage and the category pages (Figma desktop
+// node 907:1490) — admin slot "promo_banner". Nothing when it's empty.
+export default function PromoBanner({ banners }: { banners: Banner[] }) {
+  if (banners.length === 0) return null;
+
   return (
-    <div className={styles.wrapper}>
-      <img src={staticAssetUrl("promo/camon-banner.png")} alt="Publicité CAMON Slim" className={styles.image} />
-    </div>
+    <>
+      {banners.map((banner) => (
+        <BannerLink key={banner.id} banner={banner} className={styles.wrapper}>
+          <BannerPicture banner={banner} className={styles.image} />
+        </BannerLink>
+      ))}
+    </>
   );
 }

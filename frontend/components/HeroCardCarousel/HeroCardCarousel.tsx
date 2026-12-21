@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { resolveMediaUrl, staticAssetUrl } from "@/lib/api";
-import LocaleLink from "@/lib/i18n/LocaleLink";
-import { productPath } from "@/lib/productUrl";
+import { BannerLink, BannerPicture } from "@/components/BannerImage/BannerImage";
 import type { Banner } from "@/lib/types";
 import styles from "./HeroCardCarousel.module.css";
 
@@ -15,9 +13,8 @@ const AUTO_ADVANCE_MS = 3500;
 const PAUSE_AFTER_INTERACTION_MS = 5000;
 
 interface HeroCardCarouselProps {
-  /** Admin-managed (location "homepage") — appended after DEFAULT_CARDS
-   *  below, never replacing them (same "slide 0 is always the brand slide"
-   *  convention HeroBanner already uses for desktop). */
+  /** Admin-managed: the phone cards (location "homepage_mobile") first,
+   *  then the desktop carousel's banners (location "homepage"). */
   banners: Banner[];
 }
 
@@ -30,14 +27,6 @@ interface HeroCardCarouselProps {
 // exactly as it was — see HeroSection.module.css, which hides .heroWrapper
 // (HeroBanner's wrapper) below 1024px and this component's own wrapper
 // above it, instead of either component touching the other's markup.
-const DEFAULT_CARDS = [
-  { id: "default-1", image: staticAssetUrl("hero/card-welcome.avif"), alt: "Bienvenue chez Shopitech — 15% de cashback" },
-  { id: "default-2", image: staticAssetUrl("hero/hero-blender.avif"), alt: "Blender Hisense" },
-  { id: "default-3", image: staticAssetUrl("hero/hero-asus.avif"), alt: "ASUS ZenBook Pro" },
-  { id: "default-4", image: staticAssetUrl("hero/hero-hp.avif"), alt: "HP Spectre X360" },
-  { id: "default-5", image: staticAssetUrl("hero/hero-airpod.avif"), alt: "AirPods Pro " },
-  { id: "default-6", image: staticAssetUrl("hero/hero-souris.avif"), alt: "Souris Logitech" },
-];
 
 export default function HeroCardCarousel({ banners }: HeroCardCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -70,49 +59,15 @@ export default function HeroCardCarousel({ banners }: HeroCardCarouselProps) {
     pausedUntilRef.current = Date.now() + PAUSE_AFTER_INTERACTION_MS;
   }
 
+  if (banners.length === 0) return null;
+
   return (
     <div className={styles.track} ref={trackRef} onPointerDown={pauseAutoplay} onWheel={pauseAutoplay}>
-      {DEFAULT_CARDS.map((card) => (
-        <div className={styles.card} key={card.id}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={card.image} alt={card.alt} className={styles.cardImage} />
-        </div>
+      {banners.map((banner, i) => (
+        <BannerLink banner={banner} className={styles.card} key={banner.id}>
+          <BannerPicture banner={banner} loading={i < 2 ? "eager" : "lazy"} className={styles.cardImage} />
+        </BannerLink>
       ))}
-
-      {banners.map((banner) => {
-        const image = (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={resolveMediaUrl(banner.image)} alt={banner.title} className={styles.cardImage} />
-        );
-
-        if (banner.link_type === "product" && banner.product) {
-          return (
-            <LocaleLink href={productPath(banner.product)} className={styles.card} key={banner.id}>
-              {image}
-            </LocaleLink>
-          );
-        }
-
-        if (banner.link_url) {
-          return (
-            <a
-              href={banner.link_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.card}
-              key={banner.id}
-            >
-              {image}
-            </a>
-          );
-        }
-
-        return (
-          <div className={styles.card} key={banner.id}>
-            {image}
-          </div>
-        );
-      })}
     </div>
   );
 }
