@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, X } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
 
 type ProductOption = { id: number; name: string };
 
@@ -29,7 +30,7 @@ function ProductPicker({
   onSelect: (product: ProductOption) => void;
   onClear: () => void;
 }) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [results, setResults] = useState<ProductOption[]>([]);
 
   useEffect(() => {

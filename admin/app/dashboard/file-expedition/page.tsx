@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 
@@ -43,9 +45,9 @@ const PAYMENT_STYLES: Record<string, string> = {
 export default function FileExpeditionPage() {
   const [deliveries, setDeliveries] = useState<Delivery[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Delivery>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [statusFilter, setStatusFilter] = useUrlState("status");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

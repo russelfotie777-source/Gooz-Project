@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
 
 type LedgerEntry = {
@@ -33,8 +35,8 @@ const MOVEMENT_COLORS: Record<string, string> = {
 export default function JournalInventairePage() {
   const [entries, setEntries] = useState<LedgerEntry[] | null>(null);
   const [meta, setMeta] = useState<Paginated<LedgerEntry>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [search, setSearch] = useUrlState("q");
   const [movementType, setMovementType] = useState("");
   const [error, setError] = useState<string | null>(null);
 

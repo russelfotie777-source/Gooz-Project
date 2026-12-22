@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
 type Section = {
@@ -47,7 +48,7 @@ export default function HomepageSectionsPage() {
   const [sections, setSections] = useState<Section[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Section>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [reordering, setReordering] = useState(false);

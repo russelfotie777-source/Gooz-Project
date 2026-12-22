@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Search, Trash2 } from "lucide-react";
 import { apiDownload, apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
 import { Toast } from "@/components/toast";
 
@@ -27,9 +29,9 @@ export default function NewsletterPage() {
   const [subscribers, setSubscribers] = useState<Subscriber[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Subscriber>["meta"] | null>(null);
   const [counts, setCounts] = useState<Counts | null>(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageParam();
   const [tab, setTab] = useState<Tab>("active");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [reloadKey, setReloadKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);

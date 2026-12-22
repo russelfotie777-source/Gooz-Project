@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 
 type StockRow = {
   id: number;
@@ -17,8 +19,8 @@ type StockRow = {
 export default function StocksPage() {
   const [stocks, setStocks] = useState<StockRow[] | null>(null);
   const [meta, setMeta] = useState<Paginated<StockRow>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

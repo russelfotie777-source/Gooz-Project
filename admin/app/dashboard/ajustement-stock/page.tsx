@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
 
@@ -33,7 +34,7 @@ export default function AjustementStockPage() {
   const [adjustments, setAdjustments] = useState<Adjustment[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Adjustment>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useUrlState("status");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
 

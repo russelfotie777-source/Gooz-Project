@@ -17,6 +17,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { CreateTicketModal } from "@/components/create-ticket-modal";
 import { UserStatusModal } from "@/components/user-status-modal";
 
@@ -67,9 +69,9 @@ function relativeTime(iso: string): string {
 export default function ClientsPage() {
   const [clients, setClients] = useState<Client[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Client>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageParam();
   const [tab, setTab] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [ticketFor, setTicketFor] = useState<Client | null>(null);

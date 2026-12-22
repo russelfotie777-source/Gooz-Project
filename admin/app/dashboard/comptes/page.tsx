@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
 type Account = {
@@ -38,7 +39,7 @@ export default function ComptesPage() {
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Account>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [type, setType] = useState("");
+  const [type, setType] = useUrlState("type");
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 

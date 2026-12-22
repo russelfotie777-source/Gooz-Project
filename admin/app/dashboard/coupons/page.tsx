@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
 type Coupon = {
@@ -24,7 +25,7 @@ export default function CouponsPage() {
   const [coupons, setCoupons] = useState<Coupon[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Coupon>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
 

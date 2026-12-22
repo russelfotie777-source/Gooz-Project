@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Plus, Search, X } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
 import { CreateTicketModal } from "@/components/create-ticket-modal";
 
@@ -110,11 +112,11 @@ function ClientPickerModal({ onClose, onPick }: { onClose: () => void; onPick: (
 export default function TicketsPage() {
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Ticket>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
-  const [priority, setPriority] = useState("");
-  const [category, setCategory] = useState("");
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [status, setStatus] = useUrlState("status");
+  const [priority, setPriority] = useUrlState("priority");
+  const [category, setCategory] = useUrlState("category");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [pickingClient, setPickingClient] = useState(false);
   const [creatingFor, setCreatingFor] = useState<ClientOption | null>(null);

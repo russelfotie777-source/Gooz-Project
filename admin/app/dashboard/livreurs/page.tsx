@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Plus, Search, UserMinus } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
 
 type Livreur = {
   id: number;
@@ -31,7 +32,7 @@ const STATUS_COLORS: Record<string, string> = {
 export default function LivreursPage() {
   const router = useRouter();
   const [livreurs, setLivreurs] = useState<Livreur[] | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);

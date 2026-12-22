@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, XCircle } from "lucide-react";
 import { CheckCircle2, Eye } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 
 type AddressRow = {
   id: number;
@@ -19,8 +21,8 @@ type AddressRow = {
 export default function AdressesClientsPage() {
   const [addresses, setAddresses] = useState<AddressRow[] | null>(null);
   const [meta, setMeta] = useState<Paginated<AddressRow>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

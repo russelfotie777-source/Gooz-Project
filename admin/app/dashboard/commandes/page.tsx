@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import { confirmOrderStatusChange } from "@/lib/confirmStatusChange";
@@ -40,9 +42,9 @@ const PAYMENT_STYLES: Record<string, string> = {
 export default function CommandesPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Order>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [statusFilter, setStatusFilter] = useUrlState("status");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 

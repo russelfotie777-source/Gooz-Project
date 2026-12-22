@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 
 type AlertRow = {
   product_id: number;
@@ -24,8 +26,8 @@ export default function AlertesStockPage() {
   const [meta, setMeta] = useState<AlertsResponse["meta"] | null>(null);
   const [outOfStock, setOutOfStock] = useState(0);
   const [threshold, setThreshold] = useState<number | null>(null);
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
