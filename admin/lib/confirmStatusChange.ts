@@ -1,3 +1,5 @@
+import { confirmDialog } from "@/lib/confirmDialog";
+
 // Order and delivery statuses that are hard to undo: picking one by mistake in
 // a dropdown (one stray click) cancels or closes an order for real, so the
 // admin has to confirm first. Other statuses change straight away.
@@ -15,7 +17,7 @@ const DELIVERY_MESSAGES: Record<string, (reference: string) => string> = {
 };
 
 async function ask(message: string | undefined): Promise<boolean> {
-  return message ? window.confirm(message) : true;
+  return message ? confirmDialog(message) : true;
 }
 
 export function confirmOrderStatusChange(reference: string, status: string): Promise<boolean> {

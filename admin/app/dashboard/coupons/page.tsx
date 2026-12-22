@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -62,7 +63,7 @@ export default function CouponsPage() {
   }
 
   async function deleteCoupon(id: number) {
-    if (!confirm("Supprimer ce coupon ?")) return;
+    if (!(await confirmDialog("Supprimer ce coupon ?"))) return;
     try {
       await apiFetch(`/admin/coupons/${id}`, { method: "DELETE" });
       setCoupons((prev) => prev?.filter((c) => c.id !== id) ?? null);

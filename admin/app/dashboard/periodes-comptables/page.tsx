@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate as formatDateTime } from "@/lib/format";
 
 type Period = {
@@ -47,7 +48,7 @@ export default function PeriodesComptablesPage() {
   useEffect(load, [page]);
 
   async function deletePeriod(id: number) {
-    if (!confirm("Supprimer cette période comptable ?")) return;
+    if (!(await confirmDialog("Supprimer cette période comptable ?"))) return;
     try {
       await apiFetch(`/admin/accounting-periods/${id}`, { method: "DELETE" });
       setPeriods((prev) => prev?.filter((p) => p.id !== id) ?? null);

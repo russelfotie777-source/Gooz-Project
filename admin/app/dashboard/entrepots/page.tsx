@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 
 type Warehouse = {
   id: number;
@@ -51,7 +52,7 @@ export default function EntrepotsPage() {
   }
 
   async function deleteWarehouse(id: number) {
-    if (!confirm("Supprimer cet emplacement ?")) return;
+    if (!(await confirmDialog("Supprimer cet emplacement ?"))) return;
     try {
       await apiFetch(`/admin/warehouses/${id}`, { method: "DELETE" });
       setWarehouses((prev) => prev?.filter((w) => w.id !== id) ?? null);

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, XCircle } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -101,7 +102,7 @@ export default function FactureAchatDetailPage() {
 
   async function cancelInvoice() {
     if (!invoice) return;
-    if (!confirm("Annuler cette facture d'achat ? La quantité facturable de la commande sera restaurée.")) return;
+    if (!(await confirmDialog("Annuler cette facture d'achat ? La quantité facturable de la commande sera restaurée."))) return;
     setBusy(true);
     try {
       await apiFetch(`/admin/purchase-invoices/${invoice.id}/cancel`, { method: "POST" });

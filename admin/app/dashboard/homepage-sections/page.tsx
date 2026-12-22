@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -108,7 +109,7 @@ export default function HomepageSectionsPage() {
   }
 
   async function deleteSection(id: number) {
-    if (!confirm("Supprimer cette section ?")) return;
+    if (!(await confirmDialog("Supprimer cette section ?"))) return;
     try {
       await apiFetch(`/admin/homepage-sections/${id}`, { method: "DELETE" });
       setSections((prev) => prev?.filter((s) => s.id !== id) ?? null);

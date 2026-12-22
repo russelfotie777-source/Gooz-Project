@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatAmount as formatAmountWithCurrency, formatDate } from "@/lib/format";
@@ -51,7 +52,7 @@ export default function SessionsCaissePage() {
   useEffect(load, [page, status]);
 
   async function deleteSession(id: number) {
-    if (!confirm("Supprimer cette session de caisse ?")) return;
+    if (!(await confirmDialog("Supprimer cette session de caisse ?"))) return;
     try {
       await apiFetch(`/admin/cash-sessions/${id}`, { method: "DELETE" });
       setSessions((prev) => prev?.filter((s) => s.id !== id) ?? null);

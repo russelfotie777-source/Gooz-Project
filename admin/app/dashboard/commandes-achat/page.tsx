@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
@@ -47,7 +48,7 @@ export default function CommandesAchatPage() {
   useEffect(load, [page, status]);
 
   async function deleteOrder(id: number) {
-    if (!confirm("Supprimer cette commande d'achat ?")) return;
+    if (!(await confirmDialog("Supprimer cette commande d'achat ?"))) return;
     try {
       await apiFetch(`/admin/purchase-orders/${id}`, { method: "DELETE" });
       setOrders((prev) => prev?.filter((o) => o.id !== id) ?? null);

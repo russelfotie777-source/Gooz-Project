@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -58,7 +59,7 @@ export default function FournisseursPage() {
   }
 
   async function deleteSupplier(id: number) {
-    if (!confirm("Supprimer ce fournisseur ?")) return;
+    if (!(await confirmDialog("Supprimer ce fournisseur ?"))) return;
     try {
       await apiFetch(`/admin/suppliers/${id}`, { method: "DELETE" });
       setSuppliers((prev) => prev?.filter((s) => s.id !== id) ?? null);

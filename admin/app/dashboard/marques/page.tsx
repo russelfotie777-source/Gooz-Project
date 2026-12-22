@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -59,7 +60,7 @@ export default function MarquesPage() {
   }
 
   async function deleteBrand(id: number) {
-    if (!confirm("Supprimer cette marque ?")) return;
+    if (!(await confirmDialog("Supprimer cette marque ?"))) return;
     try {
       await apiFetch(`/brands/${id}`, { method: "DELETE" });
       setBrands((prev) => prev?.filter((b) => b.id !== id) ?? null);
@@ -74,7 +75,7 @@ export default function MarquesPage() {
   }
 
   async function deleteSelected() {
-    if (!confirm(`Supprimer ${selected.size} marque(s) ?`)) return;
+    if (!(await confirmDialog(`Supprimer ${selected.size} marque(s) ?`))) return;
     const ids = Array.from(selected);
     try {
       await Promise.all(ids.map((id) => apiFetch(`/brands/${id}`, { method: "DELETE" })));

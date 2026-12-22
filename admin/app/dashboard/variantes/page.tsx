@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { Toast } from "@/components/toast";
@@ -79,7 +80,7 @@ export default function VariantesPage() {
   }
 
   async function deleteVariant(id: number) {
-    if (!confirm("Supprimer cette variante ?")) return;
+    if (!(await confirmDialog("Supprimer cette variante ?"))) return;
     try {
       await apiFetch(`/variants/${id}`, { method: "DELETE" });
       setVariants((prev) => prev?.filter((v) => v.id !== id) ?? null);
@@ -95,7 +96,7 @@ export default function VariantesPage() {
 
   async function bulkDelete() {
     setBulkOpen(false);
-    if (!confirm(`Supprimer ${selected.size} variante(s) ?`)) return;
+    if (!(await confirmDialog(`Supprimer ${selected.size} variante(s) ?`))) return;
     const ids = Array.from(selected);
     try {
       await Promise.all(ids.map((id) => apiFetch(`/variants/${id}`, { method: "DELETE" })));

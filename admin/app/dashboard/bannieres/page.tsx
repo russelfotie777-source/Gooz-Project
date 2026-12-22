@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { BANNER_SLOTS, type BannerLinkType, type BannerLocation } from "@/lib/bannerLocations";
 
 type Banner = {
@@ -85,7 +86,7 @@ export default function BannersPage() {
   }
 
   async function deleteBanner(id: number) {
-    if (!confirm("Supprimer cette bannière ?")) return;
+    if (!(await confirmDialog("Supprimer cette bannière ?"))) return;
     try {
       await apiFetch(`/banners/${id}`, { method: "DELETE" });
       setBanners((prev) => prev?.filter((b) => b.id !== id) ?? null);

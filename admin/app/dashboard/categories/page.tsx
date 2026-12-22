@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -76,7 +77,7 @@ export default function CategoriesPage() {
   }
 
   async function deleteCategory(id: number) {
-    if (!confirm("Supprimer cette catégorie ?")) return;
+    if (!(await confirmDialog("Supprimer cette catégorie ?"))) return;
     try {
       await apiFetch(`/categories/${id}`, { method: "DELETE" });
       setCategories((prev) => prev?.filter((c) => c.id !== id) ?? null);
@@ -91,7 +92,7 @@ export default function CategoriesPage() {
   }
 
   async function deleteSelected() {
-    if (!confirm(`Supprimer ${selected.size} catégorie(s) ?`)) return;
+    if (!(await confirmDialog(`Supprimer ${selected.size} catégorie(s) ?`))) return;
     const ids = Array.from(selected);
     try {
       await Promise.all(ids.map((id) => apiFetch(`/categories/${id}`, { method: "DELETE" })));

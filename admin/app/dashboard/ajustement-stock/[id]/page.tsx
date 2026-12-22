@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -76,7 +77,7 @@ export default function AjustementStockDetailPage() {
   useEffect(load, [adjustmentId]);
 
   async function applyAdjustment() {
-    if (!confirm("Appliquer cet ajustement ? Le stock sera modifié immédiatement et l'ajustement sera verrouillé."))
+    if (!(await confirmDialog("Appliquer cet ajustement ? Le stock sera modifié immédiatement et l'ajustement sera verrouillé.")))
       return;
     setError(null);
     setBusy(true);
@@ -94,7 +95,7 @@ export default function AjustementStockDetailPage() {
   }
 
   async function deleteAdjustment() {
-    if (!confirm("Supprimer cet ajustement (brouillon) ?")) return;
+    if (!(await confirmDialog("Supprimer cet ajustement (brouillon) ?"))) return;
     setBusy(true);
     try {
       await apiFetch(`/admin/stock-adjustments/${adjustmentId}`, { method: "DELETE" });

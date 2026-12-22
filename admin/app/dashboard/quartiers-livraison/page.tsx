@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -55,7 +56,7 @@ export default function QuartiersLivraisonPage() {
   }, [page, search, cityId]);
 
   async function deleteNeighborhood(id: number) {
-    if (!confirm("Supprimer ce quartier ?")) return;
+    if (!(await confirmDialog("Supprimer ce quartier ?"))) return;
     try {
       await apiFetch(`/admin/neighborhoods/${id}`, { method: "DELETE" });
       setNeighborhoods((prev) => prev?.filter((n) => n.id !== id) ?? null);

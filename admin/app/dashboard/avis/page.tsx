@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Star, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate } from "@/lib/format";
 import { Toast } from "@/components/toast";
 
@@ -63,7 +64,7 @@ export default function AvisPage() {
   }
 
   async function reject(review: Review) {
-    if (!confirm(`Supprimer définitivement l'avis de ${authorName(review)} ?`)) return;
+    if (!(await confirmDialog(`Supprimer définitivement l'avis de ${authorName(review)} ?`))) return;
     setBusyId(review.id);
     try {
       await apiFetch(`/admin/reviews/${review.id}`, { method: "DELETE" });

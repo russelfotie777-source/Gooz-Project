@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Search, Trash2 } from "lucide-react";
 import { apiDownload, apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
@@ -77,7 +78,7 @@ export default function NewsletterPage() {
   }
 
   async function handleDelete(subscriber: Subscriber) {
-    if (!confirm(`Supprimer définitivement ${subscriber.email} de la newsletter ?`)) return;
+    if (!(await confirmDialog(`Supprimer définitivement ${subscriber.email} de la newsletter ?`))) return;
     try {
       await apiFetch(`/admin/newsletter-subscribers/${subscriber.id}`, { method: "DELETE" });
       setToast(`${subscriber.email} a été supprimé.`);

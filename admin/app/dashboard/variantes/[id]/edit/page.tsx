@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight, ImageOff, Star, Trash2, UploadCloud } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { VariantForm } from "@/components/variant-form";
 
@@ -92,7 +93,7 @@ export default function EditVariantPage() {
   }
 
   async function deleteImage(imageId: number) {
-    if (!confirm("Supprimer cette image ?")) return;
+    if (!(await confirmDialog("Supprimer cette image ?"))) return;
     try {
       await apiFetch(`/images/${imageId}`, { method: "DELETE" });
       load();

@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { Toast } from "@/components/toast";
@@ -75,7 +76,7 @@ export default function ProduitsPage() {
   }
 
   async function deleteProduct(id: number) {
-    if (!confirm("Supprimer ce produit ?")) return;
+    if (!(await confirmDialog("Supprimer ce produit ?"))) return;
     try {
       await apiFetch(`/products/${id}`, { method: "DELETE" });
       setProducts((prev) => prev?.filter((p) => p.id !== id) ?? null);
@@ -109,7 +110,7 @@ export default function ProduitsPage() {
 
   async function bulkDelete() {
     setBulkOpen(false);
-    if (!confirm(`Supprimer ${selected.size} produit(s) ?`)) return;
+    if (!(await confirmDialog(`Supprimer ${selected.size} produit(s) ?`))) return;
     const ids = Array.from(selected);
     try {
       await Promise.all(ids.map((id) => apiFetch(`/products/${id}`, { method: "DELETE" })));

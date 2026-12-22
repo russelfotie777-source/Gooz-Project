@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, ChevronRight, CircleAlert, KeyRound, Loader2, PlugZap, Radio } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate } from "@/lib/format";
 
 // Admin "Agrégateurs de paiement": which payment aggregator new online
@@ -80,7 +81,7 @@ export default function PaymentProvidersPage() {
     const stillPending = current?.pending_payments
       ? `\n\n${current.pending_payments} paiement(s) en cours resteront suivis par ${current.label}.`
       : "";
-    if (!confirm(`Basculer tous les nouveaux paiements en ligne vers ${provider.label} ?${stillPending}`)) return;
+    if (!(await confirmDialog(`Basculer tous les nouveaux paiements en ligne vers ${provider.label} ?${stillPending}`))) return;
     setSwitching(provider.key);
     setError(null);
     setSuccess(null);

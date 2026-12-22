@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, XCircle } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatAmount, formatDate as formatDateTime } from "@/lib/format";
@@ -54,7 +55,7 @@ export default function ExpensesPage() {
   useEffect(load, [page, status]);
 
   async function cancelExpense(id: number) {
-    if (!confirm("Annuler cette dépense ?")) return;
+    if (!(await confirmDialog("Annuler cette dépense ?"))) return;
     try {
       await apiFetch(`/admin/expenses/${id}/cancel`, { method: "POST" });
       load();

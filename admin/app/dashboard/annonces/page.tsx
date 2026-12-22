@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 
 type Announcement = {
   id: number;
@@ -45,7 +46,7 @@ export default function AnnouncementsPage() {
   }
 
   async function deleteAnnouncement(id: number) {
-    if (!confirm("Supprimer cette annonce ?")) return;
+    if (!(await confirmDialog("Supprimer cette annonce ?"))) return;
     try {
       await apiFetch(`/admin/announcements/${id}`, { method: "DELETE" });
       setAnnouncements((prev) => prev?.filter((a) => a.id !== id) ?? null);

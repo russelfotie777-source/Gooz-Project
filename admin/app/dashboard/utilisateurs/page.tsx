@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate as formatDateTime } from "@/lib/format";
 
 type StaffRole = "admin" | "super_admin" | "manager" | "gestionnaire" | "staff" | "stagiaire" | "comptable" | "delivery";
@@ -77,7 +78,7 @@ export default function UtilisateursPage() {
   }
 
   async function removeUser(user: StaffUser) {
-    if (!confirm(`Supprimer le compte de ${user.name} ?`)) return;
+    if (!(await confirmDialog(`Supprimer le compte de ${user.name} ?`))) return;
     setBusyId(user.id);
     try {
       await apiFetch(`/admin/users/${user.id}`, { method: "DELETE" });

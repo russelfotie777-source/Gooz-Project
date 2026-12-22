@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
@@ -58,9 +59,9 @@ export default function AjustementStockPage() {
 
     const warehouseName = warehouses.find((w) => String(w.id) === bulkWarehouseId)?.name ?? "cet entrepôt";
     if (
-      !confirm(
+      !(await confirmDialog(
         `Mettre TOUS les produits/variantes de ${warehouseName} à ${bulkQuantity} unité(s) ? Cette action modifie le stock immédiatement.`
-      )
+      ))
     ) {
       return;
     }
@@ -95,7 +96,7 @@ export default function AjustementStockPage() {
   useEffect(load, [page, status]);
 
   async function deleteAdjustment(id: number) {
-    if (!confirm("Supprimer cet ajustement (brouillon) ?")) return;
+    if (!(await confirmDialog("Supprimer cet ajustement (brouillon) ?"))) return;
     try {
       await apiFetch(`/admin/stock-adjustments/${id}`, { method: "DELETE" });
       setAdjustments((prev) => prev?.filter((a) => a.id !== id) ?? null);

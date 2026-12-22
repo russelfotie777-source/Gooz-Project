@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -80,7 +81,7 @@ export default function ComptesPage() {
   }
 
   async function deleteAccount(id: number) {
-    if (!confirm("Supprimer ce compte ?")) return;
+    if (!(await confirmDialog("Supprimer ce compte ?"))) return;
     try {
       await apiFetch(`/admin/accounts/${id}`, { method: "DELETE" });
       setAccounts((prev) => prev?.filter((a) => a.id !== id) ?? null);

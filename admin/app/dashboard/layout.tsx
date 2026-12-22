@@ -8,6 +8,7 @@ import { apiFetch, clearToken } from "@/lib/api";
 import { LogoWordmark } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
 import { CommandPalette, isMacPlatform } from "@/components/command-palette";
+import { ConfirmDialogHost } from "@/components/confirm-dialog";
 import { unregisterPushToken } from "@/lib/alerts/push";
 import { findActiveNavItem, NAV_SECTIONS, visibleNavSections } from "@/lib/nav";
 import { canAccessAdminPanel } from "@/lib/roles";
@@ -218,6 +219,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </div>
 
       {paletteOpen && <CommandPalette sections={visibleSections} onClose={() => setPaletteOpen(false)} />}
+      <ConfirmDialogHost />
     </div>
   );
 }

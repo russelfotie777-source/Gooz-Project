@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 
 type Account = {
@@ -69,7 +70,7 @@ export default function EditComptePage() {
   }
 
   async function handleDelete() {
-    if (!confirm("Supprimer ce compte ?")) return;
+    if (!(await confirmDialog("Supprimer ce compte ?"))) return;
     try {
       await apiFetch(`/admin/accounts/${accountId}`, { method: "DELETE" });
       goBack();

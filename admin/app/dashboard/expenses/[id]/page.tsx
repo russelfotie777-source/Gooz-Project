@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, XCircle } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -69,7 +70,7 @@ export default function ExpenseDetailPage() {
 
   async function cancelExpense() {
     if (!expense) return;
-    if (!confirm("Annuler cette dépense ?")) return;
+    if (!(await confirmDialog("Annuler cette dépense ?"))) return;
     setBusy(true);
     try {
       await apiFetch(`/admin/expenses/${expense.id}/cancel`, { method: "POST" });

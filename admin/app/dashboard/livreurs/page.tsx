@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Plus, Search, UserMinus } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 
 type Livreur = {
@@ -53,7 +54,7 @@ export default function LivreursPage() {
   }, [search]);
 
   async function removeDriverRole(livreur: Livreur) {
-    if (!confirm(`Retirer le rôle livreur à ${livreur.name} ? Le compte redevient un compte client.`)) return;
+    if (!(await confirmDialog(`Retirer le rôle livreur à ${livreur.name} ? Le compte redevient un compte client.`))) return;
     setBusyId(livreur.id);
     try {
       await apiFetch(`/admin/users/${livreur.id}/role`, {

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, UserMinus } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -109,7 +110,7 @@ export default function LivreurDetailPage() {
 
   async function removeDriverRole() {
     if (!livreur) return;
-    if (!confirm(`Retirer le rôle livreur à ${livreur.name} ? Le compte redevient un compte client.`)) return;
+    if (!(await confirmDialog(`Retirer le rôle livreur à ${livreur.name} ? Le compte redevient un compte client.`))) return;
     setBusy(true);
     try {
       await apiFetch(`/admin/users/${livreurId}/role`, {

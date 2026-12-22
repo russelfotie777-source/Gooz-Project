@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { formatAmount as formatAmountWithCurrency, formatDate as formatDateTime } from "@/lib/format";
 
@@ -77,7 +78,7 @@ export default function SessionCaisseDetailPage() {
 
   async function closeSession(e: React.FormEvent) {
     e.preventDefault();
-    if (!confirm("Fermer cette session de caisse ? Cette action est définitive.")) return;
+    if (!(await confirmDialog("Fermer cette session de caisse ? Cette action est définitive."))) return;
 
     setError(null);
     setBusy(true);
