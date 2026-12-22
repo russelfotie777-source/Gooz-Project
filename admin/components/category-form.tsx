@@ -6,6 +6,7 @@ import { IntroSection } from "@/components/intro-section";
 
 export type CategoryFormValues = {
   name: string;
+  name_en: string;
   slug: string;
   description: string;
   description_en: string;
@@ -41,6 +42,7 @@ export function CategoryForm({
   onSubmit: (formData: FormData, addAnother: boolean) => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
+  const [nameEn, setNameEn] = useState(initial?.name_en ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -65,6 +67,9 @@ export function CategoryForm({
     const formData = new FormData();
     formData.set("name", name);
     formData.set("slug", slug || slugify(name));
+    // Empty = not translated: the English site shows the French name and
+    // Google only indexes the French category page.
+    formData.set("name_en", nameEn.trim());
     // Always sent, even empty: clearing the field removes the text (the API
     // turns "" into null).
     formData.set("description", description.trim());
@@ -95,6 +100,20 @@ export function CategoryForm({
               onChange={(e) => handleNameChange(e.target.value)}
               className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none focus:border-brand-orange/60"
             />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Nom en anglais</label>
+            <input
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              placeholder="ex: Phones & tablets"
+              className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+            />
+            <p className="mt-1 text-xs text-white/30">
+              Affiché sur le site en anglais. Vide = le nom français est affiché et seule la page française est
+              indexée par Google.
+            </p>
           </div>
 
           <div>

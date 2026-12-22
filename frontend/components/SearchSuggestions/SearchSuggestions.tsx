@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getProducts } from "@/lib/api";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { formatPrice, getDisplayVariant } from "@/lib/pricing";
 import { productPath } from "@/lib/productUrl";
@@ -27,6 +28,7 @@ const SUGGESTION_COUNT = 5;
 // "did you mean" behavior only has to exist in one place.
 export default function SearchSuggestions({ query, onSelect }: SearchSuggestionsProps) {
   const dict = useDictionary();
+  const lang = useLang();
   const trimmed = query.trim();
   const [results, setResults] = useState<Product[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "ready">("idle");
@@ -90,7 +92,7 @@ export default function SearchSuggestions({ query, onSelect }: SearchSuggestions
                     )}
                   </span>
                   <span className={styles.itemText}>
-                    <span className={styles.itemName}>{product.name}</span>
+                    <span className={styles.itemName}>{localizedName(product, lang)}</span>
                     {variant && <span className={styles.itemPrice}>{formatPrice(variant.price)}</span>}
                   </span>
                 </LocaleLink>

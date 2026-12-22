@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addCartItem, ApiValidationError, trackProductView } from "@/lib/api";
 import { getSession } from "@/lib/auth";
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { addGuestCartItem } from "@/lib/guestCart";
 import { WhatsAppIcon, WHATSAPP_NUMBER } from "@/components/WhatsAppButton/WhatsAppButton";
 import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizeProduct } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice, getDisplayVariant } from "@/lib/pricing";
@@ -40,9 +41,11 @@ interface ProductDetailProps {
 // feature badges and the two accordions only exist in the desktop design —
 // mobile stops at description + buy button + reviews (see .module.css).
 
-export default function ProductDetail({ product, reviews }: ProductDetailProps) {
+export default function ProductDetail({ product: rawProduct, reviews }: ProductDetailProps) {
   const dict = useDictionary();
   const lang = useLang();
+  // Texts in the page language (English when translated, else French).
+  const product = useMemo(() => localizeProduct(rawProduct, lang), [rawProduct, lang]);
   const router = useLocaleRouter();
   const averageRating = reviews.summary.count > 0 ? reviews.summary.average : null;
   const formattedAverage =

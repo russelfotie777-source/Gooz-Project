@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { formatPrice } from "@/lib/pricing";
 import CheckoutMobileShell from "./CheckoutMobileShell";
@@ -16,6 +17,7 @@ const PLACEHOLDER_IMAGE = "/images/placeholder-product.svg";
 
 export default function CheckoutDeliveryStep() {
   const dict = useDictionary();
+  const lang = useLang();
   const router = useLocaleRouter();
   const {
     isAddressComplete,
@@ -71,7 +73,7 @@ export default function CheckoutDeliveryStep() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={image?.image_url ?? PLACEHOLDER_IMAGE}
-                    alt={item.product.name}
+                    alt={localizedName(item.product, lang)}
                     className={styles.image}
                     onError={(e) => {
                       if (e.currentTarget.src.endsWith(PLACEHOLDER_IMAGE)) return;
@@ -80,7 +82,7 @@ export default function CheckoutDeliveryStep() {
                   />
                 </div>
                 <div className={styles.summaryInfo}>
-                  <p className={styles.summaryName}>{item.product.name}</p>
+                  <p className={styles.summaryName}>{localizedName(item.product, lang)}</p>
                   <p className={styles.summaryPrice}>{formatPrice(item.line_total)}</p>
                 </div>
               </div>

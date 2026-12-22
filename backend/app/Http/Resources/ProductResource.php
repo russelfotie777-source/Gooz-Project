@@ -12,12 +12,20 @@ class ProductResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            // English texts (null = not translated yet; see the migration
+            // that added them). The storefront picks per page language.
+            'name_en' => $this->name_en,
             'slug' => $this->slug,
             'description' => $this->description,
             'meta_description' => $this->meta_description,
+            'description_en' => $this->description_en,
+            'meta_description_en' => $this->meta_description_en,
             'specifications' => $this->specifications ?? [],
+            'specifications_en' => $this->specifications_en ?? [],
             'product_details' => $this->product_details,
+            'product_details_en' => $this->product_details_en,
             'more_info' => $this->more_info,
+            'more_info_en' => $this->more_info_en,
             'price_from' => $this->whenLoaded('variants', function () {
                 $prices = $this->variants->map(
                     fn ($variant) => $variant->is_promotion && $variant->promo_price

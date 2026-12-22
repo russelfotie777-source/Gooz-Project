@@ -4,6 +4,7 @@ import { useState } from "react";
 import Footer from "@/components/Footer/Footer";
 import Header from "@/components/Header/Header";
 import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import {
   computeOrderSubtotal,
@@ -86,7 +87,7 @@ export default function OrderHistoryDesktop() {
                         {order.items.map((item, index) => (
                           <li key={index} className={styles.itemRow}>
                             <div className={styles.itemInfo}>
-                              <p className={styles.itemName}>{item.product.name}</p>
+                              <p className={styles.itemName}>{localizedName(item.product, lang)}</p>
                               {item.variant?.display_name && (
                                 <p className={styles.itemVariant}>{item.variant.display_name}</p>
                               )}

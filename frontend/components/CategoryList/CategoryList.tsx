@@ -1,7 +1,8 @@
 "use client";
 
 import type { Category } from "@/lib/types";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import styles from "./CategoryList.module.css";
 
@@ -11,6 +12,7 @@ interface CategoryListProps {
 
 export default function CategoryList({ categories }: CategoryListProps) {
   const dict = useDictionary();
+  const lang = useLang();
 
   return (
     <nav className={styles.wrapper} aria-label={dict.home.categoriesNav}>
@@ -22,10 +24,10 @@ export default function CategoryList({ categories }: CategoryListProps) {
                 {category.image ? (
                   <img src={category.image} alt="" className={styles.cardImage} />
                 ) : (
-                  <span className={styles.cardInitial}>{category.name.charAt(0).toUpperCase()}</span>
+                  <span className={styles.cardInitial}>{localizedName(category, lang).charAt(0).toUpperCase()}</span>
                 )}
               </span>
-              <span className={styles.label}>{category.name}</span>
+              <span className={styles.label}>{localizedName(category, lang)}</span>
             </LocaleLink>
           </li>
         ))}

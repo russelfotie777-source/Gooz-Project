@@ -16,7 +16,8 @@ class CategoryController extends Controller
     // v2: entries now carry products_count — bumping the key means a stale
     // pre-count cache entry is simply never read again after deploy.
     // v3: entries now carry description / description_en.
-    public const CACHE_KEY = 'public:categories:v3';
+    // v4: and name_en.
+    public const CACHE_KEY = 'public:categories:v4';
 
     public function index(): AnonymousResourceCollection
     {

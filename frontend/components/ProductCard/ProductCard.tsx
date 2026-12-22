@@ -1,12 +1,13 @@
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { addCartItem } from "@/lib/api";
 import { getSession } from "@/lib/auth";
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { loadFavoriteIds, onFavoritesUpdated, toggleFavorite } from "@/lib/favoritesStore";
 import { addGuestCartItem } from "@/lib/guestCart";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
+import { localizeProduct } from "@/lib/localize";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { savePendingCartIntent } from "@/lib/pendingCartIntent";
 import { formatAmount, formatPrice, getDisplayVariant } from "@/lib/pricing";
@@ -59,13 +60,16 @@ function isRecent(createdAt: string): boolean {
 }
 
 export default function ProductCard({
-  product,
+  product: rawProduct,
   layout = "row",
   swipeable = true,
   onAddToCart,
   onToggleWishlist,
 }: ProductCardProps) {
   const dict = useDictionary();
+  const lang = useLang();
+  // Name/description in the page language (lib/localize.ts).
+  const product = useMemo(() => localizeProduct(rawProduct, lang), [rawProduct, lang]);
   const router = useLocaleRouter();
   const [cartStatus, setCartStatus] = useState<"idle" | "adding" | "added">("idle");
   const addedTimer = useRef<number | null>(null);

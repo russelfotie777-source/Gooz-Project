@@ -18,6 +18,15 @@ export type ProductFormValues = {
   specifications: ProductSpecificationValue[];
   product_details: string;
   more_info: string;
+  // English version for the /en pages of the site. Empty = not translated:
+  // the English page then shows the French text and Google is told to only
+  // index the French one.
+  name_en: string;
+  description_en: string;
+  meta_description_en: string;
+  specifications_en: ProductSpecificationValue[];
+  product_details_en: string;
+  more_info_en: string;
 };
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
@@ -40,6 +49,75 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
 
 const inputClass =
   "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60";
+
+// Rows left half-filled by the admin (e.g. a label typed with no value yet)
+// are dropped rather than sent: the backend requires both when a row is
+// present at all (specifications.*.value is required_with:specifications),
+// so this avoids a confusing 422 for what's really a draft row.
+function completeRows(rows: ProductSpecificationValue[]): ProductSpecificationValue[] {
+  return rows.filter((row) => row.label.trim() && row.value.trim());
+}
+
+function SpecificationRows({
+  rows,
+  onChange,
+  emptyText,
+  labelPlaceholder,
+  valuePlaceholder,
+  addLabel,
+}: {
+  rows: ProductSpecificationValue[];
+  onChange: (rows: ProductSpecificationValue[]) => void;
+  emptyText: string;
+  labelPlaceholder: string;
+  valuePlaceholder: string;
+  addLabel: string;
+}) {
+  function update(index: number, field: "label" | "value", fieldValue: string) {
+    onChange(rows.map((row, i) => (i === index ? { ...row, [field]: fieldValue } : row)));
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        {rows.length === 0 && <p className="text-sm text-white/30">{emptyText}</p>}
+        {rows.map((row, index) => (
+          <div key={index} className="flex items-center gap-2">
+            <input
+              value={row.label}
+              onChange={(e) => update(index, "label", e.target.value)}
+              placeholder={labelPlaceholder}
+              className={`${inputClass} w-2/5`}
+            />
+            <input
+              value={row.value}
+              onChange={(e) => update(index, "value", e.target.value)}
+              placeholder={valuePlaceholder}
+              className={inputClass}
+            />
+            <button
+              type="button"
+              onClick={() => onChange(rows.filter((_, i) => i !== index))}
+              className="rounded p-2 text-red-400 hover:bg-white/10"
+              aria-label="Supprimer cette ligne"
+              title="Supprimer cette ligne"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => onChange([...rows, { label: "", value: "" }])}
+        className="mt-2 flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/5"
+      >
+        <Plus className="h-3.5 w-3.5" />
+        {addLabel}
+      </button>
+    </>
+  );
+}
 
 export function ProductForm({
   categories,
@@ -74,21 +152,19 @@ export function ProductForm({
   );
   const [productDetails, setProductDetails] = useState(initial?.product_details ?? "");
   const [moreInfo, setMoreInfo] = useState(initial?.more_info ?? "");
+  const [nameEn, setNameEn] = useState(initial?.name_en ?? "");
+  const [descriptionEn, setDescriptionEn] = useState(initial?.description_en ?? "");
+  const [metaDescriptionEn, setMetaDescriptionEn] = useState(initial?.meta_description_en ?? "");
+  const [specificationsEn, setSpecificationsEn] = useState<ProductSpecificationValue[]>(
+    initial?.specifications_en ?? []
+  );
+  const [productDetailsEn, setProductDetailsEn] = useState(initial?.product_details_en ?? "");
+  const [moreInfoEn, setMoreInfoEn] = useState(initial?.more_info_en ?? "");
+
+  const englishTranslated = nameEn.trim() !== "" && descriptionEn.trim() !== "";
 
   function toggleCategory(id: string) {
     setCategoryIds((prev) => (prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]));
-  }
-
-  function addSpecificationRow() {
-    setSpecifications((prev) => [...prev, { label: "", value: "" }]);
-  }
-
-  function updateSpecificationRow(index: number, field: "label" | "value", fieldValue: string) {
-    setSpecifications((prev) => prev.map((row, i) => (i === index ? { ...row, [field]: fieldValue } : row)));
-  }
-
-  function removeSpecificationRow(index: number) {
-    setSpecifications((prev) => prev.filter((_, i) => i !== index));
   }
 
   function buildPayload(): Record<string, unknown> {
@@ -100,14 +176,15 @@ export function ProductForm({
       is_active: isActive,
       description: description || null,
       meta_description: metaDescription || null,
-      // Rows left half-filled by the admin (e.g. a label typed with no
-      // value yet) are dropped rather than sent — the backend requires
-      // both when a row is present at all (specifications.*.value is
-      // required_with:specifications), so this avoids a confusing 422 for
-      // what's really just a draft row still being filled in.
-      specifications: specifications.filter((row) => row.label.trim() && row.value.trim()),
+      specifications: completeRows(specifications),
       product_details: productDetails || null,
       more_info: moreInfo || null,
+      name_en: nameEn.trim() || null,
+      description_en: descriptionEn.trim() || null,
+      meta_description_en: metaDescriptionEn.trim() || null,
+      specifications_en: completeRows(specificationsEn),
+      product_details_en: productDetailsEn.trim() || null,
+      more_info_en: moreInfoEn.trim() || null,
     };
   }
 
@@ -233,43 +310,14 @@ export function ProductForm({
 
         <div className="mb-5">
           <label className="mb-1.5 block text-sm text-white/70">Spécifications</label>
-          <div className="flex flex-col gap-2">
-            {specifications.length === 0 && (
-              <p className="text-sm text-white/30">Aucune spécification — la section sera générée automatiquement.</p>
-            )}
-            {specifications.map((row, index) => (
-              <div key={index} className="flex items-center gap-2">
-                <input
-                  value={row.label}
-                  onChange={(e) => updateSpecificationRow(index, "label", e.target.value)}
-                  placeholder="Poids"
-                  className={`${inputClass} w-2/5`}
-                />
-                <input
-                  value={row.value}
-                  onChange={(e) => updateSpecificationRow(index, "value", e.target.value)}
-                  placeholder="350 g"
-                  className={inputClass}
-                />
-                <button
-                  type="button"
-                  onClick={() => removeSpecificationRow(index)}
-                  className="rounded p-2 text-red-400 hover:bg-white/10"
-                  aria-label="Supprimer cette ligne"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={addSpecificationRow}
-            className="mt-2 flex items-center gap-1 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Ajouter une spécification
-          </button>
+          <SpecificationRows
+            rows={specifications}
+            onChange={setSpecifications}
+            emptyText="Aucune spécification — la section sera générée automatiquement."
+            labelPlaceholder="Poids"
+            valuePlaceholder="350 g"
+            addLabel="Ajouter une spécification"
+          />
         </div>
 
         <div className="mb-5">
@@ -292,6 +340,95 @@ export function ProductForm({
             placeholder="Garantie, retours, service après-vente propres à ce produit..."
             className={inputClass}
           />
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-6">
+        <div className="mb-1 flex flex-wrap items-center gap-2">
+          <h2 className="text-sm font-semibold text-white/70">Version anglaise (site en anglais)</h2>
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+              englishTranslated ? "bg-emerald-500/10 text-emerald-400" : "bg-brand-orange/10 text-brand-orange"
+            }`}
+          >
+            {englishTranslated ? "Traduit" : "Non traduit"}
+          </span>
+        </div>
+        <p className="mb-5 text-xs text-white/40">
+          Affichée sur les pages /en du site. Tant que le titre et la description anglais sont vides, la page anglaise
+          montre le texte français et Google n&apos;indexe que la page française. Un champ anglais laissé vide reprend
+          le texte français.
+        </p>
+
+        <div className="grid grid-cols-1 gap-5">
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Titre (anglais)</label>
+            <input
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              placeholder="Samsung TV"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Description (anglais)</label>
+            <textarea
+              value={descriptionEn}
+              onChange={(e) => setDescriptionEn(e.target.value)}
+              rows={5}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Méta-description SEO (anglais)</label>
+            <textarea
+              value={metaDescriptionEn}
+              onChange={(e) => setMetaDescriptionEn(e.target.value.slice(0, 300))}
+              rows={2}
+              maxLength={300}
+              placeholder="Short summary shown in Google results. Empty = the English description above is reused."
+              className={inputClass}
+            />
+            <p className={`mt-1 text-xs ${metaDescriptionEn.length > 160 ? "text-brand-orange" : "text-white/30"}`}>
+              {metaDescriptionEn.length}/160 caractères recommandés (300 max)
+            </p>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Spécifications (anglais)</label>
+            <SpecificationRows
+              rows={specificationsEn}
+              onChange={setSpecificationsEn}
+              emptyText="Aucune — les spécifications françaises sont affichées."
+              labelPlaceholder="Weight"
+              valuePlaceholder="350 g"
+              addLabel="Ajouter une spécification"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Détails du produit (anglais)</label>
+            <textarea
+              value={productDetailsEn}
+              onChange={(e) => setProductDetailsEn(e.target.value)}
+              rows={4}
+              placeholder="One paragraph per line."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-sm text-white/70">Plus d&apos;information (anglais)</label>
+            <textarea
+              value={moreInfoEn}
+              onChange={(e) => setMoreInfoEn(e.target.value)}
+              rows={4}
+              placeholder="Warranty, returns, after-sales service specific to this product..."
+              className={inputClass}
+            />
+          </div>
         </div>
       </div>
 

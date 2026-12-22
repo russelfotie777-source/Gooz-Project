@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getBrands, getCategories, getProductsPage } from "@/lib/api";
 import { COLLECTIONS } from "@/lib/collections";
-import { locales } from "@/lib/i18n/config";
+import { locales, type Locale } from "@/lib/i18n/config";
+import { availableLocales, isCategoryTranslated, isProductTranslated } from "@/lib/localize";
 import { productPath } from "@/lib/productUrl";
 import { hreflangAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -29,10 +30,12 @@ function localizedUrl(locale: string, path: string): string {
 
 // Same fr/en/x-default set as each page's own <link rel="alternate"> tags
 // (lib/seo.ts), made absolute — sitemaps don't resolve relative URLs.
-function alternates(path: string) {
+// `available`: a product or category not translated yet only exists in
+// French (lib/localize.ts) — its English URL is left out, like its hreflang.
+function alternates(path: string, available: readonly Locale[] = locales) {
   return {
     languages: Object.fromEntries(
-      Object.entries(hreflangAlternates(path)).map(([hreflang, href]) => [hreflang, `${SITE_URL}${href}`])
+      Object.entries(hreflangAlternates(path, available)).map(([hreflang, href]) => [hreflang, `${SITE_URL}${href}`])
     ),
   };
 }
@@ -74,15 +77,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  const categoryEntries: MetadataRoute.Sitemap = categories.flatMap((category) =>
-    locales.map((locale) => ({
+  const categoryEntries: MetadataRoute.Sitemap = categories.flatMap((category) => {
+    const available = availableLocales(isCategoryTranslated(category));
+
+    return available.map((locale) => ({
       url: localizedUrl(locale, `categories/${category.slug}`),
       lastModified: category.updated_at,
       changeFrequency: "weekly" as const,
       priority: 0.8,
-      alternates: alternates(`categories/${category.slug}`),
-    }))
-  );
+      alternates: alternates(`categories/${category.slug}`, available),
+    }));
+  });
 
   const brandEntries: MetadataRoute.Sitemap = brands.flatMap((brand) =>
     locales.map((locale) => ({
@@ -106,13 +111,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const productEntries: MetadataRoute.Sitemap = products.flatMap((product) => {
     const path = productPath(product).replace(/^\//, "");
+    const available = availableLocales(isProductTranslated(product));
 
-    return locales.map((locale) => ({
+    return available.map((locale) => ({
       url: localizedUrl(locale, path),
       lastModified: product.updated_at,
       changeFrequency: "weekly" as const,
       priority: 0.7,
-      alternates: alternates(path),
+      alternates: alternates(path, available),
     }));
   });
 

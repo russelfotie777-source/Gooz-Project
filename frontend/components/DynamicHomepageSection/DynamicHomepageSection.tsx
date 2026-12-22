@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import ProductCard from "@/components/ProductCard/ProductCard";
 import { SlideshowConductor } from "@/lib/slideshowConductor";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import type { HomepageSection } from "@/lib/types";
 import styles from "./DynamicHomepageSection.module.css";
@@ -20,6 +21,7 @@ interface DynamicHomepageSectionProps {
 // products (see HomepageSectionController::present() on the backend).
 export default function DynamicHomepageSection({ section }: DynamicHomepageSectionProps) {
   const dict = useDictionary();
+  const lang = useLang();
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScroll, setCanScroll] = useState(false);
   const isHorizontal = section.display_layout === "horizontal_list";
@@ -89,10 +91,10 @@ export default function DynamicHomepageSection({ section }: DynamicHomepageSecti
                     {category.image ? (
                       <Image src={category.image} alt="" fill sizes="72px" className={styles.cardImage} />
                     ) : (
-                      <span className={styles.cardInitial}>{category.name.charAt(0).toUpperCase()}</span>
+                      <span className={styles.cardInitial}>{localizedName(category, lang).charAt(0).toUpperCase()}</span>
                     )}
                   </span>
-                  <span className={styles.cardName}>{category.name}</span>
+                  <span className={styles.cardName}>{localizedName(category, lang)}</span>
                 </LocaleLink>
               ))}
 

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { Category } from "@/lib/types";
+import { useLang } from "@/lib/i18n/I18nProvider";
 import LocaleLink from "@/lib/i18n/LocaleLink";
+import { localizedName } from "@/lib/localize";
 import styles from "./CategoriesBar.module.css";
 
 interface CategoriesBarProps {
@@ -161,6 +163,7 @@ export default function CategoriesBar({ categories, label }: CategoriesBarProps)
 }
 
 function CategoryLinks({ categories, ariaHidden }: { categories: Category[]; ariaHidden?: boolean }) {
+  const lang = useLang();
   return (
     <div className={styles.itemSet} aria-hidden={ariaHidden || undefined}>
       {categories.map((category, index) => (
@@ -172,7 +175,7 @@ function CategoryLinks({ categories, ariaHidden }: { categories: Category[]; ari
           draggable={false}
         >
           {category.image && <img src={category.image} alt="" className={styles.categoryIcon} draggable={false} />}
-          <span className={styles.categoryLabel}>{category.name}</span>
+          <span className={styles.categoryLabel}>{localizedName(category, lang)}</span>
         </LocaleLink>
       ))}
     </div>

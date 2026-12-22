@@ -15,6 +15,7 @@ type Category = {
   image: string | null;
   description: string | null;
   description_en: string | null;
+  name_en: string | null;
   is_active: boolean;
 };
 
@@ -66,6 +67,7 @@ export default function EditCategoryPage() {
             slug: category.slug,
             description: category.description ?? "",
             description_en: category.description_en ?? "",
+            name_en: category.name_en ?? "",
             is_active: category.is_active,
           }}
           existingImage={category.image}

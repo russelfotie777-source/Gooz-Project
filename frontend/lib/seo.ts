@@ -11,17 +11,26 @@ export function localizedPath(lang: Locale, path: string): string {
 // x-default tells search engines which version to show a visitor whose
 // language matches none of the listed ones — French, the site's default
 // locale (same fallback proxy.ts uses for a bare "/").
-export function hreflangAlternates(path: string): Record<string, string> {
+// `available` = languages the page really exists in (lib/localize.ts): a
+// product not translated yet only lists French.
+export function hreflangAlternates(path: string, available: readonly Locale[] = locales): Record<string, string> {
   return {
-    ...Object.fromEntries(locales.map((locale) => [locale, localizedPath(locale, path)])),
+    ...Object.fromEntries(available.map((locale) => [locale, localizedPath(locale, path)])),
     "x-default": localizedPath(defaultLocale, path),
   };
 }
 
-export function canonicalAlternates(lang: Locale, path: string) {
+// A language the page doesn't exist in yet (an English URL of a product
+// not translated: same French content) points its canonical at the French
+// page, so only that one gets indexed.
+export function canonicalLocale(lang: Locale, available: readonly Locale[] = locales): Locale {
+  return available.includes(lang) ? lang : defaultLocale;
+}
+
+export function canonicalAlternates(lang: Locale, path: string, available: readonly Locale[] = locales) {
   return {
-    canonical: localizedPath(lang, path),
-    languages: hreflangAlternates(path),
+    canonical: localizedPath(canonicalLocale(lang, available), path),
+    languages: hreflangAlternates(path, available),
   };
 }
 
@@ -73,8 +82,15 @@ export interface ShareImage {
 export function openGraphFor(
   lang: Locale,
   path: string,
-  opts: { title?: string; description?: string; images?: ShareImage[] | "file" } = {}
+  opts: {
+    title?: string;
+    description?: string;
+    images?: ShareImage[] | "file";
+    available?: readonly Locale[];
+  } = {}
 ) {
+  const available = opts.available ?? locales;
+  const ogLang = canonicalLocale(lang, available);
   const images =
     opts.images === "file"
       ? {}
@@ -83,9 +99,9 @@ export function openGraphFor(
   return {
     siteName: SITE_NAME,
     type: "website" as const,
-    locale: OG_LOCALES[lang],
-    alternateLocale: locales.filter((locale) => locale !== lang).map((locale) => OG_LOCALES[locale]),
-    url: localizedPath(lang, path),
+    locale: OG_LOCALES[ogLang],
+    alternateLocale: available.filter((locale) => locale !== ogLang).map((locale) => OG_LOCALES[locale]),
+    url: localizedPath(ogLang, path),
     title: opts.title,
     description: opts.description,
     ...images,
@@ -101,18 +117,20 @@ interface PageMetadataInput {
   description: string;
   images?: ShareImage[] | "file";
   robots?: Metadata["robots"];
+  /** Languages the page really exists in (default: all) — see lib/localize.ts. */
+  available?: readonly Locale[];
 }
 
 // One call per indexable page: title, description, canonical + hreflang and
 // a complete openGraph, always consistent with each other.
-export function pageMetadata({ lang, path, title, description, images, robots }: PageMetadataInput): Metadata {
+export function pageMetadata({ lang, path, title, description, images, robots, available }: PageMetadataInput): Metadata {
   const plainTitle = typeof title === "string" ? title : title.absolute;
 
   return {
     title,
     description,
-    alternates: canonicalAlternates(lang, path),
-    openGraph: openGraphFor(lang, path, { title: plainTitle, description, images }),
+    alternates: canonicalAlternates(lang, path, available),
+    openGraph: openGraphFor(lang, path, { title: plainTitle, description, images, available }),
     ...(robots ? { robots } : {}),
   };
 }

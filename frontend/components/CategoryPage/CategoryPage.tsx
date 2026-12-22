@@ -9,6 +9,8 @@ import Footer from "@/components/Footer/Footer";
 import PageIntro from "@/components/PageIntro/PageIntro";
 import { bannersAt } from "@/lib/bannerLink";
 import { getBanners, getCategories, getProducts, getProductsPage } from "@/lib/api";
+import type { Locale } from "@/lib/i18n/config";
+import { localizedName } from "@/lib/localize";
 import styles from "./CategoryPage.module.css";
 
 interface CategoryPageProps {
@@ -19,12 +21,13 @@ interface CategoryPageProps {
   page: number;
   /** Introduction shown at the bottom of the page (see getCategoryIntro), or null. */
   intro?: { title: string; text: string } | null;
+  lang: Locale;
 }
 
 // Figma: desktop node 975:3578, mobile node 117:84. Reuses the same header/
 // hero/footer chrome as HomePage — only the CategoryResults section (price
 // filter + sort + the category's own products) is new.
-export default async function CategoryPage({ categorySlug, page, intro }: CategoryPageProps) {
+export default async function CategoryPage({ categorySlug, page, intro, lang }: CategoryPageProps) {
   const categories = await getCategories();
   const category = categories.find((c) => c.slug === categorySlug);
   if (!category) notFound();
@@ -65,7 +68,7 @@ export default async function CategoryPage({ categorySlug, page, intro }: Catego
         <ProductSection titleKey="bestSellersTitle" products={bestSellers} cardLayout="row" />
 
         <CategoryResults
-          resultsTitle={category.name}
+          resultsTitle={localizedName(category, lang)}
           initialProducts={categoryFirstPage.products}
           initialLastPage={categoryFirstPage.lastPage}
           initialTotal={categoryFirstPage.total}
