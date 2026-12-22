@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Star, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate } from "@/lib/format";
 import { Toast } from "@/components/toast";
 
@@ -52,7 +53,7 @@ export default function AvisPage() {
   async function approve(review: Review) {
     setBusyId(review.id);
     try {
-      await apiFetch(`/admin/reviews/${review.id}/approve`, { method: "PATCH" });
+      await apiFetch(`/admin/reviews/${review.id}/approve`, { method: "PATCH", toast: false });
       setToast({ title: "Avis approuvé", message: `L'avis de ${authorName(review)} est maintenant visible sur le site.` });
       afterRemoval();
     } catch (err) {
@@ -63,10 +64,10 @@ export default function AvisPage() {
   }
 
   async function reject(review: Review) {
-    if (!confirm(`Supprimer définitivement l'avis de ${authorName(review)} ?`)) return;
+    if (!(await confirmDialog(`Supprimer définitivement l'avis de ${authorName(review)} ?`))) return;
     setBusyId(review.id);
     try {
-      await apiFetch(`/admin/reviews/${review.id}`, { method: "DELETE" });
+      await apiFetch(`/admin/reviews/${review.id}`, { method: "DELETE", toast: false });
       setToast({ title: "Avis supprimé", message: `L'avis de ${authorName(review)} a été supprimé.` });
       afterRemoval();
     } catch (err) {
@@ -77,7 +78,7 @@ export default function AvisPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       {toast && <Toast title={toast.title} message={toast.message} onClose={closeToast} />}
 
       <div className="mb-6">
@@ -180,7 +181,7 @@ export default function AvisPage() {
             {meta.total} avis en attente
           </p>
           <div className="flex items-center gap-2">
-            <button
+            <button aria-label="Page précédente" title="Page précédente"
               onClick={() => setPage((p) => p - 1)}
               disabled={page <= 1}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -190,7 +191,7 @@ export default function AvisPage() {
             <span className="text-xs font-medium text-white/60">
               {meta.current_page} / {meta.last_page}
             </span>
-            <button
+            <button aria-label="Page suivante" title="Page suivante"
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= meta.last_page}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

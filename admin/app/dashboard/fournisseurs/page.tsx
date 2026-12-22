@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
 type Supplier = {
@@ -20,7 +23,7 @@ export default function FournisseursPage() {
   const [suppliers, setSuppliers] = useState<Supplier[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Supplier>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
 
@@ -57,7 +60,7 @@ export default function FournisseursPage() {
   }
 
   async function deleteSupplier(id: number) {
-    if (!confirm("Supprimer ce fournisseur ?")) return;
+    if (!(await confirmDialog("Supprimer ce fournisseur ?"))) return;
     try {
       await apiFetch(`/admin/suppliers/${id}`, { method: "DELETE" });
       setSuppliers((prev) => prev?.filter((s) => s.id !== id) ?? null);
@@ -67,14 +70,14 @@ export default function FournisseursPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Fournisseurs</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Fournisseurs</h1>
         <button
           onClick={() => router.push("/dashboard/fournisseurs/create")}
@@ -94,7 +97,7 @@ export default function FournisseursPage() {
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
         <div className="flex items-center justify-between gap-3 border-b border-white/5 p-4">
           <span />
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
@@ -103,10 +106,12 @@ export default function FournisseursPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Rechercher"
-              className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -119,6 +124,7 @@ export default function FournisseursPage() {
             </tr>
           </thead>
           <tbody>
+            {suppliers === null && !error && <SkeletonRows columns={5} />}
             {suppliers?.map((supplier) => (
               <tr key={supplier.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{supplier.company_name}</td>
@@ -139,7 +145,7 @@ export default function FournisseursPage() {
                   </button>
                 </td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === supplier.id ? null : supplier.id)}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white"
                   >
@@ -182,6 +188,7 @@ export default function FournisseursPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {suppliers?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun(e) Fournisseurs.</p>
@@ -191,7 +198,7 @@ export default function FournisseursPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -201,7 +208,7 @@ export default function FournisseursPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

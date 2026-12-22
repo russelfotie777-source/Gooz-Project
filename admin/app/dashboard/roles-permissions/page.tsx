@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 
 type RolePermissionsResponse = {
   roles: string[];
@@ -95,7 +96,7 @@ export default function RolesPermissionsPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Roles & Permissions</span>
         <ChevronRight className="h-3 w-3" />
@@ -121,7 +122,7 @@ export default function RolesPermissionsPage() {
       )}
 
       {!data ? (
-        <p className="text-white/40">Chargement...</p>
+        <PageSkeleton withTitle={false} />
       ) : (
         <>
           <div className="mb-6 flex gap-2">

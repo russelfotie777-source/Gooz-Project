@@ -17,6 +17,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
 import { CreateTicketModal } from "@/components/create-ticket-modal";
 import { UserStatusModal } from "@/components/user-status-modal";
 
@@ -67,9 +70,9 @@ function relativeTime(iso: string): string {
 export default function ClientsPage() {
   const [clients, setClients] = useState<Client[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Client>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePageParam();
   const [tab, setTab] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [ticketFor, setTicketFor] = useState<Client | null>(null);
@@ -111,7 +114,7 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">Clients</h1>
         <p className="mt-1 text-sm text-white/40">Comptes clients enregistrés sur la boutique.</p>
@@ -135,7 +138,7 @@ export default function ClientsPage() {
           ))}
         </div>
 
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <input
             value={search}
@@ -144,7 +147,7 @@ export default function ClientsPage() {
               setSearch(e.target.value);
             }}
             placeholder="Nom ou téléphone..."
-            className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+            className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
           />
         </div>
       </div>
@@ -156,6 +159,7 @@ export default function ClientsPage() {
       )}
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -167,6 +171,7 @@ export default function ClientsPage() {
             </tr>
           </thead>
           <tbody>
+            {clients === null && !error && <SkeletonRows columns={5} />}
             {clients?.map((client) => (
               <tr key={client.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">
@@ -187,7 +192,7 @@ export default function ClientsPage() {
                 </td>
                 <td className="px-5 py-3 text-white/40">{relativeTime(client.created_at)}</td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === client.id ? null : client.id)}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white"
                   >
@@ -262,6 +267,7 @@ export default function ClientsPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {clients?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun client trouvé.</p>
@@ -271,7 +277,7 @@ export default function ClientsPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -281,7 +287,7 @@ export default function ClientsPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

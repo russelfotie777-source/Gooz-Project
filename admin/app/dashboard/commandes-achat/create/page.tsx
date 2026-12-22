@@ -113,7 +113,7 @@ export default function CreateCommandeAchatPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/commandes-achat" className="hover:text-white/70">
           Commandes d&apos;achat
@@ -248,7 +248,7 @@ export default function CreateCommandeAchatPage() {
                 </div>
 
                 <div className="flex justify-end sm:col-span-1">
-                  <button
+                  <button aria-label="Supprimer" title="Supprimer"
                     type="button"
                     onClick={() => removeLine(line.key)}
                     disabled={lines.length === 1}

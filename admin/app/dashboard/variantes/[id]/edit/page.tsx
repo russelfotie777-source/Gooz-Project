@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight, ImageOff, Star, Trash2, UploadCloud } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { VariantForm } from "@/components/variant-form";
 
@@ -92,7 +93,7 @@ export default function EditVariantPage() {
   }
 
   async function deleteImage(imageId: number) {
-    if (!confirm("Supprimer cette image ?")) return;
+    if (!(await confirmDialog("Supprimer cette image ?"))) return;
     try {
       await apiFetch(`/images/${imageId}`, { method: "DELETE" });
       load();
@@ -102,7 +103,7 @@ export default function EditVariantPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/variantes" className="hover:text-white/70">
           Variantes de produit
@@ -162,7 +163,7 @@ export default function EditVariantPage() {
                         <Star className="h-3 w-3" fill="currentColor" />
                       </span>
                     )}
-                    <button
+                    <button aria-label="Supprimer" title="Supprimer"
                       onClick={() => deleteImage(image.id)}
                       className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-600"
                     >

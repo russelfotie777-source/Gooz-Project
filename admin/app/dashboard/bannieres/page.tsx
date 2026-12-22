@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { BANNER_SLOTS, type BannerLinkType, type BannerLocation } from "@/lib/bannerLocations";
 
 type Banner = {
@@ -85,7 +87,7 @@ export default function BannersPage() {
   }
 
   async function deleteBanner(id: number) {
-    if (!confirm("Supprimer cette bannière ?")) return;
+    if (!(await confirmDialog("Supprimer cette bannière ?"))) return;
     try {
       await apiFetch(`/banners/${id}`, { method: "DELETE" });
       setBanners((prev) => prev?.filter((b) => b.id !== id) ?? null);
@@ -100,7 +102,7 @@ export default function BannersPage() {
   })).filter(({ slot, items }) => !slot.legacy || items.length > 0);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Bannières</span>
         <ChevronRight className="h-3 w-3" />
@@ -130,7 +132,7 @@ export default function BannersPage() {
         </p>
       )}
 
-      {!banners && !error && <p className="text-sm text-white/30">Chargement…</p>}
+      {!banners && !error && <PageSkeleton withTitle={false} />}
 
       {banners && (
         <div className="flex flex-col gap-5">

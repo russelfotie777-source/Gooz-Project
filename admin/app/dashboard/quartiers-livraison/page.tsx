@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
 type CityOption = { id: number; name: string };
@@ -23,7 +26,7 @@ export default function QuartiersLivraisonPage() {
   const [meta, setMeta] = useState<Paginated<Neighborhood>["meta"] | null>(null);
   const [cities, setCities] = useState<CityOption[]>([]);
   const [page, setPage] = usePageParam();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [cityId, setCityId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
@@ -54,7 +57,7 @@ export default function QuartiersLivraisonPage() {
   }, [page, search, cityId]);
 
   async function deleteNeighborhood(id: number) {
-    if (!confirm("Supprimer ce quartier ?")) return;
+    if (!(await confirmDialog("Supprimer ce quartier ?"))) return;
     try {
       await apiFetch(`/admin/neighborhoods/${id}`, { method: "DELETE" });
       setNeighborhoods((prev) => prev?.filter((n) => n.id !== id) ?? null);
@@ -64,14 +67,14 @@ export default function QuartiersLivraisonPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Quartiers de livraison</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Quartiers de livraison</h1>
           <p className="mt-1 text-sm text-white/40">
@@ -113,7 +116,7 @@ export default function QuartiersLivraisonPage() {
             ))}
           </select>
 
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
@@ -122,10 +125,12 @@ export default function QuartiersLivraisonPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Rechercher un quartier..."
-              className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -138,6 +143,7 @@ export default function QuartiersLivraisonPage() {
             </tr>
           </thead>
           <tbody>
+            {neighborhoods === null && !error && <SkeletonRows columns={5} />}
             {neighborhoods?.map((n) => (
               <tr key={n.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 text-white/60">{n.city?.name ?? "—"}</td>
@@ -145,7 +151,7 @@ export default function QuartiersLivraisonPage() {
                 <td className="px-5 py-3 text-white/60">{n.latitude}</td>
                 <td className="px-5 py-3 text-white/60">{n.longitude}</td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === n.id ? null : n.id)}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white"
                   >
@@ -188,6 +194,7 @@ export default function QuartiersLivraisonPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {neighborhoods?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun quartier trouvé.</p>
@@ -197,7 +204,7 @@ export default function QuartiersLivraisonPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -207,7 +214,7 @@ export default function QuartiersLivraisonPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

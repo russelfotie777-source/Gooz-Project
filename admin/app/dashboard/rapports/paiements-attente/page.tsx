@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronRight as Crumb, Download, FileSpreadsheet } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import { exportPendingPaymentsToExcel, exportPendingPaymentsToPdf, PendingPaymentRow } from "@/lib/reportExport";
 
@@ -99,14 +101,14 @@ export default function RapportPaiementsAttentePage() {
   const toIndex = meta ? Math.min(meta.current_page * meta.per_page, meta.total) : 0;
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Rapports</span>
         <Crumb className="h-3 w-3" />
         <span>Rapport des paiements en attente</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Rapport des paiements en attente</h1>
         <div className="flex items-center gap-3">
           <button
@@ -172,7 +174,7 @@ export default function RapportPaiementsAttentePage() {
               </option>
               {PAYMENT_STATUSES.map((s) => (
                 <option key={s} value={s} className="bg-[#12141c]">
-                  {s}
+                  {statusLabel(s)}
                 </option>
               ))}
             </select>
@@ -191,7 +193,7 @@ export default function RapportPaiementsAttentePage() {
               </option>
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m} className="bg-[#12141c]">
-                  {m}
+                  {statusLabel(m)}
                 </option>
               ))}
             </select>
@@ -219,6 +221,8 @@ export default function RapportPaiementsAttentePage() {
           </button>
         </div>
 
+        <div className="overflow-x-auto">
+
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -231,6 +235,7 @@ export default function RapportPaiementsAttentePage() {
             </tr>
           </thead>
           <tbody>
+            {rows === null && !error && <SkeletonRows columns={6} />}
             {rows?.map((row) => (
               <tr key={row.order_reference} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{row.order_reference}</td>
@@ -241,7 +246,7 @@ export default function RapportPaiementsAttentePage() {
                       PAYMENT_STYLES[row.payment_status] ?? "bg-white/5 text-white/60"
                     }`}
                   >
-                    {row.payment_status}
+                    {statusLabel(row.payment_status)}
                   </span>
                 </td>
                 <td className="px-5 py-3 text-white">{formatXAF(row.total_amount)}</td>
@@ -253,6 +258,7 @@ export default function RapportPaiementsAttentePage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {rows?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun paiement en attente pour cette période.</p>
@@ -283,7 +289,7 @@ export default function RapportPaiementsAttentePage() {
               </div>
               {meta.last_page > 1 && (
                 <div className="flex items-center gap-2">
-                  <button
+                  <button aria-label="Page précédente" title="Page précédente"
                     onClick={() => setPage((p) => p - 1)}
                     disabled={page <= 1}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -293,7 +299,7 @@ export default function RapportPaiementsAttentePage() {
                   <span className="text-xs font-medium text-white/60">
                     {meta.current_page} / {meta.last_page}
                   </span>
-                  <button
+                  <button aria-label="Page suivante" title="Page suivante"
                     onClick={() => setPage((p) => p + 1)}
                     disabled={page >= meta.last_page}
                     className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

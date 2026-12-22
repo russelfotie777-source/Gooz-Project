@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Lock, Unlock } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatAmount } from "@/lib/format";
 
@@ -47,7 +48,7 @@ export default function MouvementsArgentPage() {
   useEffect(load, [page, direction]);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Mouvements d&apos;argent</span>
         <ChevronRight className="h-3 w-3" />
@@ -90,6 +91,8 @@ export default function MouvementsArgentPage() {
           </select>
         </div>
 
+        <div className="overflow-x-auto">
+
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -103,6 +106,7 @@ export default function MouvementsArgentPage() {
             </tr>
           </thead>
           <tbody>
+            {movements === null && !error && <SkeletonRows columns={7} />}
             {movements?.map((movement) => (
               <tr key={movement.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">
@@ -146,6 +150,7 @@ export default function MouvementsArgentPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {movements?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun mouvement d&apos;argent.</p>
@@ -155,7 +160,7 @@ export default function MouvementsArgentPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -165,7 +170,7 @@ export default function MouvementsArgentPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

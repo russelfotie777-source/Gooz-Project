@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, X } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
+import { useUrlState } from "@/lib/urlState";
 
 type ProductOption = { id: number; name: string };
 
@@ -29,7 +31,7 @@ function ProductPicker({
   onSelect: (product: ProductOption) => void;
   onClear: () => void;
 }) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [results, setResults] = useState<ProductOption[]>([]);
 
   useEffect(() => {
@@ -137,7 +139,7 @@ export default function HomepageAdsPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Paramètres</span>
         <ChevronRight className="h-3 w-3" />
@@ -160,7 +162,7 @@ export default function HomepageAdsPage() {
       )}
 
       {!loaded ? (
-        <p className="text-white/40">Chargement...</p>
+        <PageSkeleton withTitle={false} />
       ) : (
         <div className="flex flex-col gap-6">
           <ProductPicker

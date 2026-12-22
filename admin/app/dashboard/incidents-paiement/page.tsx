@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronLeft, ChevronRight, CircleAlert, Loader2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatDate, formatXAF } from "@/lib/format";
 
 // Admin "Incidents de paiement": money that needs a refund — a shopper
@@ -124,7 +126,7 @@ export default function PaymentIncidentsPage() {
   const openCount = result?.meta.open_count ?? 0;
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Ventes & transactions</span>
         <ChevronRight className="h-3 w-3" />
@@ -167,10 +169,7 @@ export default function PaymentIncidentsPage() {
       )}
 
       {loading && !result && (
-        <div className="flex items-center gap-2 py-16 text-sm text-white/40">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Chargement…
-        </div>
+        <PageSkeleton withTitle={false} />
       )}
 
       {result && result.data.length === 0 && !loading && (
@@ -205,7 +204,7 @@ export default function PaymentIncidentsPage() {
                   ) : (
                     "—"
                   )}
-                  {incident.order && <p className="text-xs text-white/40">Statut : {incident.order.status}</p>}
+                  {incident.order && <p className="text-xs text-white/40">Statut : {statusLabel(incident.order.status)}</p>}
                 </div>
                 <div>
                   <p className="text-xs text-white/40">Client</p>
@@ -286,7 +285,7 @@ export default function PaymentIncidentsPage() {
                 {result.meta.total} incident{result.meta.total > 1 ? "s" : ""}
               </span>
               <div className="flex items-center gap-2">
-                <button
+                <button aria-label="Page précédente" title="Page précédente"
                   onClick={() => setPage((p) => p - 1)}
                   disabled={page <= 1 || loading}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5 disabled:opacity-40"
@@ -296,7 +295,7 @@ export default function PaymentIncidentsPage() {
                 <span>
                   {page} / {result.meta.last_page}
                 </span>
-                <button
+                <button aria-label="Page suivante" title="Page suivante"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={page >= result.meta.last_page || loading}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5 disabled:opacity-40"

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 
 type CartSetting = {
   expires_after: number;
@@ -59,7 +60,7 @@ export default function ParametresPanierPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Paramètres panier</span>
         <ChevronRight className="h-3 w-3" />
@@ -85,7 +86,7 @@ export default function ParametresPanierPage() {
       )}
 
       {!loaded ? (
-        <p className="text-white/40">Chargement...</p>
+        <PageSkeleton withTitle={false} />
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-6">

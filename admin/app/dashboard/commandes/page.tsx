@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { useUrlState } from "@/lib/urlState";
+import { usePageParam } from "@/lib/usePageParam";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
+import { confirmOrderStatusChange } from "@/lib/confirmStatusChange";
 
 type Order = {
   id: number;
@@ -38,9 +43,9 @@ const PAYMENT_STYLES: Record<string, string> = {
 export default function CommandesPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Order>["meta"] | null>(null);
-  const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState("");
-  const [search, setSearch] = useState("");
+  const [page, setPage] = usePageParam();
+  const [statusFilter, setStatusFilter] = useUrlState("status");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
@@ -63,7 +68,9 @@ export default function CommandesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, statusFilter, search]);
 
-  async function handleStatusChange(orderId: number, status: string) {
+  async function handleStatusChange(order: Order, status: string) {
+    if (!(await confirmOrderStatusChange(order.order_reference, status))) return;
+    const orderId = order.id;
     setUpdatingId(orderId);
     try {
       await apiFetch(`/admin/orders/${orderId}/status`, {
@@ -79,14 +86,14 @@ export default function CommandesPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Commandes</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Commandes</h1>
       </div>
 
@@ -111,12 +118,12 @@ export default function CommandesPage() {
             </option>
             {STATUSES.map((s) => (
               <option key={s} value={s} className="bg-[#12141c]">
-                {s}
+                {statusLabel(s)}
               </option>
             ))}
           </select>
 
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
@@ -125,10 +132,12 @@ export default function CommandesPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Référence, nom ou téléphone..."
-              className="w-72 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-72 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -143,11 +152,12 @@ export default function CommandesPage() {
             </tr>
           </thead>
           <tbody>
+            {orders === null && !error && <SkeletonRows columns={7} />}
             {orders?.map((order) => (
               <tr key={order.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">
                   <p className="font-medium text-white">{order.order_reference}</p>
-                  <p className="text-xs capitalize text-white/40">{order.delivery_method}</p>
+                  <p className="text-xs text-white/40">{statusLabel(order.delivery_method)}</p>
                 </td>
                 <td className="px-5 py-3 text-white/60">
                   {order.user ? `${order.user.name} · ${order.user.phone}` : "—"}
@@ -159,7 +169,7 @@ export default function CommandesPage() {
                         PAYMENT_STYLES[order.payment.payment_status] ?? "bg-white/5 text-white/50"
                       }`}
                     >
-                      {order.payment.payment_status}
+                      {statusLabel(order.payment.payment_status)}
                     </span>
                   ) : (
                     <span className="text-white/30">—</span>
@@ -170,14 +180,14 @@ export default function CommandesPage() {
                   <select
                     value={order.status}
                     disabled={updatingId === order.id}
-                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                    onChange={(e) => handleStatusChange(order, e.target.value)}
                     className={`rounded-full border-0 px-2.5 py-1 text-xs font-medium outline-none ${
                       STATUS_STYLES[order.status] ?? "bg-white/5 text-white/60"
                     }`}
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s} className="bg-[#12141c] text-white">
-                        {s}
+                        {statusLabel(s)}
                       </option>
                     ))}
                   </select>
@@ -198,6 +208,7 @@ export default function CommandesPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {orders?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucune commande.</p>
@@ -207,7 +218,7 @@ export default function CommandesPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -217,7 +228,7 @@ export default function CommandesPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

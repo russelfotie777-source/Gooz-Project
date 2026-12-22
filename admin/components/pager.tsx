@@ -17,7 +17,7 @@ export function Pager({
     <div className="flex items-center justify-between border-t border-zinc-100 px-1 pt-4">
       <p className="text-xs text-zinc-400">{total} résultat{total > 1 ? "s" : ""}</p>
       <div className="flex items-center gap-2">
-        <button
+        <button aria-label="Page précédente" title="Page précédente"
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -27,7 +27,7 @@ export function Pager({
         <span className="text-xs font-medium text-zinc-600">
           {page} / {lastPage}
         </span>
-        <button
+        <button aria-label="Page suivante" title="Page suivante"
           onClick={() => onChange(page + 1)}
           disabled={page >= lastPage}
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"

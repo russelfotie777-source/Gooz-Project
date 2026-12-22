@@ -124,7 +124,7 @@ export default function MediaGalleryPage() {
   const isProducts = type === "products";
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Gestion de contenu</span>
         <ChevronRight className="h-3 w-3" />
@@ -268,7 +268,7 @@ export default function MediaGalleryPage() {
             {result.meta.total > 1 ? "s" : ""}
           </p>
           <div className="flex items-center gap-2">
-            <button
+            <button aria-label="Page précédente" title="Page précédente"
               onClick={() => setPage((p) => p - 1)}
               disabled={page <= 1 || loading}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/60 hover:bg-white/5 disabled:opacity-30"
@@ -278,7 +278,7 @@ export default function MediaGalleryPage() {
             <span className="text-xs text-white/60">
               {result.meta.current_page} / {result.meta.last_page}
             </span>
-            <button
+            <button aria-label="Page suivante" title="Page suivante"
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= result.meta.last_page || loading}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/60 hover:bg-white/5 disabled:opacity-30"
@@ -313,7 +313,7 @@ export default function MediaGalleryPage() {
                   )}
                   Télécharger
                 </button>
-                <button onClick={() => setPreview(null)} className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white">
+                <button aria-label="Fermer" title="Fermer" onClick={() => setPreview(null)} className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -355,7 +355,7 @@ function Tile({
           </p>
           {subcaption && <p className="truncate text-[11px] text-white/40">{subcaption}</p>}
         </div>
-        <button
+        <button aria-label="Télécharger"
           onClick={onDownload}
           disabled={downloading}
           title="Télécharger"

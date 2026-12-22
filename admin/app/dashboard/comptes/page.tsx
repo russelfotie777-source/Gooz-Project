@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
 type Account = {
@@ -38,7 +41,7 @@ export default function ComptesPage() {
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Account>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [type, setType] = useState("");
+  const [type, setType] = useUrlState("type");
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
@@ -79,7 +82,7 @@ export default function ComptesPage() {
   }
 
   async function deleteAccount(id: number) {
-    if (!confirm("Supprimer ce compte ?")) return;
+    if (!(await confirmDialog("Supprimer ce compte ?"))) return;
     try {
       await apiFetch(`/admin/accounts/${id}`, { method: "DELETE" });
       setAccounts((prev) => prev?.filter((a) => a.id !== id) ?? null);
@@ -89,14 +92,14 @@ export default function ComptesPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Comptes</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Comptes</h1>
         <button
           onClick={() => router.push("/dashboard/comptes/create")}
@@ -133,6 +136,7 @@ export default function ComptesPage() {
       </div>
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -146,6 +150,7 @@ export default function ComptesPage() {
             </tr>
           </thead>
           <tbody>
+            {accounts === null && !error && <SkeletonRows columns={7} />}
             {accounts?.map((account) => (
               <tr key={account.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 text-white/60">{account.id}</td>
@@ -176,13 +181,13 @@ export default function ComptesPage() {
                 </td>
                 <td className="px-5 py-3 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    <Link
+                    <Link aria-label="Modifier" title="Modifier"
                       href={`/dashboard/comptes/${account.id}`}
                       className="rounded-lg p-2 text-white/40 hover:bg-white/5 hover:text-white"
                     >
                       <Pencil className="h-4 w-4" />
                     </Link>
-                    <button
+                    <button aria-label="Supprimer" title="Supprimer"
                       onClick={() => deleteAccount(account.id)}
                       className="rounded-lg p-2 text-red-400 hover:bg-white/5"
                     >
@@ -194,6 +199,7 @@ export default function ComptesPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {accounts?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun compte.</p>
@@ -203,7 +209,7 @@ export default function ComptesPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -213,7 +219,7 @@ export default function ComptesPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

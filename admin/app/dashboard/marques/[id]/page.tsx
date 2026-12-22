@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, ImageOff, Pencil } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { formatDate as formatDateTime } from "@/lib/format";
 
 type Brand = {
@@ -47,14 +48,14 @@ export default function BrandDetailPage() {
 
   if (!brand) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
-        {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
+      <div className="text-white">
+        {error ? <p className="text-red-300">{error}</p> : <PageSkeleton />}
       </div>
     );
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/marques" className="hover:text-white/70">
           Marques
@@ -63,7 +64,7 @@ export default function BrandDetailPage() {
         <span>{brand.name}</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{brand.name}</h1>
         <Link
           href={`/dashboard/marques/${brand.id}/edit`}

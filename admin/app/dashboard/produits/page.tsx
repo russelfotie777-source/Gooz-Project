@@ -14,6 +14,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
+import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { Toast } from "@/components/toast";
 
@@ -30,7 +33,7 @@ export default function ProduitsPage() {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [meta, setMeta] = useState<Paginated<Product>["meta"] | null>(null);
   const [page, setPage] = usePageParam();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ title: string; message: string } | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
@@ -59,6 +62,7 @@ export default function ProduitsPage() {
     try {
       await apiFetch(`/products/${product.id}`, {
         method: "PUT",
+        toast: false,
         body: JSON.stringify({ is_active: !product.is_active }),
       });
       setProducts(
@@ -74,7 +78,7 @@ export default function ProduitsPage() {
   }
 
   async function deleteProduct(id: number) {
-    if (!confirm("Supprimer ce produit ?")) return;
+    if (!(await confirmDialog("Supprimer ce produit ?"))) return;
     try {
       await apiFetch(`/products/${id}`, { method: "DELETE" });
       setProducts((prev) => prev?.filter((p) => p.id !== id) ?? null);
@@ -93,7 +97,7 @@ export default function ProduitsPage() {
     const ids = Array.from(selected);
     try {
       await Promise.all(
-        ids.map((id) => apiFetch(`/products/${id}`, { method: "PUT", body: JSON.stringify({ is_active: active }) }))
+        ids.map((id) => apiFetch(`/products/${id}`, { method: "PUT", body: JSON.stringify({ is_active: active }), toast: false }))
       );
       setProducts((prev) => prev?.map((p) => (selected.has(p.id) ? { ...p, is_active: active } : p)) ?? null);
       setToast({
@@ -108,7 +112,7 @@ export default function ProduitsPage() {
 
   async function bulkDelete() {
     setBulkOpen(false);
-    if (!confirm(`Supprimer ${selected.size} produit(s) ?`)) return;
+    if (!(await confirmDialog(`Supprimer ${selected.size} produit(s) ?`))) return;
     const ids = Array.from(selected);
     try {
       await Promise.all(ids.map((id) => apiFetch(`/products/${id}`, { method: "DELETE" })));
@@ -134,7 +138,7 @@ export default function ProduitsPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       {toast && <Toast title={toast.title} message={toast.message} onClose={() => setToast(null)} />}
 
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
@@ -143,7 +147,7 @@ export default function ProduitsPage() {
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Produits</h1>
         <div className="flex items-center gap-3">
           <button
@@ -201,7 +205,7 @@ export default function ProduitsPage() {
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
         <div className="flex items-center justify-end border-b border-white/5 p-4">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
@@ -210,10 +214,12 @@ export default function ProduitsPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Rechercher"
-              className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -233,6 +239,7 @@ export default function ProduitsPage() {
             </tr>
           </thead>
           <tbody>
+            {products === null && !error && <SkeletonRows columns={5} />}
             {products?.map((product) => (
               <tr key={product.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">
@@ -265,7 +272,7 @@ export default function ProduitsPage() {
                   </button>
                 </td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === product.id ? null : product.id)}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white"
                   >
@@ -301,6 +308,7 @@ export default function ProduitsPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {products?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun produit trouvé.</p>
@@ -310,7 +318,7 @@ export default function ProduitsPage() {
           <div className="flex items-center justify-between border-t border-white/5 px-5 py-4">
             <p className="text-xs text-white/30">{meta.total} résultat{meta.total > 1 ? "s" : ""}</p>
             <div className="flex items-center gap-2">
-              <button
+              <button aria-label="Page précédente" title="Page précédente"
                 onClick={() => setPage((p) => p - 1)}
                 disabled={page <= 1}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -320,7 +328,7 @@ export default function ProduitsPage() {
               <span className="text-xs font-medium text-white/60">
                 {meta.current_page} / {meta.last_page}
               </span>
-              <button
+              <button aria-label="Page suivante" title="Page suivante"
                 onClick={() => setPage((p) => p + 1)}
                 disabled={page >= meta.last_page}
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-white/50 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-30"

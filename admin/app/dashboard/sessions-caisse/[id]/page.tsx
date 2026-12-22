@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { useGoBack } from "@/lib/useGoBack";
 import { formatAmount as formatAmountWithCurrency, formatDate as formatDateTime } from "@/lib/format";
 
@@ -77,7 +79,7 @@ export default function SessionCaisseDetailPage() {
 
   async function closeSession(e: React.FormEvent) {
     e.preventDefault();
-    if (!confirm("Fermer cette session de caisse ? Cette action est définitive.")) return;
+    if (!(await confirmDialog("Fermer cette session de caisse ? Cette action est définitive."))) return;
 
     setError(null);
     setBusy(true);
@@ -99,14 +101,14 @@ export default function SessionCaisseDetailPage() {
 
   if (!session) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
-        {error ? <p className="text-sm text-red-400">{error}</p> : <p className="text-sm text-white/40">Chargement…</p>}
+      <div className="text-white">
+        {error ? <p className="text-sm text-red-400">{error}</p> : <PageSkeleton />}
       </div>
     );
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/sessions-caisse" className="hover:text-white/70">
           Sessions de caisse
@@ -115,7 +117,7 @@ export default function SessionCaisseDetailPage() {
         <span>#{session.id}</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Session de caisse #{session.id}</h1>
         <span
           className={`rounded-md px-2.5 py-1 text-xs font-medium ${

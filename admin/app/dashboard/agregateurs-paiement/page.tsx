@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, ChevronRight, CircleAlert, KeyRound, Loader2, PlugZap, Radio } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate } from "@/lib/format";
 
 // Admin "Agrégateurs de paiement": which payment aggregator new online
@@ -80,13 +82,14 @@ export default function PaymentProvidersPage() {
     const stillPending = current?.pending_payments
       ? `\n\n${current.pending_payments} paiement(s) en cours resteront suivis par ${current.label}.`
       : "";
-    if (!confirm(`Basculer tous les nouveaux paiements en ligne vers ${provider.label} ?${stillPending}`)) return;
+    if (!(await confirmDialog(`Basculer tous les nouveaux paiements en ligne vers ${provider.label} ?${stillPending}`))) return;
     setSwitching(provider.key);
     setError(null);
     setSuccess(null);
     try {
       const res = await apiFetch<{ data: PaymentSettings }>("/admin/payment-settings", {
         method: "PUT",
+        toast: false,
         body: JSON.stringify({ active_provider: provider.key }),
       });
       setSettings(res.data);
@@ -117,7 +120,7 @@ export default function PaymentProvidersPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Paramètres</span>
         <ChevronRight className="h-3 w-3" />
@@ -143,10 +146,7 @@ export default function PaymentProvidersPage() {
       )}
 
       {!settings && !error && (
-        <div className="flex items-center gap-2 py-16 text-sm text-white/40">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Chargement…
-        </div>
+        <PageSkeleton withTitle={false} />
       )}
 
       {settings && (

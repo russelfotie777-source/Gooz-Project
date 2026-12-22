@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, type Dispatch, type SetStateAction } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { replaceQuery } from "@/lib/urlState";
 
 // A drop-in replacement for `useState(1)` for a list page's current page
 // number — keeps it in the URL (?page=N) instead of component state.
@@ -18,8 +19,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 // updater form, e.g. setPage((p) => p + 1)), so switching a page over is a
 // one-line change with no other code touched.
 export function usePageParam(): [number, Dispatch<SetStateAction<number>>] {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const page = useMemo(() => {
@@ -30,17 +29,14 @@ export function usePageParam(): [number, Dispatch<SetStateAction<number>>] {
   const setPage = useCallback<Dispatch<SetStateAction<number>>>(
     (value) => {
       const next = typeof value === "function" ? (value as (p: number) => number)(page) : value;
-      const params = new URLSearchParams(searchParams.toString());
-      if (next <= 1) params.delete("page");
-      else params.set("page", String(next));
-      const query = params.toString();
       // replace, not push: flipping through pages (or a search resetting
       // back to page 1) shouldn't pile up browser-history entries — only
       // the one URL a user actually left from (to go edit/view an item)
-      // needs to be back()-able to.
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      // needs to be back()-able to. Synchronous (see replaceQuery), so a
+      // filter changed in the same click is kept too.
+      replaceQuery({ page: next <= 1 ? null : String(next) });
     },
-    [page, router, pathname, searchParams]
+    [page]
   );
 
   return [page, setPage];

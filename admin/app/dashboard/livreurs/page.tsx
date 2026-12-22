@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Plus, Search, UserMinus } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
+import { confirmDialog } from "@/lib/confirmDialog";
+import { useUrlState } from "@/lib/urlState";
 
 type Livreur = {
   id: number;
@@ -31,7 +34,7 @@ const STATUS_COLORS: Record<string, string> = {
 export default function LivreursPage() {
   const router = useRouter();
   const [livreurs, setLivreurs] = useState<Livreur[] | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useUrlState("q");
   const [error, setError] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -52,7 +55,7 @@ export default function LivreursPage() {
   }, [search]);
 
   async function removeDriverRole(livreur: Livreur) {
-    if (!confirm(`Retirer le rôle livreur à ${livreur.name} ? Le compte redevient un compte client.`)) return;
+    if (!(await confirmDialog(`Retirer le rôle livreur à ${livreur.name} ? Le compte redevient un compte client.`))) return;
     setBusyId(livreur.id);
     try {
       await apiFetch(`/admin/users/${livreur.id}/role`, {
@@ -68,14 +71,14 @@ export default function LivreursPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Livreurs</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Livreurs</h1>
           <p className="mt-1 text-sm text-white/40">Comptes livreurs affectés aux livraisons.</p>
@@ -98,16 +101,18 @@ export default function LivreursPage() {
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
         <div className="flex items-center justify-between gap-3 border-b border-white/5 p-4">
           <span />
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Nom ou téléphone..."
-              className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -120,6 +125,7 @@ export default function LivreursPage() {
             </tr>
           </thead>
           <tbody>
+            {livreurs === null && !error && <SkeletonRows columns={5} />}
             {livreurs?.map((livreur) => (
               <tr key={livreur.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{livreur.name}</td>
@@ -135,7 +141,7 @@ export default function LivreursPage() {
                 </td>
                 <td className="px-5 py-3 text-white/60">{livreur.phone_verified_at ? "Oui" : "Non"}</td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === livreur.id ? null : livreur.id)}
                     disabled={busyId === livreur.id}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white disabled:opacity-50"
@@ -172,6 +178,7 @@ export default function LivreursPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {livreurs?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun livreur enregistré.</p>
