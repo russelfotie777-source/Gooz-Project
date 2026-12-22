@@ -15,12 +15,18 @@ class Product extends Model
 
     protected $fillable = [
         'name',
+        'name_en',
         'slug',
         'description',
+        'description_en',
         'meta_description',
+        'meta_description_en',
         'specifications',
+        'specifications_en',
         'product_details',
+        'product_details_en',
         'more_info',
+        'more_info_en',
         'brand_id',
         'reference',
         'is_active',
@@ -33,6 +39,7 @@ class Product extends Model
             'is_active' => 'boolean',
             'min_price' => 'decimal:2',
             'specifications' => 'array',
+            'specifications_en' => 'array',
         ];
     }
 

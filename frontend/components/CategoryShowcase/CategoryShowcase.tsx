@@ -4,7 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import type { Category, Product } from "@/lib/types";
 import { SHOWCASE_PANEL_GIFS } from "@/lib/homeBanners";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizeCategory } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import ProductSection from "@/components/ProductSection/ProductSection";
 import styles from "./CategoryShowcase.module.css";
@@ -24,8 +25,9 @@ const TONES = ["toneBlue", "toneNavy", "toneOrange"] as const;
 // SHOWCASE_PANEL_GIFS, else the category's own admin image, else a plain
 // brand gradient, always behind a scrim — next to a carousel of that
 // category's products.
-export default function CategoryShowcase({ category, products, index }: CategoryShowcaseProps) {
+export default function CategoryShowcase({ category: rawCategory, products, index }: CategoryShowcaseProps) {
   const dict = useDictionary();
+  const category = localizeCategory(rawCategory, useLang());
   const href = `/categories/${category.slug}`;
   const tone = styles[TONES[index % TONES.length]];
   const gif = SHOWCASE_PANEL_GIFS[category.slug];

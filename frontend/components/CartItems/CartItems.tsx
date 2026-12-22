@@ -7,7 +7,8 @@ import { WhatsAppIcon, WHATSAPP_NUMBER } from "@/components/WhatsAppButton/Whats
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { persistCouponCode, readPersistedCouponCode } from "@/lib/coupon";
 import { hydrateGuestCart, removeGuestCartItem, updateGuestCartItemQuantity } from "@/lib/guestCart";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { formatPrice } from "@/lib/pricing";
 import { showToast } from "@/lib/toast";
@@ -27,6 +28,7 @@ interface CartItemsProps {
 
 export default function CartItems({ initialItems, initialTotal, token }: CartItemsProps) {
   const dict = useDictionary();
+  const lang = useLang();
   const [items, setItems] = useState(initialItems);
   const [subtotal, setSubtotal] = useState(initialTotal);
   const [pendingId, setPendingId] = useState<number | null>(null);
@@ -147,7 +149,7 @@ export default function CartItems({ initialItems, initialTotal, token }: CartIte
       items
         .map(
           (item) =>
-            `- ${item.quantity} x ${item.product.name}${
+            `- ${item.quantity} x ${localizedName(item.product, lang)}${
               item.variant?.display_name ? ` (${item.variant.display_name})` : ""
             } : ${formatPrice(item.line_total)}`
         )
@@ -173,7 +175,7 @@ export default function CartItems({ initialItems, initialTotal, token }: CartIte
               <div className={styles.imageWrapper}>
                 <Image
                   src={failedImageIds.has(item.id) ? PLACEHOLDER_IMAGE : (image?.image_url ?? PLACEHOLDER_IMAGE)}
-                  alt={item.product.name}
+                  alt={localizedName(item.product, lang)}
                   className={styles.image}
                   fill
                   sizes="110px"
@@ -183,7 +185,7 @@ export default function CartItems({ initialItems, initialTotal, token }: CartIte
 
               <div className={styles.info}>
                 <div className={styles.topRow}>
-                  <p className={styles.name}>{item.product.name}</p>
+                  <p className={styles.name}>{localizedName(item.product, lang)}</p>
                   <p className={styles.unitPrice}>
                     {item.quantity} x {formatPrice(item.unit_price)}
                   </p>

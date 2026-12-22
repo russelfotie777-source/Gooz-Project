@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Category } from "@/lib/types";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import styles from "./Header.module.css";
 
@@ -17,6 +18,7 @@ interface HeaderCategoriesNavProps {
 // and a vertical wheel over the row scrolls it sideways.
 export default function HeaderCategoriesNav({ categories }: HeaderCategoriesNavProps) {
   const dict = useDictionary();
+  const lang = useLang();
   const navRef = useRef<HTMLElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -65,7 +67,7 @@ export default function HeaderCategoriesNav({ categories }: HeaderCategoriesNavP
         {categories.map((category) => (
           <LocaleLink key={category.id} href={`/categories/${category.slug}`} className={styles.categoryButton}>
             {category.image && <img src={category.image} alt="" className={styles.categoryIcon} />}
-            <span className={styles.categoryLabel}>{category.name}</span>
+            <span className={styles.categoryLabel}>{localizedName(category, lang)}</span>
           </LocaleLink>
         ))}
       </nav>

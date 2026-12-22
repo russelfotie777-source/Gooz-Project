@@ -43,6 +43,8 @@ export interface BrandWithIntro extends Brand {
 export interface Category {
   id: number;
   name: string;
+  /** English name for the /en pages — null/absent = not translated yet (see lib/localize.ts). */
+  name_en?: string | null;
   slug: string;
   image: string | null;
   is_active: boolean;
@@ -136,6 +138,15 @@ export interface Product {
   product_details: string | null;
   /** Admin-authored free text for the "Plus d'information" accordion. */
   more_info: string | null;
+  /** English versions of the texts above, for the /en pages — null/empty =
+   *  not translated yet. Never read them directly in a component: go
+   *  through localizeProduct() (lib/localize.ts), which handles the fallback. */
+  name_en?: string | null;
+  description_en?: string | null;
+  meta_description_en?: string | null;
+  specifications_en?: ProductSpecification[];
+  product_details_en?: string | null;
+  more_info_en?: string | null;
   /** Cheapest variant's effective price (promo if on sale, else base). Null if the product has no variants loaded/at all. */
   price_from: number | null;
   reference: string;

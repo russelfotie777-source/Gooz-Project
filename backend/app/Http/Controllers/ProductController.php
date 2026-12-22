@@ -179,7 +179,9 @@ class ProductController extends Controller
         $words = $this->significantWords($words);
 
         $matchField = function (Builder $q, string $word) {
-            $q->where('name', 'like', "%{$word}%")->orWhere('reference', 'like', "%{$word}%");
+            $q->where('name', 'like', "%{$word}%")
+                ->orWhere('name_en', 'like', "%{$word}%")
+                ->orWhere('reference', 'like', "%{$word}%");
         };
 
         $strict = $query->clone()->where(function (Builder $q) use ($words, $matchField) {

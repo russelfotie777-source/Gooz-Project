@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import { productPath } from "@/lib/productUrl";
 import type { Product } from "@/lib/types";
@@ -36,6 +37,7 @@ interface FlashSacrificeCardProps {
 
 export default function FlashSacrificeCard({ product }: FlashSacrificeCardProps) {
   const dict = useDictionary();
+  const lang = useLang();
   // Starts null (not msUntilMidnight()) so server and client render the
   // exact same placeholder on first paint — see the identical note this
   // pattern was originally written for (AdCountdownCard, now this).
@@ -70,7 +72,7 @@ export default function FlashSacrificeCard({ product }: FlashSacrificeCardProps)
             rectangle, not a recognizable outline. Dimmed-but-visible is the
             honest middle ground: still a tease, still reveals a believable
             shape/colors on hover. */}
-        <LocaleLink href={productPath(product)} className={styles.silhouette} aria-label={product.name}>
+        <LocaleLink href={productPath(product)} className={styles.silhouette} aria-label={localizedName(product, lang)}>
           <Image src={imageSrc} alt="" fill sizes="60px" className={styles.silhouetteImage} />
           <span className={styles.flash} aria-hidden="true" />
         </LocaleLink>

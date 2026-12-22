@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { getProduct, resolveMediaUrl } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { localizeProduct } from "@/lib/localize";
 import { photoDataUri, shareCardName } from "@/lib/shareCard";
 import type { Product } from "@/lib/types";
 
@@ -22,17 +23,19 @@ const INK = "#111111";
 
 type RouteParams = { lang: string; id: string };
 
-async function findProduct(idParam: string): Promise<Product | null> {
+// Name and category in the page language (see lib/localize.ts).
+async function findProduct(idParam: string, lang: string): Promise<Product | null> {
   const id = parseInt(idParam, 10);
   if (Number.isNaN(id)) return null;
-  return getProduct(id).catch(() => null);
+  const product = await getProduct(id).catch(() => null);
+  return product ? localizeProduct(product, isLocale(lang) ? lang : "fr") : null;
 }
 
 // One image per product, with its name as alt text. No product (deleted,
 // bad id) means no generated image: the page's default share image applies.
 export async function generateImageMetadata({ params }: { params: RouteParams | Promise<RouteParams> }) {
-  const { id } = await params;
-  const product = await findProduct(id);
+  const { lang, id } = await params;
+  const product = await findProduct(id, lang);
   if (!product) return [];
   return [{ id: "card", alt: `${product.name} — Shopitech`, size, contentType }];
 }
@@ -42,7 +45,7 @@ export default async function Image({ params }: { params: Promise<RouteParams> }
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
   const { seo } = getDictionary(resolvedLang);
 
-  const product = await findProduct(id);
+  const product = await findProduct(id, resolvedLang);
   const primaryImage = product ? (product.images.find((img) => img.is_primary) ?? product.images[0]) : undefined;
 
   // Literal paths on purpose: anything more dynamic makes Next trace the

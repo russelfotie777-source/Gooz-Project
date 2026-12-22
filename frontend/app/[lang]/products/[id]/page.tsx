@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { availableLocales, isProductTranslated, localizeProduct } from "@/lib/localize";
 import { productPath } from "@/lib/productUrl";
 import { localizedPath, metaDescription, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -49,9 +50,9 @@ export async function generateMetadata({
   const numericId = parseProductId(id);
   if (numericId === null) notFound();
 
-  let product: Product;
+  let raw: Product;
   try {
-    product = await getProduct(numericId);
+    raw = await getProduct(numericId);
   } catch (error) {
     // Only a real "this product doesn't exist" renders the not-found page
     // from here (noindex, no canonical). The HTTP status stays 200 here:
@@ -64,6 +65,7 @@ export async function generateMetadata({
     if (error instanceof ApiValidationError && error.status === 404) notFound();
     return {};
   }
+  const product = localizeProduct(raw, resolvedLang);
 
   const description = metaDescription(
     product.meta_description?.trim() ||
@@ -78,6 +80,9 @@ export async function generateMetadata({
     description,
     // Share image = the product card from the colocated opengraph-image.tsx.
     images: "file",
+    // Until it's translated, the English URL shows the French text: it then
+    // points its canonical at the French page (see lib/localize.ts).
+    available: availableLocales(isProductTranslated(raw)),
   });
 }
 
@@ -92,8 +97,10 @@ export default async function Page({
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
 
   const numericId = parseProductId(id);
-  const product = numericId === null ? null : await getProduct(numericId).catch(() => null);
-  if (!product) notFound();
+  const rawProduct = numericId === null ? null : await getProduct(numericId).catch(() => null);
+  if (!rawProduct) notFound();
+  // Texts in the page language (English when translated, else French).
+  const product = localizeProduct(rawProduct, resolvedLang);
 
   // "/products/42" or "/products/42-old-name" (shared link, renamed product)
   // still find the product by its id — send them to the one official URL so

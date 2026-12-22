@@ -5,6 +5,7 @@ import StructuredData from "@/components/StructuredData/StructuredData";
 import { getCategories, getCategoryIntro, resolveMediaUrl } from "@/lib/api";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { availableLocales, isCategoryTranslated, localizeCategory } from "@/lib/localize";
 import { parsePageParam } from "@/lib/pagination";
 import { metaDescription, pageMetadata, paginatedPath } from "@/lib/seo";
 import { categoryBreadcrumb } from "@/lib/structuredData";
@@ -33,12 +34,13 @@ export async function generateMetadata({
     // perfectly real category — the page itself decides, as before.
     return {};
   }
-  const category = categories.find((item) => item.slug === slug);
+  const found = categories.find((item) => item.slug === slug);
   // The list loaded fine and the slug isn't in it: render the not-found
   // page (noindex, no canonical). Status stays 200 here — see the note on
   // app/[lang]/loading.tsx in products/[id]/page.tsx; a full page load gets
   // its real 404 from proxy.ts instead (lib/catalogGuard.ts).
-  if (!category) notFound();
+  if (!found) notFound();
+  const category = localizeCategory(found, resolvedLang);
 
   const { seo } = getDictionary(resolvedLang);
   // The introduction written for this category (admin), cut to snippet
@@ -54,6 +56,8 @@ export async function generateMetadata({
     title: `${category.name}${pageLabel}`,
     description: `${intro ? metaDescription(intro) : seo.categoryDescription(category.name)}${pageNumber > 1 ? ` ${seo.pageNumber(pageNumber)}.` : ""}`,
     images: category.image ? [{ url: resolveMediaUrl(category.image), alt: category.name }] : undefined,
+    // English page only once the category has an English name (see lib/localize.ts).
+    available: availableLocales(isCategoryTranslated(found)),
   });
 }
 
@@ -72,7 +76,8 @@ export default async function Page({
   // deduping as noted there. Skipped silently if not found; CategoryPage's
   // own notFound() call is what actually 404s.
   const categories = await getCategories().catch(() => []);
-  const category = categories.find((c) => c.slug === slug);
+  const found = categories.find((c) => c.slug === slug);
+  const category = found ? localizeCategory(found, resolvedLang) : undefined;
   const pageNumber = parsePageParam(page);
   // First page only: page 2+ are their own canonical URLs (paginatedPath),
   // and the same paragraph on each of them would just be duplicate text.
@@ -85,7 +90,7 @@ export default async function Page({
   return (
     <>
       {category && <StructuredData data={categoryBreadcrumb(resolvedLang, category)} />}
-      <CategoryPage categorySlug={slug} page={pageNumber} intro={intro} />
+      <CategoryPage categorySlug={slug} page={pageNumber} intro={intro} lang={resolvedLang} />
     </>
   );
 }

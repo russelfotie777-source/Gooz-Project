@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import type { Banner, Category } from "@/lib/types";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import HeroBanner from "@/components/HeroBanner/HeroBanner";
 import HeroCardCarousel from "@/components/HeroCardCarousel/HeroCardCarousel";
@@ -41,6 +42,7 @@ export default function HeroSection({
   adSlotTwoContent,
 }: HeroSectionProps) {
   const dict = useDictionary();
+  const lang = useLang();
 
   return (
     <div className={styles.row}>
@@ -49,7 +51,7 @@ export default function HeroSection({
           {categories.map((category) => (
             <li key={category.id}>
               <LocaleLink href={`/categories/${category.slug}`} className={styles.categoryLink}>
-                {category.name}
+                {localizedName(category, lang)}
               </LocaleLink>
             </li>
           ))}

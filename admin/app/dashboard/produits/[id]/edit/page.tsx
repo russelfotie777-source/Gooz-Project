@@ -16,6 +16,12 @@ type Product = {
   specifications: ProductSpecificationValue[];
   product_details: string | null;
   more_info: string | null;
+  name_en: string | null;
+  description_en: string | null;
+  meta_description_en: string | null;
+  specifications_en: ProductSpecificationValue[];
+  product_details_en: string | null;
+  more_info_en: string | null;
   reference: string | null;
   is_active: boolean;
   categories: { id: number }[];
@@ -85,6 +91,12 @@ export default function EditProductPage() {
             specifications: product.specifications,
             product_details: product.product_details ?? "",
             more_info: product.more_info ?? "",
+            name_en: product.name_en ?? "",
+            description_en: product.description_en ?? "",
+            meta_description_en: product.meta_description_en ?? "",
+            specifications_en: product.specifications_en ?? [],
+            product_details_en: product.product_details_en ?? "",
+            more_info_en: product.more_info_en ?? "",
           }}
           submitting={submitting}
           error={error}

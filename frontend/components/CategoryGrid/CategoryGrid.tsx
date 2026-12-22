@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Category } from "@/lib/types";
-import { useDictionary } from "@/lib/i18n/I18nProvider";
+import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
+import { localizedName } from "@/lib/localize";
 import LocaleLink from "@/lib/i18n/LocaleLink";
 import styles from "./CategoryGrid.module.css";
 
@@ -23,6 +24,7 @@ const DEFAULT_COLUMNS = 10;
 // categories (few products yet, so sorted last) stay reachable.
 export default function CategoryGrid({ categories }: CategoryGridProps) {
   const dict = useDictionary();
+  const lang = useLang();
   const [expanded, setExpanded] = useState(false);
   // The grid is auto-fill, so its column count depends on the width:
   // measured so the collapsed view always fills whole rows.
@@ -60,10 +62,10 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
             {category.image ? (
               <Image src={category.image} alt="" fill sizes="120px" className={styles.image} />
             ) : (
-              <span className={styles.initial}>{category.name.charAt(0).toUpperCase()}</span>
+              <span className={styles.initial}>{localizedName(category, lang).charAt(0).toUpperCase()}</span>
             )}
           </span>
-          <span className={styles.label}>{category.name}</span>
+          <span className={styles.label}>{localizedName(category, lang)}</span>
         </LocaleLink>
       ))}
 
