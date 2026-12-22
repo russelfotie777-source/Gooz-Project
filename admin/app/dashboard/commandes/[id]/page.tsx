@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Loader2, RefreshCw, Truck } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { confirmDeliveryStatusChange, confirmOrderStatusChange } from "@/lib/confirmStatusChange";
 import { formatDate as formatDateTime, formatXAF } from "@/lib/format";
 
 type OrderItem = {
@@ -187,6 +188,7 @@ export default function OrderDetailPage() {
 
   async function handleStatusChange(status: string) {
     if (!order) return;
+    if (!(await confirmOrderStatusChange(order.order_reference, status))) return;
     setError(null);
     setNotice(null);
     setStatusSaving(true);
@@ -204,6 +206,7 @@ export default function OrderDetailPage() {
 
   async function handleDeliveryStatusChange(status: string) {
     if (!order?.delivery) return;
+    if (!(await confirmDeliveryStatusChange(order.order_reference, status))) return;
     setDeliveryStatusSaving(true);
     try {
       await apiFetch(`/deliveries/${order.delivery.id}/status`, {

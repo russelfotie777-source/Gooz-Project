@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
 import { formatXAF } from "@/lib/format";
+import { confirmOrderStatusChange } from "@/lib/confirmStatusChange";
 
 type Order = {
   id: number;
@@ -63,7 +64,9 @@ export default function CommandesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, statusFilter, search]);
 
-  async function handleStatusChange(orderId: number, status: string) {
+  async function handleStatusChange(order: Order, status: string) {
+    if (!(await confirmOrderStatusChange(order.order_reference, status))) return;
+    const orderId = order.id;
     setUpdatingId(orderId);
     try {
       await apiFetch(`/admin/orders/${orderId}/status`, {
@@ -172,7 +175,7 @@ export default function CommandesPage() {
                   <select
                     value={order.status}
                     disabled={updatingId === order.id}
-                    onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                    onChange={(e) => handleStatusChange(order, e.target.value)}
                     className={`rounded-full border-0 px-2.5 py-1 text-xs font-medium outline-none ${
                       STATUS_STYLES[order.status] ?? "bg-white/5 text-white/60"
                     }`}
