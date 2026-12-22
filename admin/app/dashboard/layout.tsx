@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
 import { apiFetch, clearToken } from "@/lib/api";
 import { LogoWordmark } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
+import { CommandPalette, isMacPlatform } from "@/components/command-palette";
 import { unregisterPushToken } from "@/lib/alerts/push";
 import { findActiveNavItem, NAV_SECTIONS, visibleNavSections } from "@/lib/nav";
 import { canAccessAdminPanel } from "@/lib/roles";
@@ -22,6 +23,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const mobileNavOpen = navOpenedAt === pathname;
   const setMobileNavOpen = (open: boolean) => setNavOpenedAt(open ? pathname : null);
   const isDesktop = useIsDesktop();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Ctrl + K (⌘ + K on Mac) opens the page search from anywhere.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(NAV_SECTIONS.map((s) => [s.title, true]))
   );
@@ -110,6 +124,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </button>
           )}
         </div>
+        <div className="shrink-0 px-3 pt-4">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="flex w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-left text-sm text-white/40 transition-colors hover:border-white/20 hover:text-white/70"
+          >
+            <Search className="h-4 w-4 shrink-0" />
+            <span className="flex-1">Rechercher une page</span>
+            <kbd className="hidden rounded border border-white/10 px-1.5 py-0.5 text-[10px] lg:block">
+              {isMacPlatform() ? "⌘K" : "Ctrl K"}
+            </kbd>
+          </button>
+        </div>
+
         <nav className="flex-1 overflow-y-auto px-3 py-5">
           {visibleSections.map((section) => {
             const isOpen = openSections[section.title];
@@ -188,6 +216,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <main className="min-w-0 flex-1 overflow-y-auto p-4 lg:p-8">{children}</main>
       </div>
+
+      {paletteOpen && <CommandPalette sections={visibleSections} onClose={() => setPaletteOpen(false)} />}
     </div>
   );
 }
