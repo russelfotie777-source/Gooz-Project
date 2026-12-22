@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DeliverySetting\UpdateDeliverySettingRequest;
 use App\Http\Resources\DeliverySettingResource;
+use App\Jobs\RevalidateFrontendCache;
 use App\Models\DeliverySetting;
 
 /**
@@ -22,6 +23,10 @@ class DeliverySettingController extends Controller
     {
         $setting = DeliverySetting::current();
         $setting->update($request->validated());
+
+        // The storefront's product pages show the min/max fee in their
+        // structured data (shippingDetails).
+        RevalidateFrontendCache::dispatch(['delivery']);
 
         return new DeliverySettingResource($setting->fresh());
     }

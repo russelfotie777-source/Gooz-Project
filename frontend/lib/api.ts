@@ -626,6 +626,19 @@ export async function getDeliveryEstimate(
   );
 }
 
+export interface DeliveryFeeRange {
+  min_fee: number;
+  max_fee: number;
+}
+
+// Lowest/highest fee any order can be charged (the admin's min/max caps),
+// for the product pages' structured data (shippingDetails). Tagged so a
+// save in the admin's delivery settings refreshes it right away.
+export async function getDeliveryFeeRange(): Promise<DeliveryFeeRange> {
+  const { data } = await apiFetch<ApiResource<DeliveryFeeRange>>("/delivery/fee-range", taggedCache("delivery"));
+  return { min_fee: Number(data.min_fee), max_fee: Number(data.max_fee) };
+}
+
 /**
  * Delivery fee to an exact point (the shopper's GPS position or the pin they
  * placed on the map), for the items in their own cart — the same

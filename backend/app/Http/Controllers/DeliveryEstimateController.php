@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Delivery\DeliveryEstimateRequest;
+use App\Models\DeliverySetting;
 use App\Models\Neighborhood;
 use App\Services\DeliveryFeeCalculator;
 use Illuminate\Http\JsonResponse;
@@ -40,5 +41,21 @@ class DeliveryEstimateController extends Controller
                 'name' => $result['warehouse']->name,
             ],
         ]);
+    }
+
+    /**
+     * Lowest and highest delivery fee any order can be charged (the
+     * admin's min_fee/max_fee caps, see DeliveryFeeCalculator). Public, for
+     * the storefront's product structured data (shippingDetails), so the
+     * shipping cost Google shows follows the admin settings.
+     */
+    public function range(): JsonResponse
+    {
+        $settings = DeliverySetting::current();
+
+        return response()->json(['data' => [
+            'min_fee' => $settings->min_fee,
+            'max_fee' => $settings->max_fee,
+        ]]);
     }
 }
