@@ -83,7 +83,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const visibleSections = useMemo(() => visibleNavSections(permissions), [permissions]);
-  const activeHref = findActiveNavItem(pathname, visibleSections)?.href;
+  const activeItem = findActiveNavItem(pathname, visibleSections);
+  const activeHref = activeItem?.href;
+
+  // A distinct browser-tab title per page ("Commandes · Shopitech Admin"),
+  // so several open tabs can be told apart.
+  const pageTitle = activeItem ? `${activeItem.label} · Shopitech Admin` : "Shopitech Admin";
+  useEffect(() => {
+    document.title = pageTitle;
+  }, [pageTitle, pathname]);
 
   if (checking) {
     return (
