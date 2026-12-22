@@ -18,7 +18,7 @@ export function Toast({
   }, [onClose]);
 
   return (
-    <div className="fixed right-6 top-6 z-50 flex w-80 items-start gap-3 rounded-xl border border-white/10 bg-[#12141c] p-4 shadow-2xl animate-fade-in-up">
+    <div className="fixed inset-x-3 top-3 z-50 flex items-start sm:inset-x-auto sm:right-6 sm:top-6 sm:w-80 gap-3 rounded-xl border border-white/10 bg-[#12141c] p-4 shadow-2xl animate-fade-in-up">
       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
       <div className="flex-1">
         <p className="text-sm font-semibold text-white">{title}</p>

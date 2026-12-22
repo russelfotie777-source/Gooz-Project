@@ -270,7 +270,7 @@ export function NotificationBell() {
         </button>
 
         {open && (
-          <div className="fixed left-[264px] top-3 z-50 flex max-h-[calc(100vh-24px)] w-[400px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12141c] text-white shadow-2xl">
+          <div className="fixed inset-x-2 top-14 z-50 flex max-h-[calc(100dvh-64px)] flex-col lg:inset-x-auto lg:left-[264px] lg:top-3 lg:max-h-[calc(100vh-24px)] lg:w-[400px] overflow-hidden rounded-2xl border border-white/10 bg-[#12141c] text-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/5 px-4 py-3">
               <p className="flex items-center gap-2 text-sm font-semibold">
                 Notifications
@@ -379,7 +379,7 @@ export function NotificationBell() {
       {toast && (
         <button
           onClick={() => openAlert(toast)}
-          className="fixed right-6 top-6 z-50 flex w-96 items-start gap-3 rounded-xl border border-white/10 bg-[#12141c] p-4 text-left shadow-2xl animate-fade-in-up"
+          className="fixed inset-x-3 top-3 z-50 flex items-start sm:inset-x-auto sm:right-6 sm:top-6 sm:w-96 gap-3 rounded-xl border border-white/10 bg-[#12141c] p-4 text-left shadow-2xl animate-fade-in-up"
         >
           <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-brand-orange" />
           <span className="min-w-0 flex-1">

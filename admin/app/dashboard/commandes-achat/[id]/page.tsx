@@ -54,14 +54,14 @@ export default function CommandeAchatDetailPage() {
 
   if (!order) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+      <div className="text-white">
         {error ? <p className="text-sm text-red-400">{error}</p> : <p className="text-sm text-white/40">Chargement…</p>}
       </div>
     );
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/commandes-achat" className="hover:text-white/70">
           Commandes d&apos;achat
@@ -70,7 +70,7 @@ export default function CommandeAchatDetailPage() {
         <span>{order.code}</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{order.code}</h1>
         <span
           className={`rounded-md px-2.5 py-1 text-xs font-medium ${
@@ -106,6 +106,7 @@ export default function CommandeAchatDetailPage() {
 
       <div className="mb-6 rounded-2xl border border-white/5 bg-white/[0.03] p-6">
         <h2 className="mb-5 text-sm font-semibold text-white/70">Lignes</h2>
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -130,6 +131,7 @@ export default function CommandeAchatDetailPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <button

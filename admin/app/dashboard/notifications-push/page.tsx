@@ -30,14 +30,14 @@ export default function NotificationsPushPage() {
   }, []);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Notifications</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Notifications</h1>
           <p className="mt-1 text-sm text-white/40">
@@ -60,6 +60,7 @@ export default function NotificationsPushPage() {
       )}
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -95,6 +96,7 @@ export default function NotificationsPushPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {notifications?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucune notification pour le moment.</p>

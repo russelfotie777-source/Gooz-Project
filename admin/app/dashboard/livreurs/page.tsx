@@ -68,14 +68,14 @@ export default function LivreursPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Livreurs</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Livreurs</h1>
           <p className="mt-1 text-sm text-white/40">Comptes livreurs affectés aux livraisons.</p>
@@ -98,16 +98,18 @@ export default function LivreursPage() {
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
         <div className="flex items-center justify-between gap-3 border-b border-white/5 p-4">
           <span />
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Nom ou téléphone..."
-              className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -172,6 +174,7 @@ export default function LivreursPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {livreurs?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun livreur enregistré.</p>

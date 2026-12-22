@@ -47,7 +47,7 @@ export default function AlertesStockPage() {
   }, [page, search]);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Stocks</span>
         <ChevronRight className="h-3 w-3" />
@@ -74,7 +74,7 @@ export default function AlertesStockPage() {
             {meta ? `${meta.total} produit${meta.total > 1 ? "s" : ""}` : "…"}
             {outOfStock > 0 && <span className="text-red-400"> · {outOfStock} en rupture</span>}
           </p>
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
@@ -83,12 +83,13 @@ export default function AlertesStockPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Produit, variante ou code-barres..."
-              className="w-72 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-72 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
           <table className="w-full table-fixed text-left text-sm">
             <colgroup>
               <col />
@@ -139,6 +140,7 @@ export default function AlertesStockPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {rows?.length === 0 && (

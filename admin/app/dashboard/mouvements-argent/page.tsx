@@ -47,7 +47,7 @@ export default function MouvementsArgentPage() {
   useEffect(load, [page, direction]);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Mouvements d&apos;argent</span>
         <ChevronRight className="h-3 w-3" />
@@ -89,6 +89,8 @@ export default function MouvementsArgentPage() {
             </option>
           </select>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -146,6 +148,7 @@ export default function MouvementsArgentPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {movements?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun mouvement d&apos;argent.</p>

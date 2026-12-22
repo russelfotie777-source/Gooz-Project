@@ -134,7 +134,7 @@ export default function ProduitsPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       {toast && <Toast title={toast.title} message={toast.message} onClose={() => setToast(null)} />}
 
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
@@ -143,7 +143,7 @@ export default function ProduitsPage() {
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Produits</h1>
         <div className="flex items-center gap-3">
           <button
@@ -201,7 +201,7 @@ export default function ProduitsPage() {
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
         <div className="flex items-center justify-end border-b border-white/5 p-4">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
             <input
               value={search}
@@ -210,10 +210,12 @@ export default function ProduitsPage() {
                 setSearch(e.target.value);
               }}
               placeholder="Rechercher"
-              className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+              className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
             />
           </div>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -301,6 +303,7 @@ export default function ProduitsPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {products?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun produit trouvé.</p>

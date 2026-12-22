@@ -124,7 +124,7 @@ export default function CreateFactureAchatPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/factures-achat" className="hover:text-white/70">
           Factures D&apos;achat
@@ -237,6 +237,7 @@ export default function CreateFactureAchatPage() {
           )}
 
           {billableLines.length > 0 && (
+            <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -273,6 +274,7 @@ export default function CreateFactureAchatPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           )}
 
           {billableLines.length > 0 && (

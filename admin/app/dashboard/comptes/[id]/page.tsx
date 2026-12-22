@@ -79,7 +79,7 @@ export default function EditComptePage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/comptes" className="hover:text-white/70">
           Comptes
@@ -88,7 +88,7 @@ export default function EditComptePage() {
         <span>Modifier</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Modifier Compte</h1>
         <button
           onClick={handleDelete}

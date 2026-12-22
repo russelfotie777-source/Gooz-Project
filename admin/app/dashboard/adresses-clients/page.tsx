@@ -39,14 +39,14 @@ export default function AdressesClientsPage() {
   }, [page, search]);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="text-white">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Adresses clients</h1>
           <p className="mt-1 text-sm text-white/40">Carnet d&apos;adresses enregistré par les clients.</p>
         </div>
 
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <input
             value={search}
@@ -55,7 +55,7 @@ export default function AdressesClientsPage() {
               setSearch(e.target.value);
             }}
             placeholder="Nom, téléphone ou ville..."
-            className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+            className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
           />
         </div>
       </div>
@@ -67,6 +67,7 @@ export default function AdressesClientsPage() {
       )}
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -108,6 +109,7 @@ export default function AdressesClientsPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {addresses?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucune adresse trouvée.</p>

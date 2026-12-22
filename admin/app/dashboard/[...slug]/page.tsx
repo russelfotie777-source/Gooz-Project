@@ -16,15 +16,15 @@ export default async function ComingSoonPage({
       <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-orange/15 to-brand-violet/10 text-brand-orange">
         <Icon className="h-7 w-7" />
       </div>
-      <h1 className="text-xl font-semibold text-zinc-900">
+      <h1 className="text-xl font-semibold text-white">
         {navItem?.label ?? "Module"}
       </h1>
-      <p className="mt-2 max-w-sm text-sm text-zinc-500">
+      <p className="mt-2 max-w-sm text-sm text-white/50">
         Cette fonctionnalité est prévue dans la feuille de route de Shopitech mais n&apos;est pas
         encore connectée au backend. Elle apparaîtra ici dès que l&apos;API correspondante sera
         disponible.
       </p>
-      <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700">
+      <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-400">
         <Construction className="h-3.5 w-3.5" />
         En préparation
       </span>

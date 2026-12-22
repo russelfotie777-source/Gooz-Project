@@ -236,7 +236,7 @@ export default function OrderDetailPage() {
 
   if (!order) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+      <div className="text-white">
         {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
       </div>
     );
@@ -247,7 +247,7 @@ export default function OrderDetailPage() {
   const awaitsOnlinePayment = isOnlinePayment && order.payment?.payment_status !== "payé";
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/commandes" className="hover:text-white/70">
           Commandes
@@ -341,6 +341,7 @@ export default function OrderDetailPage() {
       </Section>
 
       <Section title="Articles de la commande">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -368,6 +369,7 @@ export default function OrderDetailPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </Section>
 
       <Section title="Livraison">
@@ -494,6 +496,7 @@ export default function OrderDetailPage() {
           <div className="mt-6">
             <p className="mb-2 text-xs text-white/40">Tentatives de paiement</p>
             <div className="overflow-x-auto">
+              <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="text-white/40">
                   <tr>
@@ -522,6 +525,7 @@ export default function OrderDetailPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           </div>
         )}

@@ -59,7 +59,7 @@ export default function ParametresPanierPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Paramètres panier</span>
         <ChevronRight className="h-3 w-3" />

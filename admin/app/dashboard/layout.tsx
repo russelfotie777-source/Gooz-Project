@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { apiFetch, clearToken } from "@/lib/api";
 import { LogoWordmark } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
@@ -16,6 +16,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const [checking, setChecking] = useState(true);
   const [permissions, setPermissions] = useState<string[]>([]);
+  // Phones/tablets: the sidebar is a drawer opened from the top bar. It is
+  // tied to the page it was opened on, so following a link closes it.
+  const [navOpenedAt, setNavOpenedAt] = useState<string | null>(null);
+  const mobileNavOpen = navOpenedAt === pathname;
+  const setMobileNavOpen = (open: boolean) => setNavOpenedAt(open ? pathname : null);
+  const isDesktop = useIsDesktop();
   const [openSections, setOpenSections] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(NAV_SECTIONS.map((s) => [s.title, true]))
   );
@@ -74,13 +80,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen flex-1 bg-[#f6f7f9]">
-      <aside className="flex h-screen w-64 flex-col bg-[#0b0d12]">
+    <div className="flex h-dvh flex-1 overflow-hidden bg-[#0b0d12]">
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 shrink-0 flex-col border-r border-white/5 bg-[#0b0d12] transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileNavOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-5 py-4">
           <LogoWordmark className="text-white" />
-          <NotificationBell />
+          {isDesktop ? (
+            <NotificationBell />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              aria-label="Fermer le menu"
+              className="rounded-lg p-2 text-white/50 hover:bg-white/5 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
-
         <nav className="flex-1 overflow-y-auto px-3 py-5">
           {visibleSections.map((section) => {
             const isOpen = openSections[section.title];
@@ -143,7 +171,38 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
 
-      <main className="h-screen flex-1 overflow-y-auto p-8">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-white/5 px-3 py-2.5 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Ouvrir le menu"
+            className="rounded-lg p-2 text-white/70 hover:bg-white/5 hover:text-white"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <LogoWordmark className="text-white" />
+          {!isDesktop ? <NotificationBell /> : <span className="w-9" />}
+        </header>
+
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 lg:p-8">{children}</main>
+      </div>
     </div>
   );
+}
+
+// The notification bell polls and plays sounds, so it must be mounted once:
+// in the sidebar on desktop, in the top bar on smaller screens.
+function useIsDesktop(): boolean {
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return isDesktop;
 }

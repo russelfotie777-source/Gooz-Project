@@ -121,14 +121,14 @@ export default function UtilisateurDetailPage() {
 
   if (!user) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+      <div className="text-white">
         {error ? <p className="text-sm text-red-400">{error}</p> : <p className="text-sm text-white/40">Chargement…</p>}
       </div>
     );
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/utilisateurs" className="hover:text-white/70">
           Utilisateurs
@@ -137,7 +137,7 @@ export default function UtilisateurDetailPage() {
         <span>{user.name}</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{user.name}</h1>
         <span
           className={`rounded-md px-2.5 py-1 text-xs font-medium ${

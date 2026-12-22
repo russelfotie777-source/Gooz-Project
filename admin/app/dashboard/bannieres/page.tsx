@@ -100,7 +100,7 @@ export default function BannersPage() {
   })).filter(({ slot, items }) => !slot.legacy || items.length > 0);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Bannières</span>
         <ChevronRight className="h-3 w-3" />

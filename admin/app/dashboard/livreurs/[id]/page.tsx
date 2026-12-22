@@ -124,14 +124,14 @@ export default function LivreurDetailPage() {
 
   if (!livreur) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+      <div className="text-white">
         {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
       </div>
     );
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/livreurs" className="hover:text-white/70">
           Livreurs
@@ -140,7 +140,7 @@ export default function LivreurDetailPage() {
         <span>Voir</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{livreur.name}</h1>
         <button
           onClick={removeDriverRole}
@@ -212,6 +212,7 @@ export default function LivreurDetailPage() {
         {livreur.status_histories.length === 0 ? (
           <p className="text-sm text-white/30">Aucun changement de statut enregistré.</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -234,6 +235,7 @@ export default function LivreurDetailPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Section>
     </div>

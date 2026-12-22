@@ -77,7 +77,7 @@ export default function AvisPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       {toast && <Toast title={toast.title} message={toast.message} onClose={closeToast} />}
 
       <div className="mb-6">

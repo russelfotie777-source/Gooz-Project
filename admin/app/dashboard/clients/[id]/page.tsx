@@ -142,7 +142,7 @@ export default function ClientDetailPage() {
 
   if (!client) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+      <div className="text-white">
         {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
       </div>
     );
@@ -152,7 +152,7 @@ export default function ClientDetailPage() {
   const displayedTickets = showAllTickets ? client.tickets : client.tickets.slice(0, 3);
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/clients" className="hover:text-white/70">
           Clients
@@ -265,6 +265,7 @@ export default function ClientDetailPage() {
         {!orders || orders.length === 0 ? (
           <p className="text-sm text-white/30">Aucune commande pour ce client.</p>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -285,6 +286,7 @@ export default function ClientDetailPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Section>
 

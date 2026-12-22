@@ -114,7 +114,7 @@ export default function DashboardPage() {
     gradientStops.length > 0 ? `conic-gradient(${gradientStops.join(", ")})` : "#27272a";
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-6 flex items-center justify-end gap-4">
         <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-xs font-semibold">
           {me ? initials(me.name) : "..."}
@@ -240,6 +240,7 @@ export default function DashboardPage() {
                 // Fixed height, scrolls inside: a long list (or long product
                 // names) never stretches the dashboard grid.
                 <div className="max-h-[19rem] overflow-y-auto pr-1">
+                  <div className="overflow-x-auto">
                   <table className="w-full table-fixed text-left text-sm">
                     <colgroup>
                       <col />
@@ -275,6 +276,7 @@ export default function DashboardPage() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
               {(overview.low_stock_total ?? 0) > 0 && (

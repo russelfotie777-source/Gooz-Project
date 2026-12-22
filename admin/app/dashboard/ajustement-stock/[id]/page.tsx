@@ -107,14 +107,14 @@ export default function AjustementStockDetailPage() {
 
   if (!adjustment) {
     return (
-      <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+      <div className="text-white">
         {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
       </div>
     );
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <Link href="/dashboard/ajustement-stock" className="hover:text-white/70">
           Ajustement de stock
@@ -123,7 +123,7 @@ export default function AjustementStockDetailPage() {
         <span>Voir</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">
           Ajustement #{adjustment.id} — {adjustment.warehouse?.name ?? "—"}
         </h1>
@@ -184,6 +184,7 @@ export default function AjustementStockDetailPage() {
       </Section>
 
       <Section title={`Lignes (${adjustment.lines.length})`}>
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -214,6 +215,7 @@ export default function AjustementStockDetailPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </Section>
     </div>
   );

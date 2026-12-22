@@ -56,14 +56,14 @@ export default function CommandesAchatPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-4 flex items-center gap-1.5 text-xs text-white/40">
         <span>Commandes d&apos;achat</span>
         <ChevronRight className="h-3 w-3" />
         <span>Liste</span>
       </div>
 
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Commandes d&apos;achat</h1>
         <button
           onClick={() => router.push("/dashboard/commandes-achat/create")}
@@ -102,6 +102,8 @@ export default function CommandesAchatPage() {
             </option>
           </select>
         </div>
+
+        <div className="overflow-x-auto">
 
         <table className="w-full text-left text-sm">
           <thead>
@@ -169,6 +171,7 @@ export default function CommandesAchatPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {orders?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucune commande d&apos;achat.</p>

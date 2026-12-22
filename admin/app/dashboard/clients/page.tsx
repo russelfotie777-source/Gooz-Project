@@ -111,7 +111,7 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="-m-8 min-h-screen bg-[#0b0d12] p-8 text-white">
+    <div className="text-white">
       <div className="mb-6">
         <h1 className="text-2xl font-bold">Clients</h1>
         <p className="mt-1 text-sm text-white/40">Comptes clients enregistrés sur la boutique.</p>
@@ -135,7 +135,7 @@ export default function ClientsPage() {
           ))}
         </div>
 
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <input
             value={search}
@@ -144,7 +144,7 @@ export default function ClientsPage() {
               setSearch(e.target.value);
             }}
             placeholder="Nom ou téléphone..."
-            className="w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
+            className="w-full sm:w-64 rounded-lg border border-white/10 bg-white/5 py-2 pl-10 pr-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-brand-orange/60"
           />
         </div>
       </div>
@@ -156,6 +156,7 @@ export default function ClientsPage() {
       )}
 
       <div className="rounded-2xl border border-white/5 bg-white/[0.03]">
+        <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-white/5 text-xs uppercase tracking-wide text-white/30">
@@ -262,6 +263,7 @@ export default function ClientsPage() {
             ))}
           </tbody>
         </table>
+        </div>
 
         {clients?.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-white/30">Aucun client trouvé.</p>
