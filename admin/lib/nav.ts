@@ -196,3 +196,23 @@ export function findNavItem(pathname: string): NavItem | undefined {
   }
   return undefined;
 }
+
+/**
+ * The menu entry a page belongs to: the exact entry, or for a sub-page
+ * (/dashboard/commandes/42, /dashboard/produits/create…) the entry with the
+ * longest matching path. The dashboard home only matches itself.
+ */
+export function findActiveNavItem(
+  pathname: string,
+  sections: NavSection[] = NAV_SECTIONS
+): NavItem | undefined {
+  let best: NavItem | undefined;
+  for (const section of sections) {
+    for (const item of section.items) {
+      const matches =
+        pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
+      if (matches && (!best || item.href.length > best.href.length)) best = item;
+    }
+  }
+  return best;
+}

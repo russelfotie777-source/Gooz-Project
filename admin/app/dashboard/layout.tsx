@@ -8,7 +8,7 @@ import { apiFetch, clearToken } from "@/lib/api";
 import { LogoWordmark } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
 import { unregisterPushToken } from "@/lib/alerts/push";
-import { NAV_SECTIONS, visibleNavSections } from "@/lib/nav";
+import { findActiveNavItem, NAV_SECTIONS, visibleNavSections } from "@/lib/nav";
 import { canAccessAdminPanel } from "@/lib/roles";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -67,6 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const visibleSections = useMemo(() => visibleNavSections(permissions), [permissions]);
+  const activeHref = findActiveNavItem(pathname, visibleSections)?.href;
 
   if (checking) {
     return (
@@ -131,7 +132,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 {isOpen && (
                   <ul className="flex flex-col gap-1">
                     {section.items.map((item) => {
-                      const isActive = pathname === item.href;
+                      const isActive = item.href === activeHref;
                       const Icon = item.icon;
                       return (
                         <li key={item.href}>
