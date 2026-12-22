@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronRight as Crumb, Download, FileSpreadsheet } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import { exportSalesReportToExcel, exportSalesReportToPdf, SalesReportRow } from "@/lib/reportExport";
 
@@ -173,7 +174,7 @@ export default function RapportVentesPage() {
               </option>
               {STATUSES.map((s) => (
                 <option key={s} value={s} className="bg-[#12141c]">
-                  {s}
+                  {statusLabel(s)}
                 </option>
               ))}
             </select>
@@ -225,7 +226,7 @@ export default function RapportVentesPage() {
                       STATUS_STYLES[row.status] ?? "bg-white/5 text-white/60"
                     }`}
                   >
-                    {row.status}
+                    {statusLabel(row.status)}
                   </span>
                 </td>
                 <td className="px-5 py-3 text-white/40">

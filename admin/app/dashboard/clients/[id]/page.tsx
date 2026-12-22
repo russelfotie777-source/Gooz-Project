@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatDate } from "@/lib/format";
 import { CreateTicketModal } from "@/components/create-ticket-modal";
 import { UserStatusModal } from "@/components/user-status-modal";
@@ -279,7 +280,7 @@ export default function ClientDetailPage() {
               {orders.map((order) => (
                 <tr key={order.id} className="border-b border-white/5 last:border-0">
                   <td className="py-2.5 font-medium text-white">{order.order_reference}</td>
-                  <td className="py-2.5 text-white/60">{order.status}</td>
+                  <td className="py-2.5 text-white/60">{statusLabel(order.status)}</td>
                   <td className="py-2.5 text-white/60">{order.total_amount.toLocaleString("fr-FR")} XAF</td>
                   <td className="py-2.5 text-right text-white/40">{formatDate(order.created_at)}</td>
                 </tr>
@@ -338,7 +339,7 @@ export default function ClientDetailPage() {
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-white/60">
-                    {ticket.status}
+                    {statusLabel(ticket.status)}
                   </span>
                 </li>
               ))}

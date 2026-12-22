@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, UserMinus } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatDate as formatDateTime } from "@/lib/format";
 
 type StatusHistory = {
@@ -226,8 +227,8 @@ export default function LivreurDetailPage() {
             <tbody>
               {livreur.status_histories.map((h) => (
                 <tr key={h.id} className="border-b border-white/5 last:border-0">
-                  <td className="px-3 py-2.5 text-white/60">{h.from_status}</td>
-                  <td className="px-3 py-2.5 text-white">{h.to_status}</td>
+                  <td className="px-3 py-2.5 text-white/60">{statusLabel(h.from_status)}</td>
+                  <td className="px-3 py-2.5 text-white">{statusLabel(h.to_status)}</td>
                   <td className="px-3 py-2.5 text-white/60">{h.reason ?? "—"}</td>
                   <td className="px-3 py-2.5 text-white/60">{h.changed_by ?? "—"}</td>
                   <td className="px-3 py-2.5 text-white/60">{formatDate(h.created_at)}</td>

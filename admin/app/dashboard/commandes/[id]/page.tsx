@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Loader2, RefreshCw, Truck } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { confirmDeliveryStatusChange, confirmOrderStatusChange } from "@/lib/confirmStatusChange";
 import { formatDate as formatDateTime, formatXAF } from "@/lib/format";
 
@@ -273,7 +274,7 @@ export default function OrderDetailPage() {
             const blocked = awaitsOnlinePayment && FULFILMENT_STATUSES.includes(s) && s !== order.status;
             return (
               <option key={s} value={s} disabled={blocked} className="bg-[#12141c] text-white">
-                {blocked ? `${s} (paiement requis)` : s}
+                {blocked ? `${statusLabel(s)} (paiement requis)` : statusLabel(s)}
               </option>
             );
           })}
@@ -282,7 +283,7 @@ export default function OrderDetailPage() {
 
       {awaitsOnlinePayment && order.status !== "annulée" && (
         <p className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-          Paiement en ligne non confirmé ({order.payment?.payment_status}) : la commande ne peut pas être préparée,
+          Paiement en ligne non confirmé ({statusLabel(order.payment?.payment_status)}) : la commande ne peut pas être préparée,
           expédiée ni confiée à un livreur. Revérifiez le paiement ci-dessous, ou proposez au client de repasser
           commande en espèces.
         </p>
@@ -305,7 +306,7 @@ export default function OrderDetailPage() {
           <Field label="Client">{order.user ? order.user.name : "—"}</Field>
           <Field label="Téléphone">{order.shipping_phone}</Field>
           <Field label="Mode">
-            <span className="capitalize">{order.delivery_method}</span>
+            <span>{statusLabel(order.delivery_method)}</span>
           </Field>
           <Field label="Adresse de livraison">
             {order.shipping_address ?? "Retrait en entrepôt"}
@@ -392,7 +393,7 @@ export default function OrderDetailPage() {
                 >
                   {DELIVERY_STATUSES.map((s) => (
                     <option key={s} value={s} className="bg-[#12141c] text-white">
-                      {s}
+                      {statusLabel(s)}
                     </option>
                   ))}
                 </select>
@@ -467,7 +468,7 @@ export default function OrderDetailPage() {
                   PAYMENT_STYLES[order.payment.payment_status] ?? "bg-white/5 text-white/50"
                 }`}
               >
-                {order.payment.payment_status}
+                {statusLabel(order.payment.payment_status)}
               </span>
             </Field>
             <Field label="Référence transaction">{order.payment.transaction_reference ?? "—"}</Field>
@@ -519,7 +520,7 @@ export default function OrderDetailPage() {
                         <span
                           className={`rounded-full px-2 py-0.5 ${PAYMENT_STYLES[attempt.status] ?? "bg-white/5 text-white/50"}`}
                         >
-                          {attempt.status}
+                          {statusLabel(attempt.status)}
                         </span>
                       </td>
                       <td className="py-2 pr-4 font-mono">{attempt.provider_status ?? "—"}</td>

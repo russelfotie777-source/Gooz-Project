@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronLeft, ChevronRight, CircleAlert, Loader2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatDate, formatXAF } from "@/lib/format";
 
 // Admin "Incidents de paiement": money that needs a refund — a shopper
@@ -205,7 +206,7 @@ export default function PaymentIncidentsPage() {
                   ) : (
                     "—"
                   )}
-                  {incident.order && <p className="text-xs text-white/40">Statut : {incident.order.status}</p>}
+                  {incident.order && <p className="text-xs text-white/40">Statut : {statusLabel(incident.order.status)}</p>}
                 </div>
                 <div>
                   <p className="text-xs text-white/40">Client</p>

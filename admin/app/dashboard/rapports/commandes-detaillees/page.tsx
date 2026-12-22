@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronRight as Crumb, Download, FileSpreadsheet } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import {
   exportCustomersDetailedToExcel,
@@ -183,7 +184,7 @@ export default function RapportCommandesDetailleesPage() {
               </option>
               {PAYMENT_STATUSES.map((s) => (
                 <option key={s} value={s} className="bg-[#12141c]">
-                  {s}
+                  {statusLabel(s)}
                 </option>
               ))}
             </select>
@@ -202,7 +203,7 @@ export default function RapportCommandesDetailleesPage() {
               </option>
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m} className="bg-[#12141c]">
-                  {m}
+                  {statusLabel(m)}
                 </option>
               ))}
             </select>

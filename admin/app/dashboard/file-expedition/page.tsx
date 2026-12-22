@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 
 type Delivery = {
@@ -96,7 +97,7 @@ export default function FileExpeditionPage() {
             </option>
             {DELIVERY_STATUSES.map((s) => (
               <option key={s} value={s} className="bg-[#12141c]">
-                {s}
+                {statusLabel(s)}
               </option>
             ))}
           </select>
@@ -145,7 +146,7 @@ export default function FileExpeditionPage() {
                         PAYMENT_STYLES[delivery.order.payment_status] ?? "bg-white/5 text-white/50"
                       }`}
                     >
-                      {delivery.order.payment_status}
+                      {statusLabel(delivery.order.payment_status)}
                     </span>
                   ) : (
                     <span className="text-white/30">—</span>
@@ -160,7 +161,7 @@ export default function FileExpeditionPage() {
                       STATUS_STYLES[delivery.delivery_status] ?? "bg-white/5 text-white/60"
                     }`}
                   >
-                    {delivery.delivery_status}
+                    {statusLabel(delivery.delivery_status)}
                   </span>
                 </td>
                 <td className="px-5 py-3 text-right">

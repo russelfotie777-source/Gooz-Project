@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronRight as Crumb, Download, FileSpreadsheet } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import { exportOrdersSummaryToExcel, exportOrdersSummaryToPdf, OrdersSummaryRow } from "@/lib/reportExport";
 
@@ -183,7 +184,7 @@ export default function RapportCommandesPage() {
               </option>
               {STATUSES.map((s) => (
                 <option key={s} value={s} className="bg-[#12141c]">
-                  {s}
+                  {statusLabel(s)}
                 </option>
               ))}
             </select>
@@ -202,7 +203,7 @@ export default function RapportCommandesPage() {
               </option>
               {PAYMENT_STATUSES.map((s) => (
                 <option key={s} value={s} className="bg-[#12141c]">
-                  {s}
+                  {statusLabel(s)}
                 </option>
               ))}
             </select>
@@ -257,7 +258,7 @@ export default function RapportCommandesPage() {
                       STATUS_STYLES[row.status] ?? "bg-white/5 text-white/60"
                     }`}
                   >
-                    {row.status}
+                    {statusLabel(row.status)}
                   </span>
                 </td>
                 <td className="px-5 py-3">
@@ -266,7 +267,7 @@ export default function RapportCommandesPage() {
                       PAYMENT_STYLES[row.payment_status] ?? "bg-white/5 text-white/60"
                     }`}
                   >
-                    {row.payment_status}
+                    {statusLabel(row.payment_status)}
                   </span>
                 </td>
                 <td className="px-5 py-3 text-white">{formatXAF(row.total_amount)}</td>

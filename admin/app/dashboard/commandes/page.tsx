@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import { confirmOrderStatusChange } from "@/lib/confirmStatusChange";
 
@@ -114,7 +115,7 @@ export default function CommandesPage() {
             </option>
             {STATUSES.map((s) => (
               <option key={s} value={s} className="bg-[#12141c]">
-                {s}
+                {statusLabel(s)}
               </option>
             ))}
           </select>
@@ -152,7 +153,7 @@ export default function CommandesPage() {
               <tr key={order.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">
                   <p className="font-medium text-white">{order.order_reference}</p>
-                  <p className="text-xs capitalize text-white/40">{order.delivery_method}</p>
+                  <p className="text-xs text-white/40">{statusLabel(order.delivery_method)}</p>
                 </td>
                 <td className="px-5 py-3 text-white/60">
                   {order.user ? `${order.user.name} · ${order.user.phone}` : "—"}
@@ -164,7 +165,7 @@ export default function CommandesPage() {
                         PAYMENT_STYLES[order.payment.payment_status] ?? "bg-white/5 text-white/50"
                       }`}
                     >
-                      {order.payment.payment_status}
+                      {statusLabel(order.payment.payment_status)}
                     </span>
                   ) : (
                     <span className="text-white/30">—</span>
@@ -182,7 +183,7 @@ export default function CommandesPage() {
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s} className="bg-[#12141c] text-white">
-                        {s}
+                        {statusLabel(s)}
                       </option>
                     ))}
                   </select>
