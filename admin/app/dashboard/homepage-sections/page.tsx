@@ -14,6 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -186,6 +187,7 @@ export default function HomepageSectionsPage() {
             </tr>
           </thead>
           <tbody>
+            {sections === null && !error && <SkeletonRows columns={7} />}
             {sections?.map((section, index) => (
               <tr key={section.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 text-white/50">

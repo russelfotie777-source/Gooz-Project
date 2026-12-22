@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, ChevronRight as Crumb, Download, FileSpreadsheet } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatXAF } from "@/lib/format";
 import { exportSalesReportToExcel, exportSalesReportToPdf, SalesReportRow } from "@/lib/reportExport";
@@ -215,6 +216,7 @@ export default function RapportVentesPage() {
             </tr>
           </thead>
           <tbody>
+            {rows === null && !error && <SkeletonRows columns={5} />}
             {rows?.map((row) => (
               <tr key={row.order_reference} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{row.order_reference}</td>

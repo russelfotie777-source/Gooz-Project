@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { statusLabel } from "@/lib/statusLabels";
@@ -133,6 +134,7 @@ export default function FileExpeditionPage() {
             </tr>
           </thead>
           <tbody>
+            {deliveries === null && !error && <SkeletonRows columns={7} />}
             {deliveries?.map((delivery) => (
               <tr key={delivery.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

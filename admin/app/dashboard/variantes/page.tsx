@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -214,6 +215,7 @@ export default function VariantesPage() {
             </tr>
           </thead>
           <tbody>
+            {variants === null && !error && <SkeletonRows columns={7} />}
             {variants?.map((variant) => (
               <tr key={variant.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

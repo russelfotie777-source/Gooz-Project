@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { CreateTicketModal } from "@/components/create-ticket-modal";
@@ -170,6 +171,7 @@ export default function ClientsPage() {
             </tr>
           </thead>
           <tbody>
+            {clients === null && !error && <SkeletonRows columns={5} />}
             {clients?.map((client) => (
               <tr key={client.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

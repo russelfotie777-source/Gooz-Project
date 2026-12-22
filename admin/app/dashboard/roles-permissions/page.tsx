@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 
 type RolePermissionsResponse = {
   roles: string[];
@@ -121,7 +122,7 @@ export default function RolesPermissionsPage() {
       )}
 
       {!data ? (
-        <p className="text-white/40">Chargement...</p>
+        <PageSkeleton withTitle={false} />
       ) : (
         <>
           <div className="mb-6 flex gap-2">

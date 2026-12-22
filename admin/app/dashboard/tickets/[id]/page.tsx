@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { formatDate as formatDateTime } from "@/lib/format";
 
 type Ticket = {
@@ -142,7 +143,7 @@ export default function TicketDetailPage() {
   if (!ticket) {
     return (
       <div className="text-white">
-        {error ? <p className="text-sm text-red-400">{error}</p> : <p className="text-sm text-white/40">Chargement…</p>}
+        {error ? <p className="text-sm text-red-400">{error}</p> : <PageSkeleton />}
       </div>
     );
   }

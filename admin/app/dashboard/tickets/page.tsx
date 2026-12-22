@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Plus, Search, X } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
@@ -240,6 +241,7 @@ export default function TicketsPage() {
             </tr>
           </thead>
           <tbody>
+            {tickets === null && !error && <SkeletonRows columns={9} />}
             {tickets?.map((ticket) => (
               <tr key={ticket.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-mono text-xs text-white/60">#{ticket.id}</td>

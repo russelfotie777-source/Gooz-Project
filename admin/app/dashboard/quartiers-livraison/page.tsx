@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -142,6 +143,7 @@ export default function QuartiersLivraisonPage() {
             </tr>
           </thead>
           <tbody>
+            {neighborhoods === null && !error && <SkeletonRows columns={5} />}
             {neighborhoods?.map((n) => (
               <tr key={n.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 text-white/60">{n.city?.name ?? "—"}</td>

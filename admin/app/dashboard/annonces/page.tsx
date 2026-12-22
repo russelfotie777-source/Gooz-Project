@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 
 type Announcement = {
@@ -98,6 +99,7 @@ export default function AnnouncementsPage() {
             </tr>
           </thead>
           <tbody>
+            {announcements === null && !error && <SkeletonRows columns={5} />}
             {announcements?.map((announcement) => (
               <tr key={announcement.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">

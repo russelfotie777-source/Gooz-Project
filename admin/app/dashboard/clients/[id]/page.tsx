@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatDate } from "@/lib/format";
 import { CreateTicketModal } from "@/components/create-ticket-modal";
@@ -144,7 +145,7 @@ export default function ClientDetailPage() {
   if (!client) {
     return (
       <div className="text-white">
-        {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
+        {error ? <p className="text-red-300">{error}</p> : <PageSkeleton />}
       </div>
     );
   }

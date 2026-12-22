@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 
 type DeliverySettings = {
   base_fee: number;
@@ -192,7 +193,7 @@ export default function ZonesLivraisonPage() {
       )}
 
       {!loaded ? (
-        <p className="text-white/40">Chargement...</p>
+        <PageSkeleton withTitle={false} />
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           <Section title="Tarification de base" subtitle="Ce que coûte une livraison avant tout calcul de distance">

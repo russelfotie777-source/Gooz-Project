@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -128,6 +129,7 @@ export default function SessionsCaissePage() {
             </tr>
           </thead>
           <tbody>
+            {sessions === null && !error && <SkeletonRows columns={6} />}
             {sessions?.map((session) => (
               <tr key={session.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">#{session.id}</td>

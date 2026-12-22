@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -101,6 +102,7 @@ export default function PeriodesComptablesPage() {
             </tr>
           </thead>
           <tbody>
+            {periods === null && !error && <SkeletonRows columns={6} />}
             {periods?.map((period) => (
               <tr key={period.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{period.name}</td>

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 
 type Stock = {
   id: number;
@@ -63,7 +64,7 @@ export default function StockDetailPage() {
   if (!stock) {
     return (
       <div className="text-white">
-        {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
+        {error ? <p className="text-red-300">{error}</p> : <PageSkeleton />}
       </div>
     );
   }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatDate } from "@/lib/format";
@@ -134,6 +135,7 @@ export default function JournalInventairePage() {
             </tr>
           </thead>
           <tbody>
+            {entries === null && !error && <SkeletonRows columns={8} />}
             {entries?.map((entry) => (
               <tr key={entry.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{entry.warehouse?.name ?? "—"}</td>

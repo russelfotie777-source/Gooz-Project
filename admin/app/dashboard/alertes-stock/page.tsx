@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -108,6 +109,7 @@ export default function AlertesStockPage() {
               </tr>
             </thead>
             <tbody>
+              {rows === null && !error && <SkeletonRows columns={4} />}
               {rows?.map((row) => (
                 <tr key={row.variant_id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                   <td className="px-5 py-3">

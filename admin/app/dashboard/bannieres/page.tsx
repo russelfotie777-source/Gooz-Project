@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { BANNER_SLOTS, type BannerLinkType, type BannerLocation } from "@/lib/bannerLocations";
 
@@ -131,7 +132,7 @@ export default function BannersPage() {
         </p>
       )}
 
-      {!banners && !error && <p className="text-sm text-white/30">Chargement…</p>}
+      {!banners && !error && <PageSkeleton withTitle={false} />}
 
       {banners && (
         <div className="flex flex-col gap-5">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Plus } from "lucide-react";
 import { apiFetch, type Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { formatDate } from "@/lib/format";
 
 type AdminNotification = {
@@ -72,6 +73,7 @@ export default function NotificationsPushPage() {
             </tr>
           </thead>
           <tbody>
+            {notifications === null && !error && <SkeletonRows columns={5} />}
             {notifications?.map((notification) => (
               <tr key={notification.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

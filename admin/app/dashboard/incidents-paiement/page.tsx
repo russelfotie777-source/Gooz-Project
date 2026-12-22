@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, ChevronLeft, ChevronRight, CircleAlert, Loader2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatDate, formatXAF } from "@/lib/format";
 
@@ -168,10 +169,7 @@ export default function PaymentIncidentsPage() {
       )}
 
       {loading && !result && (
-        <div className="flex items-center gap-2 py-16 text-sm text-white/40">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Chargement…
-        </div>
+        <PageSkeleton withTitle={false} />
       )}
 
       {result && result.data.length === 0 && !loading && (

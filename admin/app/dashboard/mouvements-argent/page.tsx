@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Lock, Unlock } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { usePageParam } from "@/lib/usePageParam";
 import { formatAmount } from "@/lib/format";
 
@@ -105,6 +106,7 @@ export default function MouvementsArgentPage() {
             </tr>
           </thead>
           <tbody>
+            {movements === null && !error && <SkeletonRows columns={7} />}
             {movements?.map((movement) => (
               <tr key={movement.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -132,6 +133,7 @@ export default function UtilisateursPage() {
             </tr>
           </thead>
           <tbody>
+            {users === null && !error && <SkeletonRows columns={6} />}
             {users?.map((user) => (
               <tr key={user.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{user.name}</td>

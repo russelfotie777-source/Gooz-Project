@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, UserMinus } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { statusLabel } from "@/lib/statusLabels";
 import { formatDate as formatDateTime } from "@/lib/format";
@@ -127,7 +128,7 @@ export default function LivreurDetailPage() {
   if (!livreur) {
     return (
       <div className="text-white">
-        {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
+        {error ? <p className="text-red-300">{error}</p> : <PageSkeleton />}
       </div>
     );
   }

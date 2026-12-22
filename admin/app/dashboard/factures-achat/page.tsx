@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, MoreVertical, Plus, XCircle } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -128,6 +129,7 @@ export default function FacturesAchatPage() {
             </tr>
           </thead>
           <tbody>
+            {invoices === null && !error && <SkeletonRows columns={8} />}
             {invoices?.map((invoice) => (
               <tr key={invoice.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-mono text-xs text-white">{invoice.code}</td>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Eye, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 
 type Warehouse = {
@@ -103,6 +104,7 @@ export default function EntrepotsPage() {
             </tr>
           </thead>
           <tbody>
+            {warehouses === null && !error && <SkeletonRows columns={6} />}
             {warehouses?.map((warehouse) => (
               <tr key={warehouse.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

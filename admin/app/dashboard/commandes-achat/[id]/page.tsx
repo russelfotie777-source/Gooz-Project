@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { useGoBack } from "@/lib/useGoBack";
 import { formatDate as formatDateTime } from "@/lib/format";
 
@@ -55,7 +56,7 @@ export default function CommandeAchatDetailPage() {
   if (!order) {
     return (
       <div className="text-white">
-        {error ? <p className="text-sm text-red-400">{error}</p> : <p className="text-sm text-white/40">Chargement…</p>}
+        {error ? <p className="text-sm text-red-400">{error}</p> : <PageSkeleton />}
       </div>
     );
   }

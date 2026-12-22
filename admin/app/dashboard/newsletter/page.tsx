@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Search, Trash2 } from "lucide-react";
 import { apiDownload, apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -170,6 +171,7 @@ export default function NewsletterPage() {
             </tr>
           </thead>
           <tbody>
+            {subscribers === null && !error && <SkeletonRows columns={4} />}
             {subscribers?.map((subscriber) => (
               <tr key={subscriber.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-medium text-white">{subscriber.email}</td>

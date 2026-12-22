@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 import { statusLabel } from "@/lib/statusLabels";
@@ -151,6 +152,7 @@ export default function CommandesPage() {
             </tr>
           </thead>
           <tbody>
+            {orders === null && !error && <SkeletonRows columns={7} />}
             {orders?.map((order) => (
               <tr key={order.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

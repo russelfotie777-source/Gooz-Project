@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search, XCircle } from "lucide-react";
 import { CheckCircle2, Eye } from "lucide-react";
 import { apiFetch, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
 
@@ -81,6 +82,7 @@ export default function AdressesClientsPage() {
             </tr>
           </thead>
           <tbody>
+            {addresses === null && !error && <SkeletonRows columns={5} />}
             {addresses?.map((address) => (
               <tr key={address.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3">

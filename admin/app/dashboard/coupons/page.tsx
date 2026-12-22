@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, MoreVertical, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiError, Paginated } from "@/lib/api";
+import { SkeletonRows } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { useUrlState } from "@/lib/urlState";
 import { usePageParam } from "@/lib/usePageParam";
@@ -133,6 +134,7 @@ export default function CouponsPage() {
             </tr>
           </thead>
           <tbody>
+            {coupons === null && !error && <SkeletonRows columns={9} />}
             {coupons?.map((coupon) => (
               <tr key={coupon.id} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02]">
                 <td className="px-5 py-3 font-mono text-xs font-semibold text-white">{coupon.code}</td>

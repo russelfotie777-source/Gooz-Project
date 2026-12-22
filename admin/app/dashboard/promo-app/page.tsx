@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Trash2, UploadCloud } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 
 type AppPromoSetting = {
   is_active: boolean;
@@ -129,7 +130,7 @@ export default function PromoAppPage() {
       )}
 
       {!loaded ? (
-        <p className="text-white/40">Chargement...</p>
+        <PageSkeleton withTitle={false} />
       ) : (
         <div className="flex flex-col gap-6">
           <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-6">

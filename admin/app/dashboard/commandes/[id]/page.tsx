@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, Loader2, RefreshCw, Truck } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { statusLabel } from "@/lib/statusLabels";
 import { confirmDeliveryStatusChange, confirmOrderStatusChange } from "@/lib/confirmStatusChange";
 import { formatDate as formatDateTime, formatXAF } from "@/lib/format";
@@ -241,7 +242,7 @@ export default function OrderDetailPage() {
   if (!order) {
     return (
       <div className="text-white">
-        {error ? <p className="text-red-300">{error}</p> : <p className="text-white/40">Chargement...</p>}
+        {error ? <p className="text-red-300">{error}</p> : <PageSkeleton />}
       </div>
     );
   }

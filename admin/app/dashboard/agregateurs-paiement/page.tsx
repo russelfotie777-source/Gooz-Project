@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, ChevronRight, CircleAlert, KeyRound, Loader2, PlugZap, Radio } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { PageSkeleton } from "@/components/skeleton";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { formatDate } from "@/lib/format";
 
@@ -145,10 +146,7 @@ export default function PaymentProvidersPage() {
       )}
 
       {!settings && !error && (
-        <div className="flex items-center gap-2 py-16 text-sm text-white/40">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Chargement…
-        </div>
+        <PageSkeleton withTitle={false} />
       )}
 
       {settings && (
