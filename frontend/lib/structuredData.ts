@@ -1,4 +1,5 @@
 import type { Brand, Category, Product, ProductReviews } from "./types";
+import { resolveMediaUrl, type DeliveryFeeRange } from "./api";
 import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_NUMBER } from "./contact";
 import { SITE_URL } from "./siteUrl";
 
@@ -80,44 +81,119 @@ export function breadcrumbSchema(items: BreadcrumbItem[]) {
   };
 }
 
-// imageUrls: every product photo, primary first — Google picks the best fit
-// for each surface (results, Shopping, Images) from several.
 // How many of the latest reviews go into the JSON-LD next to the rating:
 // enough for Google to read real review text, without bloating the page.
 const SCHEMA_REVIEW_LIMIT = 5;
 
-export function productSchema(product: Product, absoluteUrl: string, imageUrls: string[], reviews?: ProductReviews) {
+// Everything sold on Shopitech is new (no used or refurbished listings).
+const NEW_CONDITION = "https://schema.org/NewCondition";
+
+/**
+ * Delivery, as /frais-livraison describes it: Cameroon only (Douala and
+ * Yaoundé today), fee computed per order between the admin's min and max
+ * caps (`fees`, from /delivery/fee-range), within 30 min-48 h in Douala and
+ * 24-72 h in Yaoundé, so 0 to 3 days in all. Google asks for a rate: the
+ * real range is given (maxValue = the most an order can cost).
+ */
+export function shippingDetailsSchema(fees: DeliveryFeeRange) {
+  return {
+    "@type": "OfferShippingDetails",
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      minValue: fees.min_fee,
+      maxValue: fees.max_fee,
+      currency: "XAF",
+    },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: "CM" },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 2, unitCode: "DAY" },
+    },
+  };
+}
+
+/**
+ * Returns, as /politique-retour describes them: only a defective or
+ * non-conforming item, reported within 7 days of delivery, brought back to
+ * the Douala head office, refunded or exchanged. No change-of-mind returns,
+ * which is why the fee is given for defects only (itemDefectReturnFees),
+ * never as a general free-returns promise.
+ */
+export function returnPolicySchema(lang: string) {
+  return {
+    "@type": "MerchantReturnPolicy",
+    applicableCountry: "CM",
+    returnPolicyCountry: "CM",
+    returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+    merchantReturnDays: 7,
+    returnMethod: "https://schema.org/ReturnInStore",
+    itemDefectReturnFees: "https://schema.org/FreeReturn",
+    refundType: "https://schema.org/FullRefund",
+    merchantReturnLink: `${SITE_URL}/${lang}/politique-retour`,
+  };
+}
+
+function availability(stock: number | null | undefined) {
+  if (stock == null) return undefined;
+  return stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
+}
+
+interface OfferContext {
+  lang: string;
+  /** Null when the fee range couldn't be fetched: shippingDetails is then left out rather than guessed. */
+  shippingFees: DeliveryFeeRange | null;
+}
+
+function offerSchema(url: string, price: number, stock: number | null | undefined, context: OfferContext) {
+  return {
+    "@type": "Offer",
+    url,
+    priceCurrency: "XAF",
+    price,
+    itemCondition: NEW_CONDITION,
+    availability: availability(stock),
+    seller: { "@id": ORGANIZATION_ID },
+    shippingDetails: context.shippingFees ? shippingDetailsSchema(context.shippingFees) : undefined,
+    hasMerchantReturnPolicy: returnPolicySchema(context.lang),
+  };
+}
+
+// Schema.org properties a variant can differ by, as Google reads variesBy.
+const VARIANT_ATTRIBUTES = [
+  ["size", "https://schema.org/size"],
+  ["color", "https://schema.org/color"],
+  ["material", "https://schema.org/material"],
+] as const;
+
+// imageUrls: every product photo, primary first — Google picks the best fit
+// for each surface (results, Shopping, Images) from several.
+//
+// A product with several active variants (8 or 16 ports, 100 or 305 m...)
+// becomes a ProductGroup with one Product per variant, each with its own
+// price, stock and SKU: Google doesn't use a single "from" price for
+// those. Each variant's URL preselects it on the page (?variant=id, see
+// ProductDetail); the canonical URL stays the product's.
+export function productSchema(
+  product: Product,
+  absoluteUrl: string,
+  imageUrls: string[],
+  reviews?: ProductReviews,
+  context: OfferContext = { lang: "fr", shippingFees: null }
+) {
   // Only with at least one approved review: Google's review snippets (stars
   // in results) need the same average/count the page itself shows, and an
   // aggregateRating with no review behind it is invalid.
   const rated = reviews != null && reviews.summary.count > 0 && reviews.summary.average != null;
 
-  return {
+  const shared = {
     "@context": "https://schema.org",
-    "@type": "Product",
     name: product.name,
     description: product.description || undefined,
-    sku: product.reference,
     image: imageUrls.length > 0 ? imageUrls : undefined,
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     category: product.categories?.[0]?.name,
     url: absoluteUrl,
-    offers:
-      product.price_from != null
-        ? {
-            "@type": "Offer",
-            url: absoluteUrl,
-            priceCurrency: "XAF",
-            seller: { "@id": ORGANIZATION_ID },
-            price: product.price_from,
-            availability:
-              product.stock_quantity == null
-                ? undefined
-                : product.stock_quantity > 0
-                  ? "https://schema.org/InStock"
-                  : "https://schema.org/OutOfStock",
-          }
-        : undefined,
     aggregateRating: rated
       ? {
           "@type": "AggregateRating",
@@ -137,6 +213,44 @@ export function productSchema(product: Product, absoluteUrl: string, imageUrls: 
           reviewBody: r.comment || undefined,
         }))
       : undefined,
+  };
+
+  const variants = product.variants.filter((v) => v.is_active);
+
+  if (variants.length > 1) {
+    const variesBy = VARIANT_ATTRIBUTES.filter(([key]) => new Set(variants.map((v) => v[key] ?? "")).size > 1).map(
+      ([, property]) => property
+    );
+
+    return {
+      ...shared,
+      "@type": "ProductGroup",
+      productGroupID: product.reference,
+      variesBy: variesBy.length > 0 ? variesBy : undefined,
+      hasVariant: variants.map((variant) => {
+        const ownImages = variant.images.map((img) => resolveMediaUrl(img.image_url));
+        const images = ownImages.length > 0 ? ownImages : imageUrls;
+        return {
+          "@type": "Product",
+          name: variant.display_name ? `${product.name} (${variant.display_name})` : product.name,
+          sku: variant.barcode || `${product.reference}-${variant.id}`,
+          image: images.length > 0 ? images : undefined,
+          size: variant.size || undefined,
+          color: variant.color || undefined,
+          material: variant.material || undefined,
+          offers: offerSchema(`${absoluteUrl}?variant=${variant.id}`, variant.price, variant.stock_quantity, context),
+        };
+      }),
+    };
+  }
+
+  const price = variants[0]?.price ?? product.price_from;
+
+  return {
+    ...shared,
+    "@type": "Product",
+    sku: product.reference,
+    offers: price != null ? offerSchema(absoluteUrl, price, product.stock_quantity, context) : undefined,
   };
 }
 

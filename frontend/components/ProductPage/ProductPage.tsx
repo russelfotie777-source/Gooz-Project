@@ -9,6 +9,8 @@ import styles from "./ProductPage.module.css";
 
 interface ProductPageProps {
   product: Product;
+  /** Variant to open the page on (?variant=id), instead of the cheapest. */
+  initialVariantId?: number;
   /** Co-purchased-with-this-product first, same-category fallback filling
    *  out the rest — see ProductController::related(). */
   relatedProducts: Product[];
@@ -29,6 +31,7 @@ interface ProductPageProps {
 // Figma: desktop node 975:5613, mobile node 223:189.
 export default function ProductPage({
   product,
+  initialVariantId,
   relatedProducts,
   alsoViewedProducts,
   brandProducts,
@@ -46,7 +49,7 @@ export default function ProductPage({
           </div>
         )}
 
-        <ProductDetail product={product} reviews={reviews} />
+        <ProductDetail product={product} initialVariantId={initialVariantId} reviews={reviews} />
 
         {/* "après avis client" on purpose — ProductDetail renders the
             reviews section as the last thing inside it, so these two

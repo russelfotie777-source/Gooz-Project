@@ -32,6 +32,8 @@ const FEATURE_ICONS = [
 
 interface ProductDetailProps {
   product: Product;
+  /** Variant to open on (?variant=id from the product page), instead of the cheapest. */
+  initialVariantId?: number;
   /** Already-approved reviews only, with their average/count (see
    *  ReviewController::index). */
   reviews: ProductReviews;
@@ -41,7 +43,7 @@ interface ProductDetailProps {
 // feature badges and the two accordions only exist in the desktop design —
 // mobile stops at description + buy button + reviews (see .module.css).
 
-export default function ProductDetail({ product: rawProduct, reviews }: ProductDetailProps) {
+export default function ProductDetail({ product: rawProduct, initialVariantId, reviews }: ProductDetailProps) {
   const dict = useDictionary();
   const lang = useLang();
   // Texts in the page language (English when translated, else French).
@@ -51,11 +53,14 @@ export default function ProductDetail({ product: rawProduct, reviews }: ProductD
   const formattedAverage =
     averageRating == null ? "" : averageRating.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 });
   const FEATURES = dict.product.features.map((f, i) => ({ ...f, icon: FEATURE_ICONS[i] }));
-  // Defaults to the cheapest variant (same as the price shown on the
-  // catalogue card the shopper clicked through from), but — unlike before —
-  // this is now just the initial pick: selectVariant lets them change it
+  // Defaults to the variant from the URL (?variant=id), else the cheapest
+  // one (same as the price shown on the catalogue card the shopper clicked
+  // through from), but — unlike before — this is now just the initial
+  // pick: selectVariant lets them change it
   // before adding to cart, instead of silently shipping whatever's cheapest.
-  const [selectedVariantId, setSelectedVariantId] = useState(() => getDisplayVariant(product)?.id ?? null);
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    () => initialVariantId ?? getDisplayVariant(product)?.id ?? null
+  );
   const selectedVariant = product.variants.find((v) => v.id === selectedVariantId) ?? null;
   // ProductImage.product_variant_id exists precisely for this — a variant
   // with its own photos (e.g. a different color) should show those, not the

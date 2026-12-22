@@ -199,6 +199,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/cities', [CityController::class, 'index']);
     Route::get('/neighborhoods', [NeighborhoodController::class, 'index']);
     Route::get('/delivery/estimate', [DeliveryEstimateController::class, 'show']);
+    Route::get('/delivery/fee-range', [DeliveryEstimateController::class, 'range']);
     // Which online payment methods the checkout can offer right now (depends
     // on the aggregator active in the admin).
     Route::get('/payment-options', [PaymentOptionsController::class, 'show']);

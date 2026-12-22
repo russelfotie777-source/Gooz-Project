@@ -6,6 +6,7 @@ import {
   ApiValidationError,
   getAlsoViewedProducts,
   getBanners,
+  getDeliveryFeeRange,
   getProduct,
   getProductReviews,
   NO_REVIEWS,
@@ -124,7 +125,7 @@ export default async function Page({
   // them in parallel rather than one after another — they're independent
   // network calls, so awaiting each in turn only adds up their latencies
   // for no benefit.
-  const [relatedProducts, alsoViewedProducts, brandProductsRaw, adBanners, reviews] = await Promise.all([
+  const [relatedProducts, alsoViewedProducts, brandProductsRaw, adBanners, reviews, shippingFees] = await Promise.all([
     getRelatedProducts(product.id).catch(() => []),
     getAlsoViewedProducts(product.id).catch(() => []),
     product.brand
@@ -132,6 +133,7 @@ export default async function Page({
       : Promise.resolve([]),
     getBanners("product").catch(() => []),
     getProductReviews(product.id).catch(() => NO_REVIEWS),
+    getDeliveryFeeRange().catch(() => null),
   ]);
 
   // Same brand, minus the product itself and whatever already showed up in
@@ -143,6 +145,14 @@ export default async function Page({
   ]);
   const brandProducts = brandProductsRaw.filter((p) => !shownProductIds.has(p.id)).slice(0, 8);
 
+  // ?variant=<id> (the variant URLs in the structured data, Google Shopping
+  // links) opens the page on that variant instead of the cheapest one.
+  const variantParam = (await searchParams).variant;
+  const requestedVariantId = Number(Array.isArray(variantParam) ? variantParam[0] : variantParam);
+  const initialVariantId = product.variants.some((v) => v.is_active && v.id === requestedVariantId)
+    ? requestedVariantId
+    : undefined;
+
   const absoluteUrl = `${SITE_URL}${localizedPath(resolvedLang, productPath(product).replace(/^\//, ""))}`;
   // Primary photo first, then the rest in their gallery order.
   const imageUrls = [...product.images]
@@ -151,10 +161,11 @@ export default async function Page({
 
   return (
     <>
-      <StructuredData data={productSchema(product, absoluteUrl, imageUrls, reviews)} />
+      <StructuredData data={productSchema(product, absoluteUrl, imageUrls, reviews, { lang: resolvedLang, shippingFees })} />
       <StructuredData data={productBreadcrumb(resolvedLang, product, absoluteUrl)} />
       <ProductPage
         product={product}
+        initialVariantId={initialVariantId}
         relatedProducts={relatedProducts}
         alsoViewedProducts={alsoViewedProducts}
         brandProducts={brandProducts}
