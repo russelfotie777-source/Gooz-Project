@@ -1,4 +1,4 @@
-import type { Brand, Category, Product, ProductReviews } from "./types";
+import type { Brand, Category, Product, ProductReviews, ProductVariant } from "./types";
 import { resolveMediaUrl, type DeliveryFeeRange } from "./api";
 import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_NUMBER } from "./contact";
 import { SITE_URL } from "./siteUrl";
@@ -166,6 +166,14 @@ const VARIANT_ATTRIBUTES = [
   ["material", "https://schema.org/material"],
 ] as const;
 
+// The identifier Google gets for one variant of a multi-variant product —
+// shared with the Merchant Center feed (lib/merchantFeed.ts), so the feed's
+// items and the page's structured data name each variant the same way.
+// A single-variant product goes by its reference instead.
+export function variantSku(product: Pick<Product, "reference">, variant: Pick<ProductVariant, "id" | "barcode">): string {
+  return variant.barcode || `${product.reference}-${variant.id}`;
+}
+
 // imageUrls: every product photo, primary first — Google picks the best fit
 // for each surface (results, Shopping, Images) from several.
 //
@@ -233,7 +241,7 @@ export function productSchema(
         return {
           "@type": "Product",
           name: variant.display_name ? `${product.name} (${variant.display_name})` : product.name,
-          sku: variant.barcode || `${product.reference}-${variant.id}`,
+          sku: variantSku(product, variant),
           image: images.length > 0 ? images : undefined,
           size: variant.size || undefined,
           color: variant.color || undefined,

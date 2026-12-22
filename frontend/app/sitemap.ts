@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getBrands, getCategories, getProductsPage } from "@/lib/api";
+import { getAllProducts, getBrands, getCategories } from "@/lib/api";
 import { COLLECTIONS } from "@/lib/collections";
 import { locales, type Locale } from "@/lib/i18n/config";
 import { availableLocales, isCategoryTranslated, isProductTranslated } from "@/lib/localize";
@@ -40,21 +40,6 @@ function alternates(path: string, available: readonly Locale[] = locales) {
   };
 }
 
-// Backend caps per_page at 200 (see ProductController::index) — looping
-// pages instead of a single fetch so the sitemap doesn't silently truncate
-// once the catalogue grows past that.
-async function allActiveProducts() {
-  const first = await getProductsPage({ per_page: 200, page: 1 });
-  const products = [...first.products];
-
-  for (let page = 2; page <= first.lastPage; page++) {
-    const next = await getProductsPage({ per_page: 200, page });
-    products.push(...next.products);
-  }
-
-  return products;
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Same switch as app/robots.ts — while this deploy isn't the canonical
   // production domain (beta.shopitech.cm today), skip even generating a
@@ -66,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [];
   }
 
-  const [categories, brands, products] = await Promise.all([getCategories(), getBrands(), allActiveProducts()]);
+  const [categories, brands, products] = await Promise.all([getCategories(), getBrands(), getAllProducts()]);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.flatMap((path) =>
     locales.map((locale) => ({

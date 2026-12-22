@@ -37,8 +37,23 @@ class ProductController extends Controller
     {
         // Pricing lives on variants now, so filters/sorts that used to touch
         // products.base_price go through the variants relation instead.
+        // with_stock=1: each product's and variant's stock_quantity too, as
+        // the product page has it — for the Google Merchant Center feed
+        // (frontend app/feeds/google-merchant.xml), which needs every
+        // variant's availability without fetching 340 product pages. Off by
+        // default: the catalogue grids don't show stock.
+        $withStock = $request->boolean('with_stock');
+
         $query = Product::query()
-            ->with(['brand', 'categories', 'images', 'variants' => fn ($q) => $q->where('is_active', true)])
+            ->with([
+                'brand',
+                'categories',
+                'images',
+                'variants' => fn ($q) => $withStock
+                    ? $q->where('is_active', true)->with('stocks')
+                    : $q->where('is_active', true),
+                ...($withStock ? ['stocks'] : []),
+            ])
             ->visibleToShoppers();
 
         if ($categoryId = $request->query('category_id')) {

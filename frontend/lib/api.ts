@@ -398,6 +398,8 @@ export interface GetProductsParams {
   sort_dir?: "asc" | "desc";
   per_page?: number;
   page?: number;
+  /** Adds stock_quantity to each product and variant (off by default) — see ProductController::index. */
+  with_stock?: boolean;
 }
 
 function buildQuery(params: GetProductsParams): string {
@@ -448,6 +450,22 @@ export async function getProductsPage(params: GetProductsParams = {}): Promise<P
     lastPage: meta.last_page,
     total: meta.total,
   };
+}
+
+// Every product matching `params`, all pages — the backend caps per_page at
+// 200 (ProductController::index), so one request would silently truncate
+// once the catalogue grows past that. For the sitemap and the Merchant
+// Center feed, which need the whole catalogue.
+export async function getAllProducts(params: Omit<GetProductsParams, "page" | "per_page"> = {}): Promise<Product[]> {
+  const first = await getProductsPage({ ...params, per_page: 200, page: 1 });
+  const products = [...first.products];
+
+  for (let page = 2; page <= first.lastPage; page++) {
+    const next = await getProductsPage({ ...params, per_page: 200, page });
+    products.push(...next.products);
+  }
+
+  return products;
 }
 
 export async function getProduct(id: number): Promise<Product> {
