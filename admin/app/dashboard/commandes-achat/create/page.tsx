@@ -248,7 +248,7 @@ export default function CreateCommandeAchatPage() {
                 </div>
 
                 <div className="flex justify-end sm:col-span-1">
-                  <button
+                  <button aria-label="Supprimer" title="Supprimer"
                     type="button"
                     onClick={() => removeLine(line.key)}
                     disabled={lines.length === 1}

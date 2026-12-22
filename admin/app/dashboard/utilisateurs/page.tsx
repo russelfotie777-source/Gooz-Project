@@ -160,7 +160,7 @@ export default function UtilisateursPage() {
                 </td>
                 <td className="px-5 py-3 text-white/60">{formatDate(user.created_at)}</td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === user.id ? null : user.id)}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white"
                   >

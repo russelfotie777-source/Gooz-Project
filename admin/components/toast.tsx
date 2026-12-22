@@ -24,7 +24,7 @@ export function Toast({
         <p className="text-sm font-semibold text-white">{title}</p>
         <p className="mt-0.5 text-xs text-white/50">{message}</p>
       </div>
-      <button onClick={onClose} className="text-white/30 hover:text-white/60">
+      <button aria-label="Fermer" title="Fermer" onClick={onClose} className="text-white/30 hover:text-white/60">
         <X className="h-4 w-4" />
       </button>
     </div>

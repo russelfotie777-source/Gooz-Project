@@ -123,7 +123,7 @@ export default function AnnouncementsPage() {
                 </td>
                 <td className="px-5 py-3 text-white/50">{announcement.position}</td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === announcement.id ? null : announcement.id)}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white"
                   >

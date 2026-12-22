@@ -141,7 +141,7 @@ export default function LivreursPage() {
                 </td>
                 <td className="px-5 py-3 text-white/60">{livreur.phone_verified_at ? "Oui" : "Non"}</td>
                 <td className="relative px-5 py-3 text-right">
-                  <button
+                  <button aria-label="Plus d'actions" title="Plus d'actions"
                     onClick={() => setOpenMenuId(openMenuId === livreur.id ? null : livreur.id)}
                     disabled={busyId === livreur.id}
                     className="rounded-lg p-1.5 text-white/40 hover:bg-white/5 hover:text-white disabled:opacity-50"

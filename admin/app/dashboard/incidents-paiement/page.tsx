@@ -285,7 +285,7 @@ export default function PaymentIncidentsPage() {
                 {result.meta.total} incident{result.meta.total > 1 ? "s" : ""}
               </span>
               <div className="flex items-center gap-2">
-                <button
+                <button aria-label="Page précédente" title="Page précédente"
                   onClick={() => setPage((p) => p - 1)}
                   disabled={page <= 1 || loading}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5 disabled:opacity-40"
@@ -295,7 +295,7 @@ export default function PaymentIncidentsPage() {
                 <span>
                   {page} / {result.meta.last_page}
                 </span>
-                <button
+                <button aria-label="Page suivante" title="Page suivante"
                   onClick={() => setPage((p) => p + 1)}
                   disabled={page >= result.meta.last_page || loading}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 hover:bg-white/5 disabled:opacity-40"

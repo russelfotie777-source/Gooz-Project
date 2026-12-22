@@ -588,6 +588,8 @@ export function HomepageSectionForm({
                   <button
                     type="button"
                     onClick={() => moveItem(index, -1)}
+                    aria-label="Monter"
+                    title="Monter"
                     disabled={index === 0}
                     className="rounded px-2 py-1 text-xs text-white/50 hover:bg-white/10 disabled:opacity-30"
                   >
@@ -596,12 +598,14 @@ export function HomepageSectionForm({
                   <button
                     type="button"
                     onClick={() => moveItem(index, 1)}
+                    aria-label="Descendre"
+                    title="Descendre"
                     disabled={index === items.length - 1}
                     className="rounded px-2 py-1 text-xs text-white/50 hover:bg-white/10 disabled:opacity-30"
                   >
                     ↓
                   </button>
-                  <button
+                  <button aria-label="Retirer de la section" title="Retirer de la section"
                     type="button"
                     onClick={() => removeItem(item.product_id)}
                     className="rounded p-1 text-red-400 hover:bg-white/10"

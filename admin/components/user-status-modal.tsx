@@ -62,7 +62,7 @@ export function UserStatusModal({
       <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#12141c] p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">{meta.title}</h2>
-          <button onClick={onClose} className="text-white/40 hover:text-white/70">
+          <button aria-label="Fermer" title="Fermer" onClick={onClose} className="text-white/40 hover:text-white/70">
             <X className="h-5 w-5" />
           </button>
         </div>
