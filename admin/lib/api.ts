@@ -1,3 +1,5 @@
+import { showToast } from "@/lib/toast";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 
 export const TOKEN_COOKIE = "admin_token";
@@ -53,11 +55,26 @@ export class ApiError extends Error {
   }
 }
 
+// Requests that change nothing the admin asked for (alert read marks, push
+// tokens, session) or that report their own result on the page.
+const SILENT_PATHS = /^\/(login|logout)\b|^\/admin\/(alerts|device-tokens)\b|\/payment\/refresh$|\/payment-settings\/test$/;
+
+function successMessage(method: string, path: string): string {
+  if (method === "DELETE") return "Suppression effectuée.";
+  if (path.endsWith("/cancel")) return "Annulation effectuée.";
+  if (path === "/admin/notifications") return "Notification envoyée.";
+  return "Enregistré avec succès.";
+}
+
 export async function apiFetch<T>(
   path: string,
-  options: RequestInit & { auth?: boolean } = {}
+  options: RequestInit & {
+    auth?: boolean;
+    /** Confirmation shown after a successful change: a custom text, or false for none. */
+    toast?: string | false;
+  } = {}
 ): Promise<T> {
-  const { auth = true, headers, ...rest } = options;
+  const { auth = true, toast, headers, ...rest } = options;
 
   const finalHeaders = new Headers(headers);
   finalHeaders.set("Accept", "application/json");
@@ -79,11 +96,7 @@ export async function apiFetch<T>(
     handleExpiredSession();
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const data = await response.json().catch(() => null);
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
 
   if (!response.ok) {
     throw new ApiError(
@@ -93,7 +106,13 @@ export async function apiFetch<T>(
     );
   }
 
-  return data as T;
+  // Every successful save/delete gets a visible confirmation.
+  const method = (rest.method ?? "GET").toUpperCase();
+  if (method !== "GET" && auth && toast !== false && !SILENT_PATHS.test(path)) {
+    showToast(typeof toast === "string" ? toast : successMessage(method, path));
+  }
+
+  return (response.status === 204 ? undefined : data) as T;
 }
 
 /**

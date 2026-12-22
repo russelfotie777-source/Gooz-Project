@@ -53,7 +53,7 @@ export default function AvisPage() {
   async function approve(review: Review) {
     setBusyId(review.id);
     try {
-      await apiFetch(`/admin/reviews/${review.id}/approve`, { method: "PATCH" });
+      await apiFetch(`/admin/reviews/${review.id}/approve`, { method: "PATCH", toast: false });
       setToast({ title: "Avis approuvé", message: `L'avis de ${authorName(review)} est maintenant visible sur le site.` });
       afterRemoval();
     } catch (err) {
@@ -67,7 +67,7 @@ export default function AvisPage() {
     if (!(await confirmDialog(`Supprimer définitivement l'avis de ${authorName(review)} ?`))) return;
     setBusyId(review.id);
     try {
-      await apiFetch(`/admin/reviews/${review.id}`, { method: "DELETE" });
+      await apiFetch(`/admin/reviews/${review.id}`, { method: "DELETE", toast: false });
       setToast({ title: "Avis supprimé", message: `L'avis de ${authorName(review)} a été supprimé.` });
       afterRemoval();
     } catch (err) {

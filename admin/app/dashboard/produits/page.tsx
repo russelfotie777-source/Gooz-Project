@@ -61,6 +61,7 @@ export default function ProduitsPage() {
     try {
       await apiFetch(`/products/${product.id}`, {
         method: "PUT",
+        toast: false,
         body: JSON.stringify({ is_active: !product.is_active }),
       });
       setProducts(
@@ -95,7 +96,7 @@ export default function ProduitsPage() {
     const ids = Array.from(selected);
     try {
       await Promise.all(
-        ids.map((id) => apiFetch(`/products/${id}`, { method: "PUT", body: JSON.stringify({ is_active: active }) }))
+        ids.map((id) => apiFetch(`/products/${id}`, { method: "PUT", body: JSON.stringify({ is_active: active }), toast: false }))
       );
       setProducts((prev) => prev?.map((p) => (selected.has(p.id) ? { ...p, is_active: active } : p)) ?? null);
       setToast({

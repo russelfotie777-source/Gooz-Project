@@ -88,6 +88,7 @@ export default function PaymentProvidersPage() {
     try {
       const res = await apiFetch<{ data: PaymentSettings }>("/admin/payment-settings", {
         method: "PUT",
+        toast: false,
         body: JSON.stringify({ active_provider: provider.key }),
       });
       setSettings(res.data);

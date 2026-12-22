@@ -80,7 +80,7 @@ export default function NewsletterPage() {
   async function handleDelete(subscriber: Subscriber) {
     if (!(await confirmDialog(`Supprimer définitivement ${subscriber.email} de la newsletter ?`))) return;
     try {
-      await apiFetch(`/admin/newsletter-subscribers/${subscriber.id}`, { method: "DELETE" });
+      await apiFetch(`/admin/newsletter-subscribers/${subscriber.id}`, { method: "DELETE", toast: false });
       setToast(`${subscriber.email} a été supprimé.`);
       // Stepping back a page when the last row of the last page goes.
       if (subscribers?.length === 1 && page > 1) setPage((p) => p - 1);

@@ -65,6 +65,7 @@ export default function VariantesPage() {
     try {
       await apiFetch(`/variants/${variant.id}`, {
         method: "PUT",
+        toast: false,
         body: JSON.stringify({ is_active: !variant.is_active }),
       });
       setVariants(
