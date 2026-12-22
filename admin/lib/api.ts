@@ -20,6 +20,23 @@ export function clearToken(): void {
   document.cookie = `${TOKEN_COOKIE}=; path=/; max-age=0`;
 }
 
+let redirectingToLogin = false;
+
+/**
+ * The token expired or was revoked while the admin was working: every call
+ * would now fail with "Impossible de charger…". Send them to the login page
+ * once instead, remembering where they were so they land back there.
+ */
+function handleExpiredSession(): void {
+  if (typeof window === "undefined" || redirectingToLogin) return;
+  if (window.location.pathname.startsWith("/login")) return;
+
+  redirectingToLogin = true;
+  clearToken();
+  const next = window.location.pathname + window.location.search;
+  window.location.replace(`/login?expired=1&next=${encodeURIComponent(next)}`);
+}
+
 export type Paginated<T> = {
   data: T[];
   meta: { current_page: number; last_page: number; per_page: number; total: number };
@@ -58,6 +75,10 @@ export async function apiFetch<T>(
     headers: finalHeaders,
   });
 
+  if (response.status === 401 && auth) {
+    handleExpiredSession();
+  }
+
   if (response.status === 204) {
     return undefined as T;
   }
@@ -87,6 +108,7 @@ export async function apiDownload(path: string, fallbackName: string): Promise<v
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const response = await fetch(`${API_BASE_URL}${path}`, { headers });
+  if (response.status === 401) handleExpiredSession();
   if (!response.ok) {
     const data = await response.json().catch(() => null);
     throw new ApiError(response.status, data?.message ?? "Téléchargement impossible.");

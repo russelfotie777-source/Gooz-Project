@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Lock, Phone, ShieldAlert } from "lucide-react";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Clock, Lock, Phone, ShieldAlert } from "lucide-react";
 import { ApiError, apiFetch, setToken } from "@/lib/api";
 import { LogoWordmark } from "@/components/logo";
 import { canAccessAdminPanel } from "@/lib/roles";
@@ -13,7 +13,22 @@ type LoginResponse = {
 };
 
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+// Only send the admin back to a page of the dashboard (never to another site).
+function safeNext(next: string | null): string {
+  return next && next.startsWith("/dashboard") ? next : "/dashboard";
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const sessionExpired = searchParams.get("expired") === "1";
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +52,7 @@ export default function LoginPage() {
       }
 
       setToken(data.token);
-      router.push("/dashboard");
+      router.push(safeNext(searchParams.get("next")));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Impossible de contacter le serveur.");
     } finally {
@@ -100,6 +115,13 @@ export default function LoginPage() {
                 />
               </div>
             </div>
+
+            {sessionExpired && !error && (
+              <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-sm text-amber-300">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>Votre session a expiré. Reconnectez-vous pour reprendre là où vous en étiez.</span>
+              </div>
+            )}
 
             {error && (
               <div className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-sm text-red-300">
