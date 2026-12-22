@@ -428,6 +428,7 @@
 /* Add-to-cart: a full-width orange button pinned to the card's bottom, so it
    lines up across a row; green with a small pop once the item is added. */
 .marketActions {
+  container-type: inline-size;
   padding: 0 10px 12px;
   background: #f2f4f8;
 }
@@ -450,7 +451,7 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
-  white-space: nowrap;
+  text-align: center;
   box-shadow: 0 2px 6px rgba(255, 138, 0, 0.28);
   transition:
     background 0.2s ease,
@@ -460,6 +461,40 @@
 
 .marketAdd svg {
   flex-shrink: 0;
+}
+
+/* The label may wrap onto two lines rather than spill out of the button. */
+.marketAdd span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Narrow cards (2 per row on phones, scrolling rows): shrink the button in
+   steps so icon + "Ajouter au panier" stay on one line whenever they can. */
+@container (max-width: 160px) {
+  .marketAdd {
+    gap: 4px;
+    padding: 6px;
+    font-size: 12px;
+  }
+
+  .marketAdd svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@container (max-width: 132px) {
+  .marketAdd {
+    gap: 3px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  .marketAdd svg {
+    width: 15px;
+    height: 15px;
+  }
 }
 
 .marketAdd:hover {
