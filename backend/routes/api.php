@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AppPromoSettingController as AdminAppPromoSetting
 use App\Http\Controllers\Admin\PaymentSettingController as AdminPaymentSettingController;
 use App\Http\Controllers\Admin\PaymentIncidentController as AdminPaymentIncidentController;
 use App\Http\Controllers\Admin\BannerController as AdminBannerController;
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CouponController as AdminCouponController;
@@ -47,6 +48,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AppPromoController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BannerController;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
@@ -190,6 +192,10 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/homepage-sections', [HomepageSectionController::class, 'index']);
 
+    // Storefront blog (/blog): published articles only.
+    Route::get('/articles', [ArticleController::class, 'index']);
+    Route::get('/articles/{article:slug}', [ArticleController::class, 'show']);
+
     Route::get('/brands', [BrandController::class, 'index']);
     Route::get('/brands/{brand}', [BrandController::class, 'show']);
 
@@ -244,6 +250,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/admin/media', [AdminMediaLibraryController::class, 'index']);
         Route::get('/admin/media/download', [AdminMediaLibraryController::class, 'download']);
         Route::get('/admin/media/products/{product}/zip', [AdminMediaLibraryController::class, 'productZip']);
+    });
+
+    Route::middleware(['auth:sanctum', 'can:manage-articles'])->group(function () {
+        Route::get('/admin/articles', [AdminArticleController::class, 'index']);
+        Route::post('/admin/articles', [AdminArticleController::class, 'store']);
+        Route::post('/admin/articles/images', [AdminArticleController::class, 'uploadImage']);
+        Route::get('/admin/articles/{article}', [AdminArticleController::class, 'show']);
+        Route::put('/admin/articles/{article}', [AdminArticleController::class, 'update']);
+        Route::delete('/admin/articles/{article}', [AdminArticleController::class, 'destroy']);
     });
 
     Route::middleware(['auth:sanctum', 'can:manage-announcements'])->group(function () {

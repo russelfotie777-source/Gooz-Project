@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getAllProducts, getBrands, getCategories } from "@/lib/api";
+import { getAllArticles, getAllProducts, getBrands, getCategories } from "@/lib/api";
 import { COLLECTIONS } from "@/lib/collections";
 import { locales, type Locale } from "@/lib/i18n/config";
-import { availableLocales, isCategoryTranslated, isProductTranslated } from "@/lib/localize";
+import { availableLocales, isArticleTranslated, isCategoryTranslated, isProductTranslated } from "@/lib/localize";
 import { productPath } from "@/lib/productUrl";
 import { hreflangAlternates } from "@/lib/seo";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -12,6 +12,7 @@ import { SITE_URL } from "@/lib/siteUrl";
 const STATIC_PATHS = [
   "",
   "boutique",
+  "blog",
   "marques",
   "a-propos",
   "aide",
@@ -51,12 +52,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return [];
   }
 
-  const [categories, brands, products] = await Promise.all([getCategories(), getBrands(), getAllProducts()]);
+  const [categories, brands, products, articles] = await Promise.all([
+    getCategories(),
+    getBrands(),
+    getAllProducts(),
+    // The blog must never cost the sitemap its catalogue entries.
+    getAllArticles().catch(() => []),
+  ]);
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_PATHS.flatMap((path) =>
     locales.map((locale) => ({
       url: localizedUrl(locale, path),
-      changeFrequency: path === "" || path === "boutique" ? ("daily" as const) : ("yearly" as const),
+      changeFrequency:
+        path === "" || path === "boutique" ? ("daily" as const) : path === "blog" ? ("weekly" as const) : ("yearly" as const),
       priority: path === "" ? 1 : 0.5,
       alternates: alternates(path),
     }))
@@ -107,5 +115,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   });
 
-  return [...staticEntries, ...categoryEntries, ...brandEntries, ...collectionEntries, ...productEntries];
+  // Untranslated articles: French URL only, like products.
+  const articleEntries: MetadataRoute.Sitemap = articles.flatMap((article) => {
+    const available = availableLocales(isArticleTranslated(article));
+
+    return available.map((locale) => ({
+      url: localizedUrl(locale, `blog/${article.slug}`),
+      lastModified: article.updated_at,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+      alternates: alternates(`blog/${article.slug}`, available),
+    }));
+  });
+
+  return [
+    ...staticEntries,
+    ...categoryEntries,
+    ...brandEntries,
+    ...collectionEntries,
+    ...productEntries,
+    ...articleEntries,
+  ];
 }

@@ -1,0 +1,72 @@
+[
+  {
+    "type": "guide",
+    "slug": "comment-choisir-son-routeur-wifi",
+    "title": "Comment choisir son routeur WiFi pour la maison ou le bureau",
+    "excerpt": "WiFi 5 ou WiFi 6, bandes de fréquence, ports, couverture : les critères qui comptent vraiment pour bien choisir son routeur, et ceux qui relèvent surtout du marketing.",
+    "meta_description": "Bien choisir son routeur WiFi : norme WiFi 5 ou WiFi 6, double bande, ports Gigabit, couverture et solutions pour les grandes surfaces. Le guide Shopitech.",
+    "content": "Le routeur est le cœur de votre réseau : c'est lui qui partage la connexion internet entre vos téléphones, ordinateurs, télévisions et caméras. Un mauvais choix se paie tous les jours en coupures et en lenteurs. Voici les critères à regarder, dans l'ordre.\n\n## 1. Partir de votre connexion internet\n\nLe routeur ne crée pas de débit : il distribue celui que vous fournit votre opérateur.\n\n- **Fibre ou ADSL** : votre box ou votre ONT fournit la connexion, le routeur la diffuse en WiFi et sur câble.\n- **Pas de ligne fixe** : un [modem routeur 4G/5G](/categories/modems-4g-5g) fonctionne avec une carte SIM et fait office de box.\n\n> Astuce : vérifiez si votre box opérateur fait déjà routeur. Souvent, ajouter un bon point d'accès ou un répéteur suffit, sans tout remplacer.\n\n## 2. La norme WiFi : WiFi 5 ou WiFi 6\n\n- **WiFi 5 (802.11ac)** : suffisant pour un petit logement avec quelques appareils.\n- **WiFi 6 (802.11ax)** : gère beaucoup mieux un grand nombre d'appareils connectés en même temps. C'est le bon choix pour une famille nombreuse, un bureau ou une boutique.\n\nLes chiffres du type « AX1800 » ou « AC1200 » additionnent les débits théoriques de toutes les bandes : ils servent à comparer deux modèles entre eux, pas à prévoir la vitesse réelle chez vous.\n\n## 3. Double bande : 2,4 GHz et 5 GHz\n\nUn routeur double bande émet sur deux fréquences :\n\n- **2,4 GHz** : porte plus loin et traverse mieux les murs, mais elle est plus lente et plus encombrée.\n- **5 GHz** : bien plus rapide à courte distance, idéale pour la télévision, les appels vidéo et les jeux.\n\nPour un usage courant aujourd'hui, choisissez au minimum un modèle double bande.\n\n## 4. Les ports filaires\n\nUn câble reste plus stable que le WiFi pour un ordinateur fixe, une télévision ou un enregistreur de caméras. Vérifiez :\n\n- que les ports sont **Gigabit** (1000 Mbps) et non 100 Mbps ;\n- qu'il y en a assez pour vos appareils, sinon ajoutez un [switch réseau](/categories/switches-reseau).\n\nPensez aussi aux [câbles réseau RJ45](/categories/cables-reseau-rj45) de la bonne longueur.\n\n## 5. La couverture : un seul routeur ne suffit pas toujours\n\nLes murs en béton et les étages affaiblissent fortement le signal. Si certaines pièces captent mal :\n\n- un [répéteur WiFi](/categories/repeteurs-amplificateurs-wifi) étend le réseau à moindre coût ;\n- un [point d'accès](/categories/points-d-acces-wifi) relié par câble au routeur donne le meilleur résultat dans un bureau ou un grand bâtiment.\n\n> Astuce : placez le routeur en hauteur, au centre du logement, loin des appareils métalliques et du micro-ondes.\n\n## En résumé\n\n1. Identifiez votre source de connexion (box, fibre ou 4G).\n2. Préférez le WiFi 6 si vous avez beaucoup d'appareils.\n3. Exigez la double bande et des ports Gigabit.\n4. Prévoyez un répéteur ou un point d'accès pour les grandes surfaces.\n\nRetrouvez tous nos modèles dans la catégorie [Routeurs](/categories/routeurs).",
+    "faq": [
+      {
+        "question": "Un routeur WiFi 6 accélère-t-il ma connexion internet ?",
+        "answer": "Non, il ne dépasse pas le débit fourni par votre opérateur. En revanche, il répartit mieux ce débit entre de nombreux appareils et offre plus de vitesse en WiFi à l'intérieur du logement."
+      },
+      {
+        "question": "Faut-il une ligne fixe pour avoir du WiFi ?",
+        "answer": "Non. Un modem routeur 4G/5G fonctionne avec une carte SIM et crée un réseau WiFi partout où le réseau mobile passe."
+      },
+      {
+        "question": "Répéteur ou point d'accès : que choisir ?",
+        "answer": "Le répéteur se branche simplement sur une prise et relaie le signal sans fil, mais une partie du débit est perdue. Le point d'accès, relié au routeur par un câble réseau, garde tout le débit : c'est la meilleure solution quand on peut tirer un câble."
+      }
+    ]
+  },
+  {
+    "type": "guide",
+    "slug": "bien-choisir-son-kit-de-videosurveillance",
+    "title": "Bien choisir son kit de vidéosurveillance",
+    "excerpt": "Caméras analogiques ou IP, résolution, vision de nuit, stockage, consultation à distance : tout ce qu'il faut savoir avant d'équiper sa maison, sa boutique ou son entreprise.",
+    "meta_description": "Guide pour choisir un kit de vidéosurveillance : DVR ou NVR, résolution, vision nocturne, caméras extérieures, disque dur et accès depuis le téléphone.",
+    "content": "Une installation de vidéosurveillance se compose de caméras, d'un enregistreur et d'un disque dur, parfois d'un switch pour alimenter les caméras. Voici comment choisir chaque élément selon vos besoins.\n\n## 1. Analogique (DVR) ou IP (NVR) ?\n\n- **Kit analogique avec DVR** : les caméras sont reliées par câble coaxial. C'est la solution la plus économique, très répandue pour les petites installations.\n- **Kit IP avec NVR** : les caméras passent par un câble réseau. L'image est en général plus nette et l'installation plus évolutive. Avec un [switch PoE](/categories/switches-poe), un seul câble transporte à la fois l'image et l'alimentation.\n\nLes deux types d'enregistreurs sont dans notre catégorie [Enregistreurs NVR/DVR](/categories/enregistreurs-nvr-dvr).\n\n## 2. La résolution\n\n- **2 MP (1080p)** : correct pour une vue d'ensemble d'une pièce.\n- **4 à 5 MP** : le bon compromis pour reconnaître un visage ou une plaque à quelques mètres.\n- **8 MP (4K)** : pour couvrir une grande zone et zoomer dans l'image.\n\nPlus la résolution est élevée, plus le stockage demandé augmente.\n\n## 3. La vision de nuit\n\nLa plupart des caméras filment la nuit en noir et blanc grâce à l'infrarouge. Les modèles « couleur de nuit » utilisent un éclairage d'appoint pour garder les couleurs, utile pour identifier un vêtement ou un véhicule. Regardez la portée annoncée en mètres.\n\n## 4. Intérieur ou extérieur\n\nUne caméra extérieure doit résister à la pluie et à la poussière : cherchez l'indice **IP66 ou IP67**. Pour l'extérieur, les caméras « bullet » dissuadent par leur visibilité ; les caméras « dôme » sont plus discrètes.\n\n## 5. Le stockage\n\nL'enregistreur enregistre sur un [disque dur](/categories/disques-durs). La durée de conservation dépend du nombre de caméras, de leur résolution et de la compression utilisée : le format **H.265** prend nettement moins de place que le H.264. Prévoyez assez de capacité pour garder au moins une à deux semaines d'images.\n\n> Astuce : activez l'enregistrement sur détection de mouvement. Le disque se remplit beaucoup moins vite et les événements sont plus faciles à retrouver.\n\n## 6. Voir les images depuis son téléphone\n\nL'enregistreur fonctionne sans internet : il filme et enregistre en local. Une connexion internet n'est nécessaire que pour consulter les images à distance depuis l'application du fabricant.\n\n## En résumé\n\n1. Choisissez analogique pour un petit budget, IP pour une meilleure image et plus d'évolutivité.\n2. Visez 4 à 5 MP pour identifier les personnes.\n3. Prenez des caméras IP66/IP67 pour l'extérieur.\n4. Dimensionnez le disque dur selon le nombre de caméras.\n\nDécouvrez toute la gamme dans [Vidéosurveillance & Sécurité](/categories/videosurveillance-securite).",
+    "faq": [
+      {
+        "question": "Faut-il internet pour que les caméras enregistrent ?",
+        "answer": "Non. L'enregistreur filme et enregistre en local sur son disque dur. Internet sert uniquement à regarder les images à distance depuis votre téléphone."
+      },
+      {
+        "question": "Combien de jours d'images un disque dur peut-il garder ?",
+        "answer": "Cela dépend du nombre de caméras, de la résolution et de la compression. Le format H.265 et l'enregistrement sur détection de mouvement permettent de conserver beaucoup plus longtemps sur le même disque."
+      },
+      {
+        "question": "Qu'est-ce qu'un switch PoE ?",
+        "answer": "C'est un switch qui alimente les caméras IP par le câble réseau. Un seul câble suffit alors pour l'image et le courant, sans prise électrique près de chaque caméra."
+      }
+    ]
+  },
+  {
+    "type": "conseil",
+    "slug": "commander-sur-shopitech-livraison-paiement-retours",
+    "title": "Commander sur Shopitech : livraison, paiement et retours",
+    "excerpt": "Délais de livraison à Douala et Yaoundé, moyens de paiement, retrait en entrepôt et retours : les réponses aux questions que nos clients posent le plus souvent.",
+    "meta_description": "Livraison à Douala et Yaoundé, paiement Mobile Money, carte ou espèces, retrait en entrepôt et politique de retour : toutes les réponses pour commander sur Shopitech.",
+    "content": "Vous découvrez Shopitech ? Voici l'essentiel à savoir pour passer commande sereinement. Le détail complet se trouve dans nos pages [Comment acheter](/comment-acheter), [Frais de livraison](/frais-livraison) et [Politique de retour](/politique-retour).\n\n## Passer commande\n\n1. Ajoutez vos produits au panier.\n2. Connectez-vous ou créez votre compte : il permet aussi d'enregistrer vos adresses et de suivre vos commandes.\n3. Choisissez la livraison à votre adresse ou le retrait gratuit en entrepôt.\n4. Payez en ligne ou à la réception.\n\n## La livraison\n\nNous livrons aujourd'hui à **Douala** et à **Yaoundé**. Les délais indicatifs sont :\n\n- Douala : entre 30 minutes et 48 heures ;\n- Yaoundé : entre 24 et 72 heures.\n\nLes frais de livraison sont calculés automatiquement selon la distance et le nombre d'articles, avec un montant minimum et maximum. Vous voyez toujours le montant exact avant de valider votre commande.\n\n> Astuce : le retrait en entrepôt est gratuit. Pratique si vous passez près de chez nous.\n\n## Le paiement\n\n- **En ligne** : Mobile Money (MTN Mobile Money, Orange Money) ou carte bancaire, via l'interface sécurisée de notre prestataire Maviance.\n- **En espèces** : auprès du livreur à la livraison, ou au comptoir lors du retrait en entrepôt.\n\n## Les retours\n\nUn produit défectueux, endommagé ou non conforme à votre commande peut être retourné dans les **7 jours** suivant la livraison, pour un échange ou un remboursement. Les retours pour simple changement d'avis ne sont pas acceptés. Toutes les conditions sont détaillées dans notre [politique de retour](/politique-retour).",
+    "faq": [
+      {
+        "question": "Dans quelles villes livrez-vous ?",
+        "answer": "À Douala et à Yaoundé. La liste des quartiers desservis s'affiche au moment de choisir votre adresse de livraison."
+      },
+      {
+        "question": "Puis-je payer à la livraison ?",
+        "answer": "Oui, en espèces auprès du livreur. Vous pouvez aussi payer en ligne par Mobile Money (MTN, Orange Money) ou par carte bancaire."
+      },
+      {
+        "question": "Combien coûte la livraison ?",
+        "answer": "Les frais dépendent de la distance et du nombre d'articles, avec un minimum et un maximum. Le montant exact s'affiche avant la validation de la commande. Le retrait en entrepôt est gratuit."
+      },
+      {
+        "question": "Que faire si mon produit ne fonctionne pas ?",
+        "answer": "Signalez-le dans les 7 jours suivant la livraison. Un produit défectueux ou non conforme est échangé ou remboursé, selon les conditions de notre politique de retour."
+      }
+    ]
+  }
+]

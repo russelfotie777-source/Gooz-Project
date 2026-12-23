@@ -1,4 +1,5 @@
-import type { Brand, Category, Product, ProductReviews, ProductVariant } from "./types";
+import type { Article, ArticleFaqItem, Brand, Category, Product, ProductReviews, ProductVariant } from "./types";
+import { markdownText } from "./markdown";
 import { resolveMediaUrl, type DeliveryFeeRange } from "./api";
 import { CONTACT_EMAIL, SOCIAL_LINKS, WHATSAPP_NUMBER } from "./contact";
 import { SITE_URL } from "./siteUrl";
@@ -290,4 +291,51 @@ export function productBreadcrumb(lang: string, product: Product, absoluteUrl: s
   items.push({ name: product.name, url: absoluteUrl });
 
   return breadcrumbSchema(items);
+}
+
+// ---------------------------------------------------------------------------
+// Blog (app/[lang]/blog). `article` is already localized (lib/localize.ts).
+
+export function blogBreadcrumb(lang: string, blogName: string, article?: { title: string; url: string }) {
+  const items: BreadcrumbItem[] = [
+    { name: "Shopitech", url: `${SITE_URL}/${lang}` },
+    { name: blogName, url: `${SITE_URL}/${lang}/blog` },
+  ];
+  if (article) items.push({ name: article.title, url: article.url });
+  return breadcrumbSchema(items);
+}
+
+export function articleSchema(
+  article: Pick<Article, "title" | "published_at" | "updated_at" | "cover_image">,
+  opts: { url: string; description: string; lang: string; wordCount?: number }
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.title.slice(0, 110),
+    description: opts.description,
+    image: article.cover_image ? [resolveMediaUrl(article.cover_image)] : [`${SITE_URL}/og/og-shopitech-${opts.lang}.png`],
+    datePublished: article.published_at,
+    dateModified: article.updated_at,
+    inLanguage: opts.lang,
+    mainEntityOfPage: opts.url,
+    url: opts.url,
+    wordCount: opts.wordCount,
+    author: { "@type": "Organization", name: "Shopitech", url: SITE_URL },
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
+// Answers in plain text (their Markdown stripped): Google shows FAQ text
+// as is.
+export function faqSchema(items: ArticleFaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: markdownText(item.answer) },
+    })),
+  };
 }

@@ -2,6 +2,9 @@ import type {
   Address,
   Announcement,
   ApiPaymentMethod,
+  Article,
+  ArticleSummary,
+  ArticleType,
   AppNotification,
   AppPromoSetting,
   AuthResponse,
@@ -466,6 +469,55 @@ export async function getAllProducts(params: Omit<GetProductsParams, "page" | "p
   }
 
   return products;
+}
+
+// ---------------------------------------------------------------------------
+// Blog (/blog) — published articles only, see backend ArticleController.
+
+export interface ArticlesPage {
+  articles: ArticleSummary[];
+  currentPage: number;
+  lastPage: number;
+  total: number;
+}
+
+export async function getArticlesPage(
+  params: { page?: number; per_page?: number; type?: ArticleType } = {}
+): Promise<ArticlesPage> {
+  const query = new URLSearchParams();
+  if (params.page) query.set("page", String(params.page));
+  if (params.per_page) query.set("per_page", String(params.per_page));
+  if (params.type) query.set("type", params.type);
+  const qs = query.toString();
+  const { data, meta } = await apiFetch<PaginatedApiCollection<ArticleSummary>>(
+    `/articles${qs ? `?${qs}` : ""}`,
+    taggedCache("articles")
+  );
+  return { articles: data, currentPage: meta.current_page, lastPage: meta.last_page, total: meta.total };
+}
+
+/** Every published article (sitemap). */
+export async function getAllArticles(): Promise<ArticleSummary[]> {
+  const first = await getArticlesPage({ per_page: 100, page: 1 });
+  const articles = [...first.articles];
+  for (let page = 2; page <= first.lastPage; page++) {
+    articles.push(...(await getArticlesPage({ per_page: 100, page })).articles);
+  }
+  return articles;
+}
+
+/** null = no published article with this slug (draft, deleted, typo). */
+export async function getArticle(slug: string): Promise<Article | null> {
+  try {
+    const { data } = await apiFetch<ApiResource<Article>>(
+      `/articles/${encodeURIComponent(slug)}`,
+      taggedCache("articles", "products")
+    );
+    return { ...data, products: data.products.map(normalizeProduct) };
+  } catch (error) {
+    if (error instanceof ApiValidationError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export async function getProduct(id: number): Promise<Product> {
