@@ -38,6 +38,7 @@ const PERMISSION_LABELS: Record<string, string> = {
   "manage-accounting": "Gérer la comptabilité",
   "manage-company-profile": "Gérer le profil entreprise",
   "manage-announcements": "Gérer les annonces",
+  "manage-articles": "Gérer le blog (articles)",
   "manage-app-promo": "Gérer le widget de téléchargement app",
   "manage-homepage-ads": "Gérer les bannières pub de la page d'accueil",
   "manage-payment-settings": "Choisir l'agrégateur de paiement actif",
