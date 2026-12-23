@@ -35,6 +35,8 @@ class RolePermission extends Model
         'manage-accounting',
         'manage-company-profile',
         'manage-announcements',
+        // Blog articles (Gestion de contenu > Blog).
+        'manage-articles',
         'manage-app-promo',
         'manage-homepage-ads',
         'manage-payment-settings',

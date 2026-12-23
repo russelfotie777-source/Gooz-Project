@@ -160,6 +160,43 @@ export interface Product {
   updated_at: string;
 }
 
+/** conseil = "Astuces", guide = "Guides d'achat", actualite = "Actualités" (backend Article::TYPES). */
+export type ArticleType = "conseil" | "guide" | "actualite";
+
+export interface ArticleFaqItem {
+  question: string;
+  answer: string;
+}
+
+/** A blog article as the listing sends it (see backend ArticleResource).
+ *  Texts are Markdown (lib/markdown.ts). Never read the *_en fields in a
+ *  component: go through localizeArticle() (lib/localize.ts). */
+export interface ArticleSummary {
+  id: number;
+  type: ArticleType;
+  title: string;
+  title_en: string | null;
+  slug: string;
+  excerpt: string | null;
+  excerpt_en: string | null;
+  meta_description: string | null;
+  meta_description_en: string | null;
+  cover_image: string | null;
+  /** English title and body both written: the /en page is really English. */
+  is_translated: boolean;
+  published_at: string;
+  updated_at: string;
+}
+
+/** One article with its body, FAQ and recommended products (ArticleDetailResource). */
+export interface Article extends ArticleSummary {
+  content: string;
+  content_en: string | null;
+  faq: ArticleFaqItem[];
+  faq_en: ArticleFaqItem[];
+  products: Product[];
+}
+
 export interface Review {
   id: number;
   user: Pick<User, "id" | "name"> | null;

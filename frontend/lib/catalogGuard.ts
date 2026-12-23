@@ -4,7 +4,7 @@ import { productPath } from "./productUrl";
 
 /**
  * Real HTTP status codes for catalogue URLs (products, brands, categories,
- * collections), decided in proxy.ts before the page renders.
+ * collections, blog articles), decided in proxy.ts before the page renders.
  *
  * The pages themselves can't do it: app/[lang]/loading.tsx starts streaming
  * its spinner as soon as a page awaits anything, which commits the response
@@ -33,7 +33,11 @@ export type CatalogLookups = {
   brandSlugs: () => Promise<string[] | null>;
   /** Every category slug, or null when the list couldn't be loaded. */
   categorySlugs: () => Promise<string[] | null>;
+  /** Whether a blog article is published under this slug. */
+  article: (slug: string) => Promise<ArticleLookup>;
 };
+
+export type ArticleLookup = "found" | "missing" | "unknown";
 
 /** The route proxy.ts rewrites to, with a 404 status, for a URL decided "notFound". */
 export const NOT_FOUND_SEGMENT = "introuvable";
@@ -43,6 +47,7 @@ const PRODUCT_PATH = new RegExp(`^/(${LOCALE_PATTERN})/products/([^/]+)$`);
 const BRAND_PATH = new RegExp(`^/(${LOCALE_PATTERN})/marques/([^/]+)$`);
 const CATEGORY_PATH = new RegExp(`^/(${LOCALE_PATTERN})/categories/([^/]+)$`);
 const COLLECTION_PATH = new RegExp(`^/(${LOCALE_PATTERN})/collections/([^/]+)$`);
+const ARTICLE_PATH = new RegExp(`^/(${LOCALE_PATTERN})/blog/([^/]+)$`);
 const NOT_FOUND_PATH = new RegExp(`^/(${LOCALE_PATTERN})/${NOT_FOUND_SEGMENT}$`);
 
 // A malformed escape ("%E0") makes decodeURIComponent throw: compare the raw
@@ -99,6 +104,14 @@ export async function decideCatalogPath(
   // internal NoFallbackError for every unknown slug.
   const collection = COLLECTION_PATH.exec(pathname);
   if (collection && !findCollection(safeDecode(collection[2]))) return { kind: "notFound", lang: collection[1] };
+
+  // Blog articles: drafts, deleted articles and typos. Looked up one by one
+  // (the listing is paginated, a slug list could miss the older ones).
+  const article = ARTICLE_PATH.exec(pathname);
+  if (article) {
+    const found = await lookups.article(safeDecode(article[2]));
+    if (found === "missing") return { kind: "notFound", lang: article[1] };
+  }
 
   return { kind: "pass" };
 }
@@ -174,8 +187,23 @@ async function fetchSlugs(path: string): Promise<string[] | null> {
   }
 }
 
+async function fetchArticle(slug: string): Promise<ArticleLookup> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/articles/${encodeURIComponent(slug)}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (res.status === 404) return "missing";
+    return res.ok ? "found" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 export const backendCatalogLookups: CatalogLookups = {
   product: (id) => cached(`product:${id}`, () => fetchProduct(id), (value) => value !== "unknown"),
   brandSlugs: () => cached("brands", () => fetchSlugs("/brands"), (value) => value !== null),
   categorySlugs: () => cached("categories", () => fetchSlugs("/categories"), (value) => value !== null),
+  article: (slug) => cached(`article:${slug}`, () => fetchArticle(slug), (value) => value !== "unknown"),
 };

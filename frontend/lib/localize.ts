@@ -1,5 +1,5 @@
 import { defaultLocale, locales, type Locale } from "./i18n/config";
-import type { Category, Product } from "./types";
+import type { Article, ArticleSummary, Category, Product } from "./types";
 
 // Product and category texts come from the back office in French, with an
 // optional English version (name_en, description_en...). These helpers pick
@@ -64,4 +64,33 @@ export function isCategoryTranslated(category: Category): boolean {
 /** Languages a page really exists in — French (the source) always. */
 export function availableLocales(translated: boolean): Locale[] {
   return translated ? [...locales] : [defaultLocale];
+}
+
+// Blog articles (app/[lang]/blog): same rule as products — the English page
+// shows English text once the title and body exist in English, French text
+// until then (and declares the French page canonical).
+export function isArticleTranslated(article: ArticleSummary): boolean {
+  return article.is_translated;
+}
+
+export function localizeArticle<T extends ArticleSummary>(article: T, lang: Locale): T {
+  if (lang !== "en" || !article.is_translated) return article;
+
+  const localized: T = {
+    ...article,
+    title: article.title_en ?? article.title,
+    excerpt: filled(article.excerpt_en) ? article.excerpt_en : null,
+    meta_description: filled(article.meta_description_en) ? article.meta_description_en : null,
+  };
+
+  if ("content" in article) {
+    const full = article as unknown as Article;
+    Object.assign(localized, {
+      content: full.content_en ?? full.content,
+      faq: full.faq_en ?? [],
+      products: full.products.map((product) => localizeProduct(product, lang)),
+    });
+  }
+
+  return localized;
 }

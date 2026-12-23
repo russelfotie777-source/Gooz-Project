@@ -6,6 +6,7 @@ function lookups(overrides: Partial<CatalogLookups> = {}): CatalogLookups {
     product: async (id): Promise<ProductLookup> => (id === 400 ? { id: 400, slug: "dvr-hikvision" } : "missing"),
     brandSlugs: async () => ["hikvision", "tp-link"],
     categorySlugs: async () => ["electronique", "maison"],
+    article: async (slug) => (slug === "choisir-son-routeur" ? "found" : "missing"),
     ...overrides,
   };
 }
@@ -104,5 +105,19 @@ describe("decideCatalogPath — everything else", () => {
 
   test("the not-found page itself answers 404", async () => {
     expect(await decideCatalogPath("/en/introuvable", "", lookups())).toEqual({ kind: "notFound", lang: "en" });
+  });
+});
+
+describe("decideCatalogPath — blog articles", () => {
+  test("a published article renders, an unknown or unpublished one is a 404", async () => {
+    expect(await decideCatalogPath("/fr/blog/choisir-son-routeur", "", lookups())).toEqual({ kind: "pass" });
+    expect(await decideCatalogPath("/en/blog/brouillon", "", lookups())).toEqual({ kind: "notFound", lang: "en" });
+  });
+
+  test("the blog listing itself is never checked, and a backend failure lets the page decide", async () => {
+    const article = vi.fn(async () => "unknown" as const);
+    expect(await decideCatalogPath("/fr/blog", "", lookups({ article }))).toEqual({ kind: "pass" });
+    expect(article).not.toHaveBeenCalled();
+    expect(await decideCatalogPath("/fr/blog/choisir-son-routeur", "", lookups({ article }))).toEqual({ kind: "pass" });
   });
 });
