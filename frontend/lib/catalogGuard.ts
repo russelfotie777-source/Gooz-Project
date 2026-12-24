@@ -136,22 +136,82 @@ const LOOKUP_TIMEOUT_MS = 3000;
 // in-memory cache because proxy.ts's fetch isn't the pages' data cache, and
 // a crawler going through the catalogue shouldn't cost a backend call per
 // URL. Only definite answers are cached, never a failure.
+//
+// Stale-while-revalidate: past its 60 s an answer is still used right away
+// while a fresh one loads in the background — the request that finds it
+// expired no longer waits for the backend (the brand and category lists,
+// the product index). Only a key never seen before waits for its first
+// load, and concurrent requests for it share that one load.
 const CACHE_TTL_MS = 60_000;
 const CACHE_MAX_ENTRIES = 2000;
-const cache = new Map<string, { expires: number; value: unknown }>();
 
-async function cached<T>(key: string, load: () => Promise<T>, isDefinite: (value: T) => boolean): Promise<T> {
-  const hit = cache.get(key);
-  if (hit && hit.expires > Date.now()) return hit.value as T;
+export function createLookupCache(now: () => number = Date.now) {
+  const entries = new Map<string, { expires: number; value: unknown }>();
+  const loading = new Map<string, Promise<unknown>>();
 
-  const value = await load();
-  if (isDefinite(value)) {
-    if (cache.size >= CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
-    cache.set(key, { expires: Date.now() + CACHE_TTL_MS, value });
-  } else {
-    cache.delete(key);
+  function load<T>(key: string, loader: () => Promise<T>, isDefinite: (value: T) => boolean): Promise<T> {
+    const pending = loading.get(key);
+    if (pending) return pending as Promise<T>;
+
+    const promise = loader()
+      .then((value) => {
+        if (isDefinite(value)) {
+          if (!entries.has(key) && entries.size >= CACHE_MAX_ENTRIES) {
+            entries.delete(entries.keys().next().value as string);
+          }
+          entries.set(key, { expires: now() + CACHE_TTL_MS, value });
+        }
+        return value;
+      })
+      .finally(() => loading.delete(key));
+    loading.set(key, promise);
+    return promise;
   }
-  return value;
+
+  return async function cached<T>(key: string, loader: () => Promise<T>, isDefinite: (value: T) => boolean): Promise<T> {
+    const hit = entries.get(key);
+    if (hit) {
+      // A failed refresh keeps the last good answer (never cached itself).
+      if (hit.expires <= now()) void load(key, loader, isDefinite).catch(() => {});
+      return hit.value as T;
+    }
+    return load(key, loader, isDefinite);
+  };
+}
+
+const cached = createLookupCache();
+
+// Every visible product's slug, by id, in one request (/products/slugs):
+// a product URL is then checked in memory, instead of one API call per
+// product page on its first visit. A product the list doesn't know (added
+// in the last minute, or really gone) still gets the one-by-one lookup.
+async function fetchProductIndex(): Promise<Map<number, string> | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/products/slugs`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const { data } = (await res.json()) as { data?: { id?: unknown; slug?: unknown }[] };
+    if (!Array.isArray(data)) return null;
+    const index = new Map<number, string>();
+    for (const item of data) {
+      if (typeof item.id === "number" && typeof item.slug === "string") index.set(item.id, item.slug);
+    }
+    return index;
+  } catch {
+    return null;
+  }
+}
+
+export async function productFromIndex(
+  id: number,
+  index: () => Promise<Map<number, string> | null>,
+  single: (id: number) => Promise<ProductLookup>
+): Promise<ProductLookup> {
+  const slug = (await index())?.get(id);
+  return slug ? { id, slug } : single(id);
 }
 
 async function fetchProduct(id: number): Promise<ProductLookup> {
@@ -202,7 +262,12 @@ async function fetchArticle(slug: string): Promise<ArticleLookup> {
 }
 
 export const backendCatalogLookups: CatalogLookups = {
-  product: (id) => cached(`product:${id}`, () => fetchProduct(id), (value) => value !== "unknown"),
+  product: (id) =>
+    productFromIndex(
+      id,
+      () => cached("product-index", fetchProductIndex, (value) => value !== null),
+      (missingId) => cached(`product:${missingId}`, () => fetchProduct(missingId), (value) => value !== "unknown")
+    ),
   brandSlugs: () => cached("brands", () => fetchSlugs("/brands"), (value) => value !== null),
   categorySlugs: () => cached("categories", () => fetchSlugs("/categories"), (value) => value !== null),
   article: (slug) => cached(`article:${slug}`, () => fetchArticle(slug), (value) => value !== "unknown"),

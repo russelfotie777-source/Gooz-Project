@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Category } from "@/lib/types";
 import { useLang } from "@/lib/i18n/I18nProvider";
@@ -174,7 +175,10 @@ function CategoryLinks({ categories, ariaHidden }: { categories: Category[]; ari
           tabIndex={ariaHidden ? -1 : undefined}
           draggable={false}
         >
-          {category.image && <img src={category.image} alt="" className={styles.categoryIcon} draggable={false} />}
+          {/* An 18px icon: resized instead of loading the 800px upload, on every page. */}
+          {category.image && (
+            <Image src={category.image} alt="" width={18} height={18} className={styles.categoryIcon} draggable={false} />
+          )}
           <span className={styles.categoryLabel}>{localizedName(category, lang)}</span>
         </LocaleLink>
       ))}

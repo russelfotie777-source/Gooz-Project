@@ -27,6 +27,13 @@ async function loadArticle(slug: string, lang: Locale) {
   return article ? { article: localizeArticle(article, lang) } : null;
 }
 
+// Static (ISR): each article is rendered on its first visit, then served
+// from the cache — refreshed every 60 s at most, and right away when the
+// admin edits it (revalidateTag "articles").
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { lang, slug } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";

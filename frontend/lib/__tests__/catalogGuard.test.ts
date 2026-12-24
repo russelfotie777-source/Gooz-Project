@@ -1,5 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
-import { decideCatalogPath, type CatalogLookups, type ProductLookup } from "@/lib/catalogGuard";
+import {
+  createLookupCache,
+  decideCatalogPath,
+  productFromIndex,
+  type CatalogLookups,
+  type ProductLookup,
+} from "@/lib/catalogGuard";
 
 function lookups(overrides: Partial<CatalogLookups> = {}): CatalogLookups {
   return {
@@ -119,5 +125,88 @@ describe("decideCatalogPath — blog articles", () => {
     expect(await decideCatalogPath("/fr/blog", "", lookups({ article }))).toEqual({ kind: "pass" });
     expect(article).not.toHaveBeenCalled();
     expect(await decideCatalogPath("/fr/blog/choisir-son-routeur", "", lookups({ article }))).toEqual({ kind: "pass" });
+  });
+});
+
+describe("createLookupCache — stale-while-revalidate", () => {
+  test("a fresh answer is reused without calling the backend again", async () => {
+    let time = 0;
+    const cached = createLookupCache(() => time);
+    const loader = vi.fn(async () => ["tenda"]);
+
+    await cached("brands", loader, () => true);
+    time = 59_000;
+    expect(await cached("brands", loader, () => true)).toEqual(["tenda"]);
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
+  test("an expired answer is served at once while a fresh one loads in the background", async () => {
+    let time = 0;
+    const cached = createLookupCache(() => time);
+    let release: (value: string[]) => void = () => {};
+    const loader = vi
+      .fn<() => Promise<string[]>>()
+      .mockResolvedValueOnce(["tenda"])
+      .mockImplementationOnce(() => new Promise((resolve) => (release = resolve)));
+
+    await cached("brands", loader, () => true);
+    time = 61_000;
+    // Doesn't wait for the slow refresh.
+    expect(await cached("brands", loader, () => true)).toEqual(["tenda"]);
+    expect(loader).toHaveBeenCalledTimes(2);
+
+    release(["tenda", "hikvision"]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cached("brands", loader, () => true)).toEqual(["tenda", "hikvision"]);
+  });
+
+  test("a failed refresh keeps the last good answer", async () => {
+    let time = 0;
+    const cached = createLookupCache(() => time);
+    const loader = vi.fn<() => Promise<string[] | null>>().mockResolvedValueOnce(["tenda"]).mockResolvedValue(null);
+    const isDefinite = (value: string[] | null) => value !== null;
+
+    await cached("brands", loader, isDefinite);
+    time = 61_000;
+    await cached("brands", loader, isDefinite);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(await cached("brands", loader, isDefinite)).toEqual(["tenda"]);
+  });
+
+  test("concurrent first requests share one backend call", async () => {
+    const cached = createLookupCache(() => 0);
+    const loader = vi.fn(async () => ["tenda"]);
+
+    await Promise.all([cached("brands", loader, () => true), cached("brands", loader, () => true)]);
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
+  test("an indefinite answer (backend down) is never cached", async () => {
+    const cached = createLookupCache(() => 0);
+    const loader = vi.fn<() => Promise<string[] | null>>().mockResolvedValueOnce(null).mockResolvedValueOnce(["tenda"]);
+
+    expect(await cached("brands", loader, (value) => value !== null)).toBeNull();
+    expect(await cached("brands", loader, (value) => value !== null)).toEqual(["tenda"]);
+  });
+});
+
+describe("productFromIndex — product URLs checked against the slug index", () => {
+  const index = async () => new Map([[400, "dvr-hikvision"]]);
+
+  test("a product in the index is answered without a lookup of its own", async () => {
+    const single = vi.fn(async (): Promise<ProductLookup> => "missing");
+    expect(await productFromIndex(400, index, single)).toEqual({ id: 400, slug: "dvr-hikvision" });
+    expect(single).not.toHaveBeenCalled();
+  });
+
+  test("a product the index doesn't know is looked up on its own (new, or really gone)", async () => {
+    const single = vi.fn(async (): Promise<ProductLookup> => ({ id: 401, slug: "new-product" }));
+    expect(await productFromIndex(401, index, single)).toEqual({ id: 401, slug: "new-product" });
+    expect(single).toHaveBeenCalledWith(401);
+  });
+
+  test("no index (old API, backend down): the one-by-one lookup as before", async () => {
+    const single = vi.fn(async (): Promise<ProductLookup> => "unknown");
+    expect(await productFromIndex(400, async () => null, single)).toBe("unknown");
   });
 });

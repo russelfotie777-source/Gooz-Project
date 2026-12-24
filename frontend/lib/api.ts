@@ -369,10 +369,11 @@ function normalizeVariant(raw: ProductVariant): ProductVariant {
   return {
     ...raw,
     base_price: Number(raw.base_price),
-    promo_price: raw.promo_price !== null ? Number(raw.promo_price) : null,
+    promo_price: raw.promo_price != null ? Number(raw.promo_price) : null,
     price: Number(raw.price),
-    cost_price: raw.cost_price !== null ? Number(raw.cost_price) : null,
-    tax_rate: raw.tax_rate !== null ? Number(raw.tax_rate) : null,
+    // Absent from the card lists (?fields=card), see toCard().
+    cost_price: raw.cost_price != null ? Number(raw.cost_price) : null,
+    tax_rate: raw.tax_rate != null ? Number(raw.tax_rate) : null,
     images: (raw.images ?? []).map(normalizeImage),
   };
 }
@@ -386,6 +387,57 @@ function normalizeProduct(raw: Product): Product {
     specifications: raw.specifications ?? [],
   };
 }
+
+/** Cards show two lines of description at most (ProductCard's .description). */
+const CARD_EXCERPT_LENGTH = 160;
+
+export function cardExcerpt(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat === "") return null;
+  return flat.length > CARD_EXCERPT_LENGTH ? `${flat.slice(0, CARD_EXCERPT_LENGTH - 1).trimEnd()}…` : flat;
+}
+
+// A product as a catalogue card needs it. Product lists are rendered into
+// every page's HTML (twice: the markup, and the data React hydrates from),
+// so the product page's long texts — full description, specifications,
+// details, more info and their English versions, often several KB per
+// product — weighed down the homepage, the shop and every category page for
+// nothing a card shows. The backend already sends lists this way
+// (?fields=card, ProductCardResource); doing it here too keeps pages light
+// whatever API version answers, and drops the variants' internal figures.
+export function toCard(product: Product): Product {
+  return {
+    ...product,
+    description: cardExcerpt(product.description),
+    description_en: cardExcerpt(product.description_en),
+    meta_description: null,
+    meta_description_en: null,
+    specifications: [],
+    specifications_en: [],
+    product_details: null,
+    product_details_en: null,
+    more_info: null,
+    more_info_en: null,
+    brand: product.brand
+      ? ({ id: product.brand.id, name: product.brand.name, slug: product.brand.slug, logo: product.brand.logo } as Brand)
+      : undefined,
+    categories: product.categories?.map(
+      (category) =>
+        ({ id: category.id, name: category.name, name_en: category.name_en, slug: category.slug }) as Category
+    ),
+    // A card shows the thumbnail (400px) when there is one: one URL per
+    // photo instead of two.
+    images: product.images.map((image) => ({
+      ...image,
+      image_url: image.thumbnail_url ?? image.image_url,
+      thumbnail_url: null,
+    })),
+    variants: product.variants.map((variant) => ({ ...variant, cost_price: null, tax_rate: null, images: [] })),
+  };
+}
+
+const normalizeCard = (raw: Product) => toCard(normalizeProduct(raw));
 
 export interface GetProductsParams {
   category_id?: number | number[];
@@ -403,7 +455,12 @@ export interface GetProductsParams {
   page?: number;
   /** Adds stock_quantity to each product and variant (off by default) — see ProductController::index. */
   with_stock?: boolean;
+  /** Just these products (backend caps it at 100) — see getProductsByIds(). */
+  ids?: number[];
 }
+
+/** "card" (default for lists): catalogue cards. "full": the whole product, as the product page has it. */
+type ProductFields = { fields?: "card" | "full" };
 
 function buildQuery(params: GetProductsParams): string {
   const search = new URLSearchParams();
@@ -427,9 +484,45 @@ function buildQuery(params: GetProductsParams): string {
 // SearchPage, which now call getProductsPage() with a real per_page instead.
 export const PRODUCT_FETCH_CAP = 40;
 
-export async function getProducts(params: GetProductsParams = {}): Promise<Product[]> {
-  const { data } = await apiFetch<ApiCollection<Product>>(`/products${buildQuery(params)}`, taggedCache("products"));
-  return data.map(normalizeProduct);
+// Lists come as catalogue cards unless `fields: "full"` is asked for (the
+// sitemap and the Merchant Center feed need the whole products).
+function listQuery({ fields = "card", ...params }: GetProductsParams & ProductFields): string {
+  return buildQuery(fields === "card" ? { ...params, fields: "card" } as GetProductsParams : params);
+}
+
+function listNormalizer(fields: ProductFields["fields"] = "card"): (raw: Product) => Product {
+  return fields === "card" ? normalizeCard : normalizeProduct;
+}
+
+export async function getProducts(params: GetProductsParams & ProductFields = {}): Promise<Product[]> {
+  const { data } = await apiFetch<ApiCollection<Product>>(`/products${listQuery(params)}`, taggedCache("products"));
+  return data.map(listNormalizer(params.fields));
+}
+
+// Several given products in one request (as cards), in the order asked —
+// "recently viewed" and "for you" used to fetch them one request each.
+// Products that are hidden or gone are simply left out. An API too old to
+// know ?ids[] answers with an unrelated page instead: whatever it left out
+// is then fetched one by one, as before.
+export async function getProductsByIds(ids: number[]): Promise<Product[]> {
+  const wanted = Array.from(new Set(ids)).slice(0, 100);
+  if (wanted.length === 0) return [];
+
+  const found = new Map(
+    (await getProducts({ ids: wanted, per_page: wanted.length })).map((product) => [product.id, product])
+  );
+  const missing = wanted.filter((id) => !found.has(id));
+  if (missing.length > 0) {
+    const fetched = await Promise.allSettled(missing.map((id) => getProduct(id)));
+    for (const result of fetched) {
+      if (result.status === "fulfilled") found.set(result.value.id, toCard(result.value));
+    }
+  }
+
+  return wanted.flatMap((id) => {
+    const product = found.get(id);
+    return product ? [product] : [];
+  });
 }
 
 export interface ProductsPage {
@@ -442,13 +535,13 @@ export interface ProductsPage {
 // Real server-side pagination — unlike getProducts(), keeps the pagination
 // envelope instead of discarding it, for callers with actual page/filter/
 // sort controls (CatalogueSection, CategoryResults, SearchPage).
-export async function getProductsPage(params: GetProductsParams = {}): Promise<ProductsPage> {
+export async function getProductsPage(params: GetProductsParams & ProductFields = {}): Promise<ProductsPage> {
   const { data, meta } = await apiFetch<PaginatedApiCollection<Product>>(
-    `/products${buildQuery(params)}`,
+    `/products${listQuery(params)}`,
     taggedCache("products")
   );
   return {
-    products: data.map(normalizeProduct),
+    products: data.map(listNormalizer(params.fields)),
     currentPage: meta.current_page,
     lastPage: meta.last_page,
     total: meta.total,
@@ -460,11 +553,11 @@ export async function getProductsPage(params: GetProductsParams = {}): Promise<P
 // once the catalogue grows past that. For the sitemap and the Merchant
 // Center feed, which need the whole catalogue.
 export async function getAllProducts(params: Omit<GetProductsParams, "page" | "per_page"> = {}): Promise<Product[]> {
-  const first = await getProductsPage({ ...params, per_page: 200, page: 1 });
+  const first = await getProductsPage({ ...params, per_page: 200, page: 1, fields: "full" });
   const products = [...first.products];
 
   for (let page = 2; page <= first.lastPage; page++) {
-    const next = await getProductsPage({ ...params, per_page: 200, page });
+    const next = await getProductsPage({ ...params, per_page: 200, page, fields: "full" });
     products.push(...next.products);
   }
 
@@ -513,7 +606,8 @@ export async function getArticle(slug: string): Promise<Article | null> {
       `/articles/${encodeURIComponent(slug)}`,
       taggedCache("articles", "products")
     );
-    return { ...data, products: data.products.map(normalizeProduct) };
+    // Shown as catalogue cards (ArticleProducts).
+    return { ...data, products: data.products.map(normalizeCard) };
   } catch (error) {
     if (error instanceof ApiValidationError && error.status === 404) return null;
     throw error;
@@ -529,16 +623,22 @@ export async function getProduct(id: number): Promise<Product> {
 // related(): co-purchased products first (ranked by frequency), filled out
 // with same-category ones when there isn't enough order history yet.
 export async function getRelatedProducts(productId: number): Promise<Product[]> {
-  const { data } = await apiFetch<ApiCollection<Product>>(`/products/${productId}/related`, taggedCache("products"));
-  return data.map(normalizeProduct);
+  const { data } = await apiFetch<ApiCollection<Product>>(
+    `/products/${productId}/related?fields=card`,
+    taggedCache("products")
+  );
+  return data.map(normalizeCard);
 }
 
 // "Les clients ont aussi consulté" — same idea as getRelatedProducts, off
 // anonymous view sessions instead of orders. See ProductController::
 // alsoViewed() / trackProductView() below.
 export async function getAlsoViewedProducts(productId: number): Promise<Product[]> {
-  const { data } = await apiFetch<ApiCollection<Product>>(`/products/${productId}/also-viewed`, taggedCache("products"));
-  return data.map(normalizeProduct);
+  const { data } = await apiFetch<ApiCollection<Product>>(
+    `/products/${productId}/also-viewed?fields=card`,
+    taggedCache("products")
+  );
+  return data.map(normalizeCard);
 }
 
 // Fire-and-forget: records that this browsing session viewed this product,
@@ -637,8 +737,9 @@ export async function getProductReviews(productId: number): Promise<ProductRevie
 export async function getHomepageAdSettings(): Promise<HomepageAdSetting> {
   const { data } = await apiFetch<ApiResource<HomepageAdSetting>>("/homepage-ads", taggedCache("products", "homepage-ads"));
   return {
-    flash_sacrifice_product: data.flash_sacrifice_product ? normalizeProduct(data.flash_sacrifice_product) : null,
-    mystery_box_product: data.mystery_box_product ? normalizeProduct(data.mystery_box_product) : null,
+    // Both shown as cards on the homepage.
+    flash_sacrifice_product: data.flash_sacrifice_product ? normalizeCard(data.flash_sacrifice_product) : null,
+    mystery_box_product: data.mystery_box_product ? normalizeCard(data.mystery_box_product) : null,
   };
 }
 
@@ -651,7 +752,8 @@ export async function getHomepageSections(): Promise<HomepageSection[]> {
     taggedCache("products", "categories", "brands", "homepage-sections")
   );
   return data.map((section) =>
-    section.content_type === "products" ? { ...section, products: section.products.map(normalizeProduct) } : section
+    // Rows of catalogue cards (DynamicHomepageSection).
+    section.content_type === "products" ? { ...section, products: section.products.map(normalizeCard) } : section
   );
 }
 

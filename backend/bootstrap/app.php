@@ -17,6 +17,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
         ]);
+        $middleware->api(append: [
+            \App\Http\Middleware\FlushPublicCacheAfterStaffWrite::class,
+        ]);
+        // Public catalogue responses cached in Redis + the browser, see
+        // CachePublicResponse (routes/api.php).
+        $middleware->alias([
+            'public.cache' => \App\Http\Middleware\CachePublicResponse::class,
+        ]);
     })
     // Requires the server's own cron to run `php artisan schedule:run` every
     // minute (see Laravel's deployment docs) — nothing in this repo does

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getProduct } from "@/lib/api";
+import { getProductsByIds } from "@/lib/api";
 import { getRecentlyViewedIds } from "@/lib/productView";
 import ProductSection from "@/components/ProductSection/ProductSection";
 import type { Product } from "@/lib/types";
@@ -24,13 +24,12 @@ export default function RecentlyViewedSection({ excludeProductId }: RecentlyView
     if (ids.length === 0) return;
 
     let cancelled = false;
-    Promise.allSettled(ids.map((id) => getProduct(id))).then((results) => {
-      if (cancelled) return;
-      const found = results
-        .filter((r): r is PromiseFulfilledResult<Product> => r.status === "fulfilled")
-        .map((r) => r.value);
-      setProducts(found);
-    });
+    // One request for the whole row (it used to be one per product).
+    getProductsByIds(ids)
+      .then((found) => {
+        if (!cancelled) setProducts(found);
+      })
+      .catch(() => {});
 
     return () => {
       cancelled = true;

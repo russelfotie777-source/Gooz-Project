@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { addCartItem, ApiValidationError, trackProductView } from "@/lib/api";
 import { getSession } from "@/lib/auth";
 import { notifyCartUpdated } from "@/lib/cartEvents";
@@ -32,8 +32,6 @@ const FEATURE_ICONS = [
 
 interface ProductDetailProps {
   product: Product;
-  /** Variant to open on (?variant=id from the product page), instead of the cheapest. */
-  initialVariantId?: number;
   /** Already-approved reviews only, with their average/count (see
    *  ReviewController::index). */
   reviews: ProductReviews;
@@ -43,7 +41,25 @@ interface ProductDetailProps {
 // feature badges and the two accordions only exist in the desktop design —
 // mobile stops at description + buy button + reviews (see .module.css).
 
-export default function ProductDetail({ product: rawProduct, initialVariantId, reviews }: ProductDetailProps) {
+// ?variant= is read in the browser: the page itself is static (served from
+// the cache, see app/[lang]/products/[id]/page.tsx), so the server render —
+// and the first browser render, which must match it — shows the default
+// variant, and React switches to the requested one right after hydration.
+// No subscription: the URL's query only changes through a navigation, which
+// renders the page again anyway.
+const noSubscription = () => () => {};
+
+function useUrlVariantId(): number | null {
+  const raw = useSyncExternalStore(
+    noSubscription,
+    () => new URLSearchParams(window.location.search).get("variant"),
+    () => null
+  );
+  const id = Number(raw);
+  return raw !== null && Number.isInteger(id) && id > 0 ? id : null;
+}
+
+export default function ProductDetail({ product: rawProduct, reviews }: ProductDetailProps) {
   const dict = useDictionary();
   const lang = useLang();
   // Texts in the page language (English when translated, else French).
@@ -53,14 +69,17 @@ export default function ProductDetail({ product: rawProduct, initialVariantId, r
   const formattedAverage =
     averageRating == null ? "" : averageRating.toLocaleString(lang === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 1 });
   const FEATURES = dict.product.features.map((f, i) => ({ ...f, icon: FEATURE_ICONS[i] }));
-  // Defaults to the variant from the URL (?variant=id), else the cheapest
-  // one (same as the price shown on the catalogue card the shopper clicked
-  // through from), but — unlike before — this is now just the initial
-  // pick: selectVariant lets them change it
-  // before adding to cart, instead of silently shipping whatever's cheapest.
-  const [selectedVariantId, setSelectedVariantId] = useState(
-    () => initialVariantId ?? getDisplayVariant(product)?.id ?? null
-  );
+  // The shopper's own pick first, else the variant from the URL (?variant=id:
+  // the variant links in the structured data, Google Shopping), else the
+  // cheapest one (same as the price shown on the catalogue card the shopper
+  // clicked through from).
+  const [chosenVariantId, setSelectedVariantId] = useState<number | null>(null);
+  const urlVariantId = useUrlVariantId();
+  const selectedVariantId =
+    chosenVariantId ??
+    (product.variants.some((v) => v.is_active && v.id === urlVariantId) ? urlVariantId : null) ??
+    getDisplayVariant(product)?.id ??
+    null;
   const selectedVariant = product.variants.find((v) => v.id === selectedVariantId) ?? null;
   // ProductImage.product_variant_id exists precisely for this — a variant
   // with its own photos (e.g. a different color) should show those, not the

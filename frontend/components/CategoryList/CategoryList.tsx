@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { Category } from "@/lib/types";
 import { useDictionary, useLang } from "@/lib/i18n/I18nProvider";
 import { localizedName } from "@/lib/localize";
@@ -22,7 +23,8 @@ export default function CategoryList({ categories }: CategoryListProps) {
             <LocaleLink href={`/categories/${category.slug}`} className={styles.button}>
               <span className={styles.cardBadge}>
                 {category.image ? (
-                  <img src={category.image} alt="" className={styles.cardImage} />
+                  // Resized to the badge (92px) instead of the 800px upload.
+                  <Image src={category.image} alt="" width={92} height={92} className={styles.cardImage} />
                 ) : (
                   <span className={styles.cardInitial}>{localizedName(category, lang).charAt(0).toUpperCase()}</span>
                 )}

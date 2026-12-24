@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Product } from "@/lib/types";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import ProductCard from "@/components/ProductCard/ProductCard";
@@ -97,7 +97,12 @@ export default function ProductSection({
           <div className={styles.header}>
             <div className={styles.headerMain}>
               <h2 className={styles.title}>{title}</h2>
-              {headerExtra}
+              {/* Keyed: headerExtra usually comes from a Server Component
+                  (HomePage's countdown), and an element sent by the server
+                  that lands next to a sibling here is checked like a list
+                  item — React then warned "Each child in a list should have
+                  a unique key prop" on every homepage load in dev. */}
+              <Fragment key="header-extra">{headerExtra}</Fragment>
             </div>
             {viewAllHref && (
               <LocaleLink href={viewAllHref} className={styles.viewAll}>
