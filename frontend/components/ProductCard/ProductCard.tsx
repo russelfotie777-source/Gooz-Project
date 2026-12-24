@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { addCartItem } from "@/lib/api";
 import { getSession } from "@/lib/auth";
 import { notifyCartUpdated } from "@/lib/cartEvents";
@@ -109,7 +109,21 @@ export default function ProductCard({
     ? [primaryImage, ...product.images.filter((img) => img.id !== primaryImage.id)]
     : [];
   const [failedImageIds, setFailedImageIds] = useState<Set<number>>(new Set());
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  // `reach` = the furthest photo shown so far. Only photos up to there (plus
+  // the next one, once the card is near the screen) are rendered: the server
+  // HTML carries each card's first photo only. Rendering every photo of
+  // every card up front made the homepage ship ~600 <img> tags (each with
+  // its whole srcset) for ~110 cards, most of whose extra photos nobody
+  // ever swipes to.
+  const [slide, setSlide] = useState({ index: 0, reach: 0 });
+  const activeImageIndex = slide.index;
+  const setActiveImageIndex = useCallback((update: number | ((index: number) => number)) => {
+    setSlide((current) => {
+      const index = typeof update === "function" ? update(current.index) : update;
+      return index === current.index ? current : { index, reach: Math.max(current.reach, index) };
+    });
+  }, []);
+  const [nearScreen, setNearScreen] = useState(false);
   const [dragOffsetPercent, setDragOffsetPercent] = useState<number | null>(null);
   // Mutable drag bookkeeping — deliberately refs, not state: pointermove
   // fires far too often to route every sample through a re-render (that's
@@ -171,6 +185,26 @@ export default function ProductCard({
     return () => observer.disconnect();
   }, [manuallySwipeable, images.length]);
 
+  // The next photo is fetched once the card comes near the screen, so it's
+  // ready by the time it slides or fades in.
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const node = cardRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNearScreen(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [images.length]);
+
   // Inside a carousel row (ProductSection/DynamicHomepageSection), the row's
   // SlideshowConductor hands out turns so only one card changes photo at a
   // time — instead of every visible card flipping in sync. A card only
@@ -187,7 +221,7 @@ export default function ProductCard({
     return conductor.register(conductorId, node, () =>
       setActiveImageIndex((i) => (i + 1) % Math.max(1, imageCount))
     );
-  }, [conductor, conductorId, imageCount]);
+  }, [conductor, conductorId, imageCount, setActiveImageIndex]);
 
   useEffect(() => {
     conductor?.setEligible(conductorId, autoplays && isActiveInViewport);
@@ -200,7 +234,7 @@ export default function ProductCard({
       setActiveImageIndex((i) => (i + 1) % images.length);
     }, 2500);
     return () => window.clearInterval(id);
-  }, [conductor, autoplays, images.length, isActiveInViewport]);
+  }, [conductor, autoplays, images.length, isActiveInViewport, setActiveImageIndex]);
 
   function handlePointerDown(e: React.PointerEvent<HTMLAnchorElement>) {
     if (!manuallySwipeable) return;
@@ -378,7 +412,7 @@ export default function ProductCard({
                 className={`${styles.imageSlide} ${slideIndex === activeImageIndex ? styles.imageSlideActive : ""}`}
                 key={img?.id ?? "placeholder"}
               >
-                <Image
+                {(slideIndex <= slide.reach || (nearScreen && slideIndex === slide.reach + 1)) && <Image
                   src={img && !failedImageIds.has(img.id) ? (img.thumbnail_url ?? img.image_url) : PLACEHOLDER_IMAGE}
                   alt={(img?.alt_text || product.name) ?? ""}
                   className={styles.image}
@@ -392,7 +426,7 @@ export default function ProductCard({
                   }
                   draggable={false}
                   onError={() => img && setFailedImageIds((prev) => new Set(prev).add(img.id))}
-                />
+                />}
               </div>
             ))}
           </div>

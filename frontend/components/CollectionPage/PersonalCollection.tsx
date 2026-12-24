@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import CategoryResults from "@/components/CategoryResults/CategoryResults";
-import { getProduct, getProductsPage, type GetProductsParams, type ProductsPage } from "@/lib/api";
+import { getProductsByIds, getProductsPage, type GetProductsParams, type ProductsPage } from "@/lib/api";
 import { topCategoryIds } from "@/lib/homeSelection";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
 import { getRecentlyViewedIds } from "@/lib/productView";
@@ -43,9 +43,7 @@ export default function PersonalCollection({
 
     (async () => {
       if (viewedIds.length === 0) return;
-      const viewed = (await Promise.allSettled(viewedIds.map((id) => getProduct(id))))
-        .filter((r): r is PromiseFulfilledResult<Product> => r.status === "fulfilled")
-        .map((r) => r.value);
+      const viewed = await getProductsByIds(viewedIds);
       const categoryIds = topCategoryIds(viewed);
       if (categoryIds.length === 0) return;
 

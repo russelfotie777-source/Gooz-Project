@@ -159,45 +159,54 @@ Route::prefix('v1')->group(function () {
         Route::post('/notifications/read-all', [UserNotificationController::class, 'markAllRead']);
     });
 
-    Route::get('/products', [ProductController::class, 'index']);
-    Route::get('/products/{product}', [ProductController::class, 'show']);
-    // "Souvent acheté aussi" on the product page — see
-    // ProductController::related() for the co-purchase + same-category
-    // fallback logic.
-    Route::get('/products/{product}/related', [ProductController::class, 'related']);
-    // "Les clients ont aussi consulté" — see ProductController::alsoViewed().
-    Route::get('/products/{product}/also-viewed', [ProductController::class, 'alsoViewed']);
-    // Fire-and-forget ping from the product page (see lib/productView.ts) —
-    // public, anonymous, feeds alsoViewed() above.
-    Route::post('/products/{product}/view', [ProductController::class, 'trackView']);
-    Route::get('/products/{product}/reviews', [ReviewController::class, 'index']);
-    // Public on purpose — reviews work without an account (don't discourage
-    // a shopper who's never signed up), but the controller still attributes
-    // it to a real account when a valid Sanctum token is sent (see
-    // ReviewController::store()'s `$request->user('sanctum')`), since this
-    // sits outside the auth:sanctum group and so can't rely on the
-    // middleware to resolve it.
-    Route::post('/products/{product}/reviews', [ReviewController::class, 'store']);
+    // Public catalogue reads, identical for every visitor: cached in Redis
+    // and in the shopper's browser for 60 s, emptied as soon as the admin
+    // changes something (see CachePublicResponse). Only GET requests are
+    // cached, the POSTs in this group go through untouched.
+    Route::middleware('public.cache:60')->group(function () {
+        Route::get('/products', [ProductController::class, 'index']);
+        // id + slug of every visible product, for the storefront's URL
+        // checks (frontend lib/catalogGuard.ts). Before {product}.
+        Route::get('/products/slugs', [ProductController::class, 'slugs']);
+        Route::get('/products/{product}', [ProductController::class, 'show']);
+        // "Souvent acheté aussi" on the product page — see
+        // ProductController::related() for the co-purchase + same-category
+        // fallback logic.
+        Route::get('/products/{product}/related', [ProductController::class, 'related']);
+        // "Les clients ont aussi consulté" — see ProductController::alsoViewed().
+        Route::get('/products/{product}/also-viewed', [ProductController::class, 'alsoViewed']);
+        // Fire-and-forget ping from the product page (see lib/productView.ts) —
+        // public, anonymous, feeds alsoViewed() above.
+        Route::post('/products/{product}/view', [ProductController::class, 'trackView']);
+        Route::get('/products/{product}/reviews', [ReviewController::class, 'index']);
+        // Public on purpose — reviews work without an account (don't discourage
+        // a shopper who's never signed up), but the controller still attributes
+        // it to a real account when a valid Sanctum token is sent (see
+        // ReviewController::store()'s `$request->user('sanctum')`), since this
+        // sits outside the auth:sanctum group and so can't rely on the
+        // middleware to resolve it.
+        Route::post('/products/{product}/reviews', [ReviewController::class, 'store']);
 
-    Route::get('/categories', [CategoryController::class, 'index']);
-    Route::get('/categories/{category}', [CategoryController::class, 'show']);
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
-    Route::get('/banners', [BannerController::class, 'index']);
+        Route::get('/banners', [BannerController::class, 'index']);
 
-    Route::get('/announcements', [AnnouncementController::class, 'index']);
+        Route::get('/announcements', [AnnouncementController::class, 'index']);
 
-    Route::get('/app-promo', [AppPromoController::class, 'show']);
+        Route::get('/app-promo', [AppPromoController::class, 'show']);
 
-    Route::get('/homepage-ads', [HomepageAdController::class, 'show']);
+        Route::get('/homepage-ads', [HomepageAdController::class, 'show']);
 
-    Route::get('/homepage-sections', [HomepageSectionController::class, 'index']);
+        Route::get('/homepage-sections', [HomepageSectionController::class, 'index']);
 
-    // Storefront blog (/blog): published articles only.
-    Route::get('/articles', [ArticleController::class, 'index']);
-    Route::get('/articles/{article:slug}', [ArticleController::class, 'show']);
+        // Storefront blog (/blog): published articles only.
+        Route::get('/articles', [ArticleController::class, 'index']);
+        Route::get('/articles/{article:slug}', [ArticleController::class, 'show']);
 
-    Route::get('/brands', [BrandController::class, 'index']);
-    Route::get('/brands/{brand}', [BrandController::class, 'show']);
+        Route::get('/brands', [BrandController::class, 'index']);
+        Route::get('/brands/{brand}', [BrandController::class, 'show']);
+    });
 
     Route::get('/warehouses', [WarehouseController::class, 'index']);
     Route::get('/warehouses/{warehouse}', [WarehouseController::class, 'show']);
@@ -205,7 +214,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/cities', [CityController::class, 'index']);
     Route::get('/neighborhoods', [NeighborhoodController::class, 'index']);
     Route::get('/delivery/estimate', [DeliveryEstimateController::class, 'show']);
-    Route::get('/delivery/fee-range', [DeliveryEstimateController::class, 'range']);
+    Route::get('/delivery/fee-range', [DeliveryEstimateController::class, 'range'])->middleware('public.cache:60');
     // Which online payment methods the checkout can offer right now (depends
     // on the aggregator active in the admin).
     Route::get('/payment-options', [PaymentOptionsController::class, 'show']);

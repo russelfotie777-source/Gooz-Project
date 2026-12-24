@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Brand } from "@/lib/types";
 import { useDictionary } from "@/lib/i18n/I18nProvider";
@@ -211,8 +212,16 @@ function BrandLogos({ brands, ariaHidden }: { brands: Brand[]; ariaHidden?: bool
           draggable={false}
         >
           {brand.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={brand.logo} alt={brand.name} className={styles.logo} draggable={false} />
+            // Resized to the strip's height (64px at most) instead of the
+            // 600px upload, and only loaded once the strip nears the screen.
+            <Image
+              src={brand.logo}
+              alt={brand.name}
+              width={170}
+              height={64}
+              className={styles.logo}
+              draggable={false}
+            />
           ) : (
             <span className={styles.fallbackName}>{brand.name}</span>
           )}

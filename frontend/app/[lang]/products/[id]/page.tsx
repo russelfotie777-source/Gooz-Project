@@ -87,13 +87,17 @@ export async function generateMetadata({
   });
 }
 
-export default async function Page({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ lang: string; id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+// Static, regenerated in the background (ISR): no product page is built at
+// deploy time, each one is rendered on its first visit, then served from
+// the cache to everyone — refreshed every 60 s at most, and right away when
+// the admin changes a product (revalidateTag "products", see
+// app/api/revalidate). It used to be rendered on every single visit, just
+// to read ?variant= — which ProductDetail now reads in the browser.
+export function generateStaticParams() {
+  return [];
+}
+
+export default async function Page({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang, id } = await params;
   const resolvedLang: Locale = isLocale(lang) ? lang : "fr";
 
@@ -105,18 +109,12 @@ export default async function Page({
 
   // "/products/42" or "/products/42-old-name" (shared link, renamed product)
   // still find the product by its id — send them to the one official URL so
-  // search engines and share counts consolidate on it. Query string (utm_*
-  // from campaigns...) is kept. On a full page load proxy.ts has already
-  // sent a real 308 (lib/catalogGuard.ts); this one, past the loading
-  // spinner, can only redirect in the browser.
+  // search engines and share counts consolidate on it. On a full page load
+  // proxy.ts has already sent a real 308, query string (utm_*...) included
+  // (lib/catalogGuard.ts); this one only covers in-app navigations.
   const canonicalPath = productPath(product);
   if (safeDecode(id) !== canonicalPath.replace(/^\/products\//, "")) {
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(await searchParams)) {
-      for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) query.append(key, item);
-    }
-    const queryString = query.toString();
-    permanentRedirect(`${localizedPath(resolvedLang, canonicalPath.replace(/^\//, ""))}${queryString ? `?${queryString}` : ""}`);
+    permanentRedirect(localizedPath(resolvedLang, canonicalPath.replace(/^\//, "")));
   }
 
   // The main product above already has to succeed (404s otherwise) — a
@@ -145,14 +143,6 @@ export default async function Page({
   ]);
   const brandProducts = brandProductsRaw.filter((p) => !shownProductIds.has(p.id)).slice(0, 8);
 
-  // ?variant=<id> (the variant URLs in the structured data, Google Shopping
-  // links) opens the page on that variant instead of the cheapest one.
-  const variantParam = (await searchParams).variant;
-  const requestedVariantId = Number(Array.isArray(variantParam) ? variantParam[0] : variantParam);
-  const initialVariantId = product.variants.some((v) => v.is_active && v.id === requestedVariantId)
-    ? requestedVariantId
-    : undefined;
-
   const absoluteUrl = `${SITE_URL}${localizedPath(resolvedLang, productPath(product).replace(/^\//, ""))}`;
   // Primary photo first, then the rest in their gallery order.
   const imageUrls = [...product.images]
@@ -165,7 +155,6 @@ export default async function Page({
       <StructuredData data={productBreadcrumb(resolvedLang, product, absoluteUrl)} />
       <ProductPage
         product={product}
-        initialVariantId={initialVariantId}
         relatedProducts={relatedProducts}
         alsoViewedProducts={alsoViewedProducts}
         brandProducts={brandProducts}

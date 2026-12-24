@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Product\StoreProductRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
+use App\Http\Resources\ProductCardResource;
 use App\Http\Resources\ProductResource;
 use App\Jobs\RevalidateFrontendCache;
 use App\Models\OrderItem;
@@ -12,6 +13,7 @@ use App\Models\ProductVariant;
 use App\Models\ProductView;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -43,9 +45,10 @@ class ProductController extends Controller
         // variant's availability without fetching 340 product pages. Off by
         // default: the catalogue grids don't show stock.
         $withStock = $request->boolean('with_stock');
+        $card = $this->wantsCards($request);
 
         $query = Product::query()
-            ->with([
+            ->with($card ? self::cardRelations() : [
                 'brand',
                 'categories',
                 'images',
@@ -55,6 +58,21 @@ class ProductController extends Controller
                 ...($withStock ? ['stocks'] : []),
             ])
             ->visibleToShoppers();
+
+        if ($card) {
+            // Only what a card shows — and just the start of the long
+            // description, which can run to several KB per product.
+            $query->select(self::CARD_COLUMNS)
+                ->selectRaw('SUBSTR(products.description, 1, 400) as description')
+                ->selectRaw('SUBSTR(products.description_en, 1, 400) as description_en');
+        }
+
+        // ?ids[]=…: several given products in one request (the storefront's
+        // "recently viewed" and "for you" rows used to fetch them one by one).
+        if ($ids = $request->query('ids')) {
+            $ids = array_slice(array_filter(array_map('intval', (array) $ids)), 0, 100);
+            $query->whereIn('products.id', $ids === [] ? [0] : $ids);
+        }
 
         if ($categoryId = $request->query('category_id')) {
             $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', (array) $categoryId));
@@ -139,7 +157,37 @@ class ProductController extends Controller
         // the product count grows enough for that to matter.
         $perPage = min((int) $request->query('per_page', 15), 200) ?: 15;
 
-        return ProductResource::collection($query->paginate($perPage));
+        $page = $query->paginate($perPage);
+
+        return $card ? ProductCardResource::collection($page) : ProductResource::collection($page);
+    }
+
+    /**
+     * ?fields=card — the lean list for catalogue cards (ProductCardResource).
+     * Opt-in: the mobile app and the Merchant Center feed still get the
+     * full products by default.
+     */
+    private function wantsCards(Request $request): bool
+    {
+        return $request->query('fields') === 'card';
+    }
+
+    private const CARD_COLUMNS = [
+        'products.id', 'products.name', 'products.name_en', 'products.slug', 'products.reference',
+        'products.is_active', 'products.brand_id', 'products.created_at', 'products.updated_at',
+    ];
+
+    private static function cardRelations(): array
+    {
+        return [
+            'brand:id,name,slug,logo',
+            'categories:id,name,name_en,slug',
+            'images:id,product_id,image_url,thumbnail_url,is_primary,alt_text,product_variant_id',
+            'variants' => fn ($q) => $q->where('is_active', true)->select([
+                'id', 'product_id', 'name', 'size', 'color', 'material',
+                'base_price', 'promo_price', 'is_promotion', 'barcode', 'is_active',
+            ]),
+        ];
     }
 
     // Words this short/common carry no search intent on their own (e.g. "de"
@@ -335,6 +383,22 @@ class ProductController extends Controller
     }
 
     /**
+     * Every product shoppers can see, as id + slug only. The storefront's
+     * proxy (frontend lib/catalogGuard.ts) checks product URLs against this
+     * list in memory — a real 404 for a removed product, a 308 to the
+     * current slug — instead of asking the API about each product page on
+     * its first visit, which held that page up by a full API round trip.
+     */
+    public function slugs(): JsonResponse
+    {
+        $products = Product::query()->visibleToShoppers()->orderBy('id')->get(['id', 'slug']);
+
+        return response()->json([
+            'data' => $products->map(fn (Product $product) => ['id' => $product->id, 'slug' => $product->slug])->values(),
+        ]);
+    }
+
+    /**
      * Display the specified resource.
      */
     public function show(Product $product): ProductResource
@@ -362,7 +426,7 @@ class ProductController extends Controller
      * leave the section empty for most products; the fallback keeps it
      * useful regardless of how much order history exists yet.
      */
-    public function related(Product $product): AnonymousResourceCollection
+    public function related(Request $request, Product $product): AnonymousResourceCollection
     {
         $limit = 8;
 
@@ -379,7 +443,7 @@ class ProductController extends Controller
             ->limit($limit)
             ->pluck('product_id');
 
-        return ProductResource::collection($this->withCategoryFallback($product, $coPurchasedIds, $limit));
+        return $this->productList($request, $this->withCategoryFallback($product, $coPurchasedIds, $limit));
     }
 
     /**
@@ -390,7 +454,7 @@ class ProductController extends Controller
      * say something, so this fills in with the category fallback just as
      * readily.
      */
-    public function alsoViewed(Product $product): AnonymousResourceCollection
+    public function alsoViewed(Request $request, Product $product): AnonymousResourceCollection
     {
         $limit = 8;
 
@@ -405,7 +469,7 @@ class ProductController extends Controller
             ->limit($limit)
             ->pluck('product_id');
 
-        return ProductResource::collection($this->withCategoryFallback($product, $coViewedIds, $limit));
+        return $this->productList($request, $this->withCategoryFallback($product, $coViewedIds, $limit));
     }
 
     /**
@@ -430,6 +494,13 @@ class ProductController extends Controller
         ]);
 
         return response()->noContent();
+    }
+
+    private function productList(Request $request, Collection $products): AnonymousResourceCollection
+    {
+        return $this->wantsCards($request)
+            ? ProductCardResource::collection($products)
+            : ProductResource::collection($products);
     }
 
     /**

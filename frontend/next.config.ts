@@ -84,6 +84,19 @@ const nextConfig: NextConfig = {
     // real public domain in prod).
     dangerouslyAllowLocalIP: isDev,
     remotePatterns,
+    // Every photo the backend stores is already resized (ImageResizer):
+    // product photos 1200px wide at most (card thumbnails 400px), banners
+    // and article covers 1600px, categories 800px. Next's default widths go
+    // up to 3840px — each one more srcset entry (a ~200-character URL) in
+    // the HTML of every image, for a file that can never be larger than its
+    // source. Stopping at 1600 dropped a third of the homepage's markup.
+    deviceSizes: [640, 828, 1080, 1600],
+    imageSizes: [64, 96, 128, 256, 384],
+    // Backend photos never change behind the same URL (a new upload gets a
+    // new file name), so a resized copy can be kept for a month instead of
+    // the default 4 hours: browsers re-download nothing on a return visit,
+    // and the server re-encodes far less often.
+    minimumCacheTTL: 2678400,
   },
   // Smaller, self-contained output for a containerized deploy — no effect
   // on `next dev`/`next start`.

@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Support\PublicResponseCache;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
@@ -31,7 +32,13 @@ class RevalidateFrontendCache implements ShouldQueue
     /**
      * @param  array<int, string>  $tags
      */
-    public function __construct(private readonly array $tags) {}
+    public function __construct(private readonly array $tags)
+    {
+        // Runs when the job is dispatched (not when the queue worker picks
+        // it up): the API's own cache of public responses is emptied right
+        // away, so the storefront's revalidation re-reads fresh data.
+        PublicResponseCache::flush();
+    }
 
     public function handle(): void
     {

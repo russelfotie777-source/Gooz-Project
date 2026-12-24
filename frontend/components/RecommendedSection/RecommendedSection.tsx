@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getProduct, getProducts } from "@/lib/api";
+import { getProductsByIds, getProducts } from "@/lib/api";
 import { topCategoryIds } from "@/lib/homeSelection";
 import { getRecentlyViewedIds } from "@/lib/productView";
 import ProductSection from "@/components/ProductSection/ProductSection";
@@ -31,9 +31,7 @@ export default function RecommendedSection({ fallback, viewAllHref }: Recommende
     let cancelled = false;
 
     (async () => {
-      const viewed = (await Promise.allSettled(viewedIds.map((id) => getProduct(id))))
-        .filter((r): r is PromiseFulfilledResult<Product> => r.status === "fulfilled")
-        .map((r) => r.value);
+      const viewed = await getProductsByIds(viewedIds);
 
       const categoryIds = topCategoryIds(viewed);
       if (categoryIds.length === 0) return;

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { backendCatalogLookups, decideCatalogPath, NOT_FOUND_SEGMENT } from "@/lib/catalogGuard";
 import { defaultLocale, isLocale, locales } from "@/lib/i18n/config";
+import { listingPageRewrite, publicListingUrl } from "@/lib/listingPages";
 import { isWordPressLeftover } from "@/lib/wordpressLeftovers";
 
 // Next.js 16 renamed middleware.ts -> proxy.ts (see
@@ -46,18 +47,31 @@ export async function proxy(request: NextRequest) {
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
   );
   if (pathnameHasLocale) {
-    if (!isPageLoad(request)) return NextResponse.next();
+    const pageLoad = isPageLoad(request);
 
-    // Removed products, unknown brands/categories: a real 404 (with the
-    // site's not-found page), and old/short product URLs: a real 308 — see
-    // lib/catalogGuard.ts for why the pages can't send those themselves.
-    const decision = await decideCatalogPath(pathname, request.nextUrl.search, backendCatalogLookups);
-    if (decision.kind === "notFound") {
-      return NextResponse.rewrite(new URL(`/${decision.lang}/${NOT_FOUND_SEGMENT}`, request.url), { status: 404 });
+    // Static category/brand listings, see lib/listingPages.ts.
+    const publicUrl = pageLoad ? publicListingUrl(pathname, request.nextUrl.search) : null;
+    if (publicUrl) return NextResponse.redirect(new URL(publicUrl, request.url), 308);
+
+    if (pageLoad) {
+      // Removed products, unknown brands/categories: a real 404 (with the
+      // site's not-found page), and old/short product URLs: a real 308 —
+      // see lib/catalogGuard.ts for why the pages can't send those
+      // themselves.
+      const decision = await decideCatalogPath(pathname, request.nextUrl.search, backendCatalogLookups);
+      if (decision.kind === "notFound") {
+        return NextResponse.rewrite(new URL(`/${decision.lang}/${NOT_FOUND_SEGMENT}`, request.url), { status: 404 });
+      }
+      if (decision.kind === "redirect") {
+        return NextResponse.redirect(new URL(decision.path, request.url), 308);
+      }
     }
-    if (decision.kind === "redirect") {
-      return NextResponse.redirect(new URL(decision.path, request.url), 308);
-    }
+
+    // Page loads and in-app navigations alike (the listing's own pagination
+    // links go through here too).
+    const pageRewrite = listingPageRewrite(pathname, request.nextUrl.search);
+    if (pageRewrite) return NextResponse.rewrite(new URL(pageRewrite, request.url));
+
     return NextResponse.next();
   }
 

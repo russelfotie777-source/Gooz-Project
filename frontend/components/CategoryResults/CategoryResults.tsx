@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Product } from "@/lib/types";
 import { getProductsPage, type GetProductsParams } from "@/lib/api";
@@ -122,7 +122,6 @@ export default function CategoryResults({
   const dict = useDictionary();
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const isEmptySearch = mode === "search" && (searchQuery ?? "").trim() === "";
   const noResultsMessage = isEmptySearch
     ? dict.search.emptyPrompt
@@ -337,8 +336,16 @@ export default function CategoryResults({
   // page for real (see CategoryPage/SearchPage's own getProductsPage call),
   // and browser back/forward works. scroll:false so paging doesn't jump the
   // viewport back to the top of the document.
+  //
+  // Built from what this list knows (the search term, the page) rather than
+  // read back with useSearchParams(): on a statically rendered page (the
+  // collections, the category and brand pages), that hook makes Next render
+  // everything up to the nearest Suspense boundary in the browser only —
+  // which here was the whole page: crawlers and first paint got an empty
+  // shell with a spinner instead of the products.
   function pageHref(n: number): string {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams();
+    if (mode === "search" && searchQuery) params.set("q", searchQuery);
     if (n > 1) params.set("page", String(n));
     else params.delete("page");
     const query = params.toString();
