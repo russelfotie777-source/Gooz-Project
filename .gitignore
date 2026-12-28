@@ -7,3 +7,8 @@ frontend/.env*.local
 .DS_Store
 rapport.txt
 docs/
+.env
+
+# Outils de dev propres a chaque poste (non versionnes)
+Makefile
+docker-compose.dev.yml
