@@ -166,6 +166,24 @@ describe("buildMerchantFeed", () => {
     expect(feedItems.join("")).not.toContain("item_group_id");
   });
 
+  test("doesn't group variants when an attribute is set on only some of them", () => {
+    // Mirrors a real case: an Extender HDMI 4K whose 60 m variant alone had
+    // `color` set, while the 120 m/200 m variants had none. Grouping them
+    // under a shared item_group_id by that lone `color` value would make
+    // Merchant Center reject the group as items it can't tell apart.
+    const lengths = product({
+      variants: [
+        variant(7, { display_name: "60 m", color: "Noir" }),
+        variant(8, { display_name: "120 m" }),
+        variant(9, { display_name: "200 m" }),
+      ],
+    });
+    const feedItems = items(buildMerchantFeed([lengths], "fr"));
+
+    expect(feedItems).toHaveLength(3);
+    expect(feedItems.join("")).not.toContain("item_group_id");
+  });
+
   test("leaves out products with no photo or no price", () => {
     const feed = buildMerchantFeed(
       [product({ images: [] }), product({ id: 43, variants: [variant(9, { base_price: 0, price: 0 })] })],
