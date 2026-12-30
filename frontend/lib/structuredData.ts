@@ -129,6 +129,10 @@ export function returnPolicySchema(lang: string) {
     returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
     merchantReturnDays: 7,
     returnMethod: "https://schema.org/ReturnInStore",
+    // Same fact as itemDefectReturnFees below (only defects are ever
+    // returned, see /politique-retour): Google's product snippet validator
+    // separately asks for this more generic property too.
+    returnFees: "https://schema.org/FreeReturn",
     itemDefectReturnFees: "https://schema.org/FreeReturn",
     refundType: "https://schema.org/FullRefund",
     merchantReturnLink: `${SITE_URL}/${lang}/politique-retour`,
@@ -166,6 +170,30 @@ const VARIANT_ATTRIBUTES = [
   ["color", "https://schema.org/color"],
   ["material", "https://schema.org/material"],
 ] as const;
+
+/**
+ * Which of size/color/material actually tell these variants apart — shared
+ * by the product page's JSON-LD (variesBy) and the Merchant Center feed
+ * (item_group_id grouping, lib/merchantFeed.ts), so both agree on whether a
+ * product is a real variant group.
+ *
+ * An attribute only counts if EVERY variant carries a value for it: Google
+ * requires each Product in a ProductGroup (and each item grouped under the
+ * same item_group_id) to have every property the group claims to vary by.
+ * Naively comparing raw values (`v.size ?? ""`) breaks this — a variant
+ * missing the field counts as the distinct value "", which makes the set
+ * look like it "varies" even when only one variant out of several actually
+ * has that attribute at all (that was this project's actual bug: an
+ * Extender HDMI 4K whose 60 m variant alone had a `color` value, reported
+ * by Search Console as an invalid variesBy).
+ */
+export function commonVariantAttributes(
+  variants: Pick<ProductVariant, "size" | "color" | "material">[]
+): (typeof VARIANT_ATTRIBUTES)[number][0][] {
+  return VARIANT_ATTRIBUTES.filter(
+    ([key]) => variants.every((v) => v[key]) && new Set(variants.map((v) => v[key])).size > 1
+  ).map(([key]) => key);
+}
 
 // The identifier Google gets for one variant of a multi-variant product —
 // shared with the Merchant Center feed (lib/merchantFeed.ts), so the feed's
@@ -225,17 +253,22 @@ export function productSchema(
   };
 
   const variants = product.variants.filter((v) => v.is_active);
+  const commonAttributes = variants.length > 1 ? commonVariantAttributes(variants) : [];
 
-  if (variants.length > 1) {
-    const variesBy = VARIANT_ATTRIBUTES.filter(([key]) => new Set(variants.map((v) => v[key] ?? "")).size > 1).map(
-      ([, property]) => property
-    );
+  // A ProductGroup is only valid when variesBy is non-empty and every
+  // member variant carries each of its properties — commonAttributes is
+  // empty, meaning not even one of size/color/material is shared by every
+  // variant (e.g. variants that really differ by length, which this
+  // catalogue has no dedicated field for), it's rendered as a plain
+  // Product below instead of an invalid ProductGroup.
+  if (variants.length > 1 && commonAttributes.length > 0) {
+    const variesBy = VARIANT_ATTRIBUTES.filter(([key]) => commonAttributes.includes(key)).map(([, property]) => property);
 
     return {
       ...shared,
       "@type": "ProductGroup",
       productGroupID: product.reference,
-      variesBy: variesBy.length > 0 ? variesBy : undefined,
+      variesBy,
       hasVariant: variants.map((variant) => {
         const ownImages = variant.images.map((img) => resolveMediaUrl(img.image_url));
         const images = ownImages.length > 0 ? ownImages : imageUrls;

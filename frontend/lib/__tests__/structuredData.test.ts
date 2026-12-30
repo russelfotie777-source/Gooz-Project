@@ -231,4 +231,44 @@ describe("productSchema", () => {
       offers: { price: 40000, url: `${url}?variant=8`, availability: "https://schema.org/OutOfStock" },
     });
   });
+
+  test("an attribute present on only some variants is not used to group them", () => {
+    // Mirrors a real Search Console error: an Extender HDMI 4K whose 60 m
+    // variant alone had `color` set, while the 120 m/200 m variants had
+    // none — none of size/color/material was actually common to all
+    // three, so a ProductGroup with variesBy: color was invalid (Google
+    // requires every member to carry every variesBy property).
+    const schema = productSchema(
+      {
+        ...product,
+        variants: [
+          variant({ id: 1, display_name: "60 m", color: "Noir", price: 50000 }),
+          variant({ id: 2, display_name: "120 m", price: 70000 }),
+          variant({ id: 3, display_name: "200 m", price: 90000 }),
+        ],
+      },
+      url,
+      []
+    );
+
+    expect(schema["@type"]).toBe("Product");
+    expect(offerOf(schema)).toMatchObject({ price: 50000 });
+  });
+
+  test("an attribute present on every variant but with the same value everywhere does not count as varying", () => {
+    const schema = productSchema(
+      {
+        ...product,
+        variants: [
+          variant({ id: 1, size: "1.5 m", material: "PVC", price: 3000 }),
+          variant({ id: 2, size: "3 m", material: "PVC", price: 4000 }),
+          variant({ id: 3, size: "5 m", material: "PVC", price: 5000 }),
+        ],
+      },
+      url,
+      []
+    );
+
+    expect(schema).toMatchObject({ "@type": "ProductGroup", variesBy: ["https://schema.org/size"] });
+  });
 });

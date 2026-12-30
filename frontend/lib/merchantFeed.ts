@@ -3,7 +3,7 @@ import { getDictionary } from "./i18n/getDictionary";
 import { isProductTranslated, localizeProduct } from "./localize";
 import { productPath } from "./productUrl";
 import { SITE_URL } from "./siteUrl";
-import { variantSku } from "./structuredData";
+import { commonVariantAttributes, variantSku } from "./structuredData";
 import type { Product, ProductImage, ProductVariant } from "./types";
 
 // Product feed for Google Merchant Center (free listings and Shopping ads):
@@ -169,11 +169,17 @@ function productItems(product: Product, lang: Locale): FeedItem[] {
     ];
   }
 
-  // Grouped as variants only when they differ by an attribute Google knows
-  // (size, color, material) — it rejects a group whose items it can't tell
-  // apart. Otherwise (100 Mbps / Gigabit...) each one is listed as its own
+  // Grouped as variants only when every one of them carries a value for an
+  // attribute Google knows (size, color, material) and that value actually
+  // differs across them — shared with the product page's JSON-LD
+  // (commonVariantAttributes, lib/structuredData.ts) so both agree on
+  // whether this is a real variant group. Merchant Center disapproves a
+  // group whose items it can't tell apart by a common attribute, which a
+  // naive "do raw values differ" check can miss: one variant having a
+  // color and the others having none isn't the group varying by color.
+  // Ungrouped (100 Mbps / Gigabit...) each one is listed as its own
   // product, its title naming the variant.
-  const grouped = VARIANT_ATTRIBUTES.some((attribute) => new Set(variants.map((v) => v[attribute] ?? "")).size > 1);
+  const grouped = commonVariantAttributes(variants).length > 0;
 
   return variants.map((variant) => ({
     id: variantSku(product, variant),
